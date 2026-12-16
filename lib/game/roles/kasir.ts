@@ -17,6 +17,7 @@ import {
 import type {
   ActiveGameplayModal,
   ActiveOrderHudChip,
+  BuatRuteLuarGedung,
   CounselingOptionView,
   GameplayModalAction,
   PatientPhase,
@@ -364,6 +365,12 @@ export const TITIK_LOKET2_STAF: TitikKerjaStaf = {
 
 const ENTRANCE_TILE: GridPoint = { col: 9, row: 9 };
 const EXIT_TILE: GridPoint = { col: 10, row: 9 };
+/**
+ * Di peta gabungan pasien datang dari luar gedung (pintu luar Unit VAS) dan masuk ke ruang tunggu
+ * lewat pintu bawah ke Unit VAS (kolom 12–13). Tile tepat di dalam pintu itu: tempat tiba & pulang.
+ */
+const UBIN_PINTU_DALAM: GridPoint = { col: 12, row: 9 };
+const UBIN_PINTU_DALAM_2: GridPoint = { col: 13, row: 9 };
 const COUNTER_INTERACT_TILE: GridPoint = { col: 10, row: 5 };
 const MIN_SEATED_BEFORE_CALL_SECONDS = 1.1;
 const RANDOM_SEATED_ACTIONS: readonly SeatedActionKind[] = [
@@ -407,6 +414,38 @@ interface KasirPatientOrder {
   postStandDestination: "counter" | "exit";
   /** Id resep bila pesanan ini racikan (dibuat di Lab Racik), selain itu null. */
   racikanId: string | null;
+  /** Id order pasangan bila pasien datang berpasangan (Riel & Rein), selain itu null. */
+  partnerOrderId: string | null;
+  /** Menunggu pasangan selesai di loket sebelum keluar pintu berdampingan. */
+  waitingForPartnerExit?: boolean;
+  /** Baru selesai dari loket obat dan sedang berjalan menghampiri pasangan kembali. */
+  returningFromCounter?: boolean;
+  /** Titik pintu keluar khusus agar pasangan berjalan keluar berdampingan. */
+  exitTargetTile?: GridPoint;
+  /** Sedang berjalan dari luar gedung ke ruang tunggu (kesabaran belum berkurang). */
+  masukGedung?: boolean;
+  /** Sedang berjalan keluar gedung lewat pintu luar; hilang setelah rutenya habis. */
+  keluarGedung?: boolean;
+  /** Rute luar gedung saat datang (untuk berbalik bila sudah dilayani sebelum sampai). */
+  ruteDatang?: readonly GridPoint[];
+}
+
+const PAIR_OVERFLOW_STANDING_PAIRS: readonly (readonly [GridPoint, GridPoint])[] = [
+  [
+    { col: 8, row: 7 },
+    { col: 9, row: 7 },
+  ],
+  [
+    { col: 11, row: 7 },
+    { col: 12, row: 7 },
+  ],
+];
+const PAIR_REJOIN_WAIT_TILE: GridPoint = { col: 9, row: 8 };
+
+function isPairedPatientSprite(id: PatientCharacterId): boolean {
+  return (KASIR_BALANCE.pasanganPasien.anggota as readonly string[]).includes(
+    id,
+  );
 }
 
 type KasirWorkflowStage =
@@ -457,6 +496,12 @@ export class KasirRoleController implements RoleSessionController {
   private sisaLayanLoket2 = 0;
   private loket2Dibuka = false;
 
+  /**
+   * Rute dari luar gedung ke ruang tunggu (peta gabungan). `solo` dipakai pasien sendiri & Riel,
+   * `rein` berjalan satu tile di belakang Riel. null = pasien muncul di ruang tunggu (tutorial).
+   */
+  private ruteLuar: { solo: readonly GridPoint[]; rein: readonly GridPoint[] } | null = null;
+
   constructor(difficulty: DifficultyId) {
     this.difficulty = difficulty;
   }
@@ -464,6 +509,35 @@ export class KasirRoleController implements RoleSessionController {
   public configureTutorial(config: { drugId: string }): void {
     this.tutorialMode = true;
     this.tutorialDrugId = config.drugId;
+  }
+
+  public aturRuteLuarGedung(buatRute: BuatRuteLuarGedung): void {
+    const solo = buatRute(UBIN_PINTU_DALAM);
+    const rein = buatRute(UBIN_PINTU_DALAM_2, [UBIN_PINTU_DALAM]);
+    const awalRein = rein[0];
+    if (solo.length < 2 || rein.length < 2 || !awalRein) {
+      this.ruteLuar = null;
+      return;
+    }
+    this.ruteLuar = {
+      solo,
+      rein: [{ col: awalRein.col, row: awalRein.row + 1 }, ...rein],
+    };
+  }
+
+  /** Tile tiba di ruang tunggu (Riel & pasien sendiri). */
+  private get ubinTiba(): GridPoint {
+    return this.ruteLuar ? UBIN_PINTU_DALAM : ENTRANCE_TILE;
+  }
+
+  /** Tile tiba di ruang tunggu untuk Rein (di samping Riel). */
+  private get ubinTibaRein(): GridPoint {
+    return this.ruteLuar ? UBIN_PINTU_DALAM_2 : EXIT_TILE;
+  }
+
+  /** Tile pulang pasien sendiri. */
+  private get ubinPulang(): GridPoint {
+    return this.ruteLuar ? UBIN_PINTU_DALAM : EXIT_TILE;
   }
 
   public tutorialSpawnPatient(): void {
@@ -491,20 +565,41 @@ export class KasirRoleController implements RoleSessionController {
     } else if (this.queue.length < KASIR_BALANCE.maxQueueSize) {
       this.spawnTimerSeconds -= dt;
       if (this.spawnTimerSeconds <= 0) {
-        this.spawnPatient(walkable, seats);
-        this.spawnedTotal += 1;
-        this.spawnTimerSeconds =
-          this.spawnedTotal === 1
+        const spawnedCount = this.spawnPatient(walkable, seats);
+        if (spawnedCount > 0) {
+          const wasFirstBatch = this.spawnedTotal === 0;
+          this.spawnedTotal += spawnedCount;
+          this.spawnTimerSeconds = wasFirstBatch
             ? KASIR_BALANCE.secondPatientSpawnDelaySeconds
             : KASIR_BALANCE.spawnIntervalSeconds[this.difficulty];
-        callbacks.requestHudSync();
+          callbacks.requestHudSync();
+        } else {
+          this.spawnTimerSeconds =
+            KASIR_BALANCE.pasanganPasien.jedaTungguSlotUnikDetik;
+        }
       }
     }
 
     // 2. Bila ada pasien overflow berdiri (semua kursi sempat penuh) dan kursi kosong tersedia, arahkan ke kursi
     for (let i = 1; i < this.queue.length; i += 1) {
       const pt = this.queue[i];
-      if (!pt || pt.phase !== "arriving" || pt.seatId !== null) continue;
+      if (!pt || pt.phase !== "arriving" || pt.seatId !== null || pt.masukGedung) continue;
+      if (pt.partnerOrderId !== null) {
+        const partner = this.queue.find(
+          (other, idx) =>
+            idx > 0 &&
+            other.id === pt.partnerOrderId &&
+            other.phase === "arriving" &&
+            other.seatId === null &&
+            !other.masukGedung,
+        );
+        if (partner) {
+          const [leftPt, rightPt] =
+            pt.spriteId === "riel" ? [pt, partner] : [partner, pt];
+          this.tryAssignPairedSeats(leftPt, rightPt, walkable, seats);
+        }
+        continue;
+      }
       this.tryAssignFreeSeat(pt, walkable, seats);
     }
 
@@ -524,7 +619,8 @@ export class KasirRoleController implements RoleSessionController {
       // Jangan kurangi kesabaran saat pasien sedang dalam sesi counseling aktif
       const isInCounseling =
         this.stage === "counseling" && this.activePatientId === pt.id;
-      if (!isInCounseling && !this.tutorialMode) {
+      // Kesabaran mulai berkurang setelah pasien masuk ke ruang tunggu
+      if (!isInCounseling && !this.tutorialMode && !pt.masukGedung) {
         pt.patienceRemaining = Math.max(0, pt.patienceRemaining - dt);
         if (pt.patienceRemaining <= 0) {
           walkoutsToProcess.push(pt);
@@ -539,18 +635,40 @@ export class KasirRoleController implements RoleSessionController {
     // 4b. Loket 2: rekan apoteker melayani satu pasien saat antrean ramai
     this.updateLoket2(dt, walkable, seats, callbacks, dict);
 
-    // 5. Update NPC yang sedang berdiri keluar / berjalan keluar pintu
-    for (let i = this.departingNpcs.length - 1; i >= 0; i -= 1) {
-      const dep = this.departingNpcs[i];
-      if (!dep) continue;
+    // 5. Update NPC yang sedang berdiri keluar / menunggu pasangan / berjalan keluar pintu
+    const sampaiPintu = new Set<string>();
+    for (const dep of [...this.departingNpcs]) {
       this.stepDepartingPatient(dep, dt, walkable, seats);
       if (
+        !dep.waitingForPartnerExit &&
         dep.phase === "leaving" &&
         !dep.moving &&
         dep.path.length === 0
       ) {
-        this.departingNpcs.splice(i, 1);
+        sampaiPintu.add(dep.id);
       }
+    }
+    // Pasangan (Riel & Rein) keluar bersamaan: yang sampai duluan menunggu di pintu sampai
+    // pasangannya juga sampai, atau pasangannya sudah tidak ada di ruangan. Di peta gabungan
+    // mereka lalu berjalan keluar gedung lewat pintu luar dan baru hilang setelah sampai di luar.
+    if (sampaiPintu.size > 0) {
+      const masihDiRuangan = (id: string) =>
+        this.queue.some((q) => q.id === id) ||
+        this.departingNpcs.some((d) => d.id === id && !d.keluarGedung);
+      this.departingNpcs = this.departingNpcs.filter((dep) => {
+        if (!sampaiPintu.has(dep.id)) return true;
+        const mitra = dep.partnerOrderId;
+        if (dep.keluarGedung) {
+          // Menunggu pasangan di luar gedung (tak terlihat) agar keduanya hilang bersamaan
+          return Boolean(
+            mitra &&
+              !sampaiPintu.has(mitra) &&
+              this.departingNpcs.some((d) => d.id === mitra && d.keluarGedung),
+          );
+        }
+        if (mitra && !sampaiPintu.has(mitra) && masihDiRuangan(mitra)) return true;
+        return this.mulaiKeluarGedung(dep);
+      });
     }
 
     // 6. Countdown pertanyaan Patient Counseling
@@ -1097,21 +1215,75 @@ export class KasirRoleController implements RoleSessionController {
     return this.queue.find((p) => p.id === this.activePatientId);
   }
 
+  private isSeatInFreeAdjacentPair(
+    seat: WaitingSeat,
+    seats: WaitingSeat[],
+  ): boolean {
+    if (seat.state !== "free") return false;
+    return seats.some(
+      (other) =>
+        other.id !== seat.id &&
+        other.state === "free" &&
+        other.tile.row === seat.tile.row &&
+        other.facing === seat.facing &&
+        Math.abs(other.tile.col - seat.tile.col) === 1,
+    );
+  }
+
+  private findAdjacentFreeSeatPair(
+    fromTile: GridPoint,
+    seats: WaitingSeat[],
+  ): [WaitingSeat, WaitingSeat] | null {
+    let bestPair: [WaitingSeat, WaitingSeat] | null = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+
+    for (const left of seats) {
+      if (left.state !== "free") continue;
+      for (const right of seats) {
+        if (right.state !== "free" || right.id === left.id) continue;
+        if (
+          left.tile.row !== right.tile.row ||
+          left.facing !== right.facing ||
+          left.tile.col + 1 !== right.tile.col
+        ) {
+          continue;
+        }
+        const dist =
+          Math.abs(left.approachTile.col - fromTile.col) +
+          Math.abs(left.approachTile.row - fromTile.row) +
+          Math.abs(right.approachTile.col - fromTile.col) +
+          Math.abs(right.approachTile.row - fromTile.row);
+        // Prioritaskan bangku rumah sakit sewarna (merah/biru) sebelum dua kursi terpisah berdampingan
+        const styleBonus = left.style === right.style ? -50 : 0;
+        const score = dist + styleBonus;
+        if (score < bestScore) {
+          bestScore = score;
+          bestPair = [left, right];
+        }
+      }
+    }
+    return bestPair;
+  }
+
   private reserveNearestFreeSeat(
     patientId: string,
     fromTile: GridPoint,
     seats: WaitingSeat[],
   ): WaitingSeat | null {
     let bestSeat: WaitingSeat | null = null;
-    let bestDist = Number.POSITIVE_INFINITY;
+    let bestScore = Number.POSITIVE_INFINITY;
 
     for (const seat of seats) {
       if (seat.state !== "free") continue;
       const dist =
         Math.abs(seat.approachTile.col - fromTile.col) +
         Math.abs(seat.approachTile.row - fromTile.row);
-      if (dist < bestDist) {
-        bestDist = dist;
+      // Pasien tunggal memprioritaskan kursi tunggal / bangku yang sudah terisi separuh
+      // agar pasangan bangku utuh tetap tersedia bagi Riel & Rein.
+      const pairPenalty = this.isSeatInFreeAdjacentPair(seat, seats) ? 100 : 0;
+      const score = dist + pairPenalty;
+      if (score < bestScore) {
+        bestScore = score;
         bestSeat = seat;
       }
     }
@@ -1149,18 +1321,37 @@ export class KasirRoleController implements RoleSessionController {
     return OVERFLOW_STANDING_SLOTS[OVERFLOW_STANDING_SLOTS.length - 1]!;
   }
 
-  private tryAssignFreeSeat(
+  private pickPairedOverflowSlots(
+    leftId: string,
+    rightId: string,
+  ): readonly [GridPoint, GridPoint] {
+    for (const pair of PAIR_OVERFLOW_STANDING_PAIRS) {
+      const [slotA, slotB] = pair;
+      const taken = this.queue.some(
+        (other) =>
+          other.id !== leftId &&
+          other.id !== rightId &&
+          other.seatId === null &&
+          ((other.targetSlot.col === slotA.col &&
+            other.targetSlot.row === slotA.row) ||
+            (other.targetSlot.col === slotB.col &&
+              other.targetSlot.row === slotB.row)),
+      );
+      if (!taken) return pair;
+    }
+    return PAIR_OVERFLOW_STANDING_PAIRS[0]!;
+  }
+
+  private assignPatientToReservedSeat(
     pt: KasirPatientOrder,
+    reserved: WaitingSeat,
     walkable: readonly (readonly boolean[])[],
     seats: WaitingSeat[],
-  ): boolean {
+  ): void {
     const startTile: GridPoint = {
       col: Math.round(pt.x),
       row: Math.round(pt.y),
     };
-    const reserved = this.reserveNearestFreeSeat(pt.id, startTile, seats);
-    if (!reserved) return false;
-
     const actorWalkable = buildWalkableForActor(walkable, seats, pt.id);
     const path = findPathAStar(actorWalkable, startTile, reserved.approachTile);
 
@@ -1176,41 +1367,64 @@ export class KasirRoleController implements RoleSessionController {
     pt.path = path;
     pt.moving = path.length > 0;
     pt.phase = "toSeat";
+  }
+
+  private tryAssignPairedSeats(
+    leftPt: KasirPatientOrder,
+    rightPt: KasirPatientOrder,
+    walkable: readonly (readonly boolean[])[],
+    seats: WaitingSeat[],
+  ): boolean {
+    const startTile: GridPoint = {
+      col: Math.round(leftPt.x),
+      row: Math.round(leftPt.y),
+    };
+    const pair = this.findAdjacentFreeSeatPair(startTile, seats);
+    if (!pair) return false;
+    const [leftSeat, rightSeat] = pair;
+    leftSeat.state = "reserved";
+    leftSeat.occupantId = leftPt.id;
+    rightSeat.state = "reserved";
+    rightSeat.occupantId = rightPt.id;
+
+    this.assignPatientToReservedSeat(leftPt, leftSeat, walkable, seats);
+    this.assignPatientToReservedSeat(rightPt, rightSeat, walkable, seats);
     return true;
   }
 
-  private spawnPatient(
+  private tryAssignFreeSeat(
+    pt: KasirPatientOrder,
     walkable: readonly (readonly boolean[])[],
     seats: WaitingSeat[],
-  ): void {
+  ): boolean {
+    const startTile: GridPoint = {
+      col: Math.round(pt.x),
+      row: Math.round(pt.y),
+    };
+    const reserved = this.reserveNearestFreeSeat(pt.id, startTile, seats);
+    if (!reserved) return false;
+    this.assignPatientToReservedSeat(pt, reserved, walkable, seats);
+    return true;
+  }
+
+  /** Seluruh sprite pasien yang sedang tampil di layar (antrean, Loket 2 Doc Towa, pulang, & pasien latar). */
+  private getOnScreenPatientSprites(): Set<PatientCharacterId> {
+    const onScreen = new Set<PatientCharacterId>();
+    for (const q of this.queue) onScreen.add(q.spriteId);
+    if (this.pasienLoket2) onScreen.add(this.pasienLoket2.spriteId);
+    for (const d of this.departingNpcs) onScreen.add(d.spriteId);
+    for (const p of KASIR_ROOM_LAYOUT.patients) onScreen.add(p.patientId);
+    return onScreen;
+  }
+
+  private createPatientOrder(
+    ticketNum: number,
+    spriteId: PatientCharacterId,
+    spawnTile: GridPoint,
+    partnerOrderId: string | null,
+    exitTargetTile?: GridPoint,
+  ): KasirPatientOrder {
     const dict = getDictionary();
-    const ticketNum = this.nextTicketNumber;
-    this.nextTicketNumber += 1;
-
-    // Pilih karakter pasien yang belum tampil di ruangan (antrean, yang sedang pulang, & pasien latar)
-    const onScreen = new Set<PatientCharacterId>([
-      ...this.queue.map((q) => q.spriteId),
-      ...this.departingNpcs.map((d) => d.spriteId),
-      ...KASIR_ROOM_LAYOUT.patients.map((p) => p.patientId),
-    ]);
-    let spriteId: PatientCharacterId =
-      PATIENT_CHARACTER_IDS[
-        this.spriteCycleIdx % PATIENT_CHARACTER_IDS.length
-      ] ?? "kahoca";
-    for (let i = 0; i < PATIENT_CHARACTER_IDS.length; i += 1) {
-      const candidate =
-        PATIENT_CHARACTER_IDS[
-          (this.spriteCycleIdx + i) % PATIENT_CHARACTER_IDS.length
-        ];
-      if (candidate && !onScreen.has(candidate)) {
-        spriteId = candidate;
-        this.spriteCycleIdx += i;
-        break;
-      }
-    }
-    this.spriteCycleIdx += 1;
-
-    // Nama pasien = nama karakternya
     const patientName = dict.gameplay.namaPasien[spriteId];
     const tutorialDrug = this.tutorialDrugId
       ? DRUGS.find((d) => d.id === this.tutorialDrugId)
@@ -1223,22 +1437,21 @@ export class KasirRoleController implements RoleSessionController {
     const patienceMax =
       KASIR_BALANCE.patientPatienceSeconds[this.difficulty] +
       (racikanId ? LAB_BALANCE.bonusKesabaranDetik[this.difficulty] : 0);
-    const id = `kasir-pt-${ticketNum}`;
 
-    const pt: KasirPatientOrder = {
-      id,
+    return {
+      id: `kasir-pt-${ticketNum}`,
       ticketCode: `Rx-${ticketNum}`,
       patientName,
       spriteId,
       drug,
       patienceRemaining: patienceMax,
       patienceMax,
-      x: ENTRANCE_TILE.col,
-      y: ENTRANCE_TILE.row,
+      x: spawnTile.col,
+      y: spawnTile.row,
       facing: "up",
       moving: false,
       path: [],
-      targetSlot: ENTRANCE_TILE,
+      targetSlot: spawnTile,
       animTime: (ticketNum % 5) * 0.35,
       phase: "arriving",
       seatId: null,
@@ -1246,8 +1459,8 @@ export class KasirRoleController implements RoleSessionController {
       seatFacing: "up",
       approachTile: null,
       seatAnchorPos: null,
-      transitionFrom: { x: ENTRANCE_TILE.col, y: ENTRANCE_TILE.row },
-      transitionTo: { x: ENTRANCE_TILE.col, y: ENTRANCE_TILE.row },
+      transitionFrom: { x: spawnTile.col, y: spawnTile.row },
+      transitionTo: { x: spawnTile.col, y: spawnTile.row },
       transitionProgress: 0,
       seatedDuration: 0,
       seatedPose: undefined,
@@ -1258,7 +1471,119 @@ export class KasirRoleController implements RoleSessionController {
       activeRandomActionRemaining: 0,
       postStandDestination: "counter",
       racikanId,
+      partnerOrderId,
+      exitTargetTile,
     };
+  }
+
+  private spawnPairedPatients(
+    walkable: readonly (readonly boolean[])[],
+    seats: WaitingSeat[],
+  ): number {
+    const ticketRiel = this.nextTicketNumber;
+    const ticketRein = this.nextTicketNumber + 1;
+    this.nextTicketNumber += 2;
+
+    const idRiel = `kasir-pt-${ticketRiel}`;
+    const idRein = `kasir-pt-${ticketRein}`;
+    const tibaRiel = this.ubinTiba;
+    const tibaRein = this.ubinTibaRein;
+    const rielPt = this.createPatientOrder(
+      ticketRiel,
+      "riel",
+      tibaRiel,
+      idRein,
+      tibaRiel,
+    );
+    const reinPt = this.createPatientOrder(
+      ticketRein,
+      "rein",
+      tibaRein,
+      idRiel,
+      tibaRein,
+    );
+    // Samakan kesabaran maksimal pasangan agar mereka selaras saat menunggu bersama
+    const sharedPatience = Math.max(rielPt.patienceMax, reinPt.patienceMax);
+    rielPt.patienceMax = sharedPatience;
+    rielPt.patienceRemaining = sharedPatience;
+    reinPt.patienceMax = sharedPatience;
+    reinPt.patienceRemaining = sharedPatience;
+
+    const assigned = this.tryAssignPairedSeats(rielPt, reinPt, walkable, seats);
+    if (!assigned) {
+      const [slotL, slotR] = this.pickPairedOverflowSlots(rielPt.id, reinPt.id);
+      const walkL = buildWalkableForActor(walkable, seats, rielPt.id);
+      const walkR = buildWalkableForActor(walkable, seats, reinPt.id);
+      rielPt.targetSlot = slotL;
+      rielPt.path = findPathAStar(walkL, tibaRiel, slotL);
+      rielPt.moving = rielPt.path.length > 0;
+      rielPt.phase = "arriving";
+
+      reinPt.targetSlot = slotR;
+      reinPt.path = findPathAStar(walkR, tibaRein, slotR);
+      reinPt.moving = reinPt.path.length > 0;
+      reinPt.phase = "arriving";
+    }
+
+    this.mulaiMasukGedung(rielPt, this.ruteLuar?.solo);
+    this.mulaiMasukGedung(reinPt, this.ruteLuar?.rein);
+    this.queue.push(rielPt, reinPt);
+    return 2;
+  }
+
+  private spawnPatient(
+    walkable: readonly (readonly boolean[])[],
+    seats: WaitingSeat[],
+  ): number {
+    const onScreen = this.getOnScreenPatientSprites();
+    const canSpawnPair =
+      !this.tutorialMode &&
+      !onScreen.has("riel") &&
+      !onScreen.has("rein") &&
+      this.queue.length + 2 <= KASIR_BALANCE.maxQueueSize;
+    const hasAdjacentPairFree =
+      this.findAdjacentFreeSeatPair(this.ubinTiba, seats) !== null;
+    const hasAvailableSolo = PATIENT_CHARACTER_IDS.some(
+      (id) => !isPairedPatientSprite(id) && !onScreen.has(id),
+    );
+
+    let chosenSolo: PatientCharacterId | null = null;
+    const totalIds = PATIENT_CHARACTER_IDS.length;
+
+    for (let i = 0; i < totalIds; i += 1) {
+      const candidate =
+        PATIENT_CHARACTER_IDS[(this.spriteCycleIdx + i) % totalIds];
+      if (!candidate) continue;
+
+      if (isPairedPatientSprite(candidate)) {
+        // Riel & Rein wajib datang bersamaan dan diutamakan saat ada sepasang kursi berdampingan kosong
+        if (canSpawnPair && (hasAdjacentPairFree || !hasAvailableSolo)) {
+          this.spriteCycleIdx += i + 2;
+          return this.spawnPairedPatients(walkable, seats);
+        }
+        continue;
+      }
+
+      if (!onScreen.has(candidate)) {
+        chosenSolo = candidate;
+        this.spriteCycleIdx += i + 1;
+        break;
+      }
+    }
+
+    if (!chosenSolo) {
+      if (canSpawnPair) {
+        this.spriteCycleIdx += 2;
+        return this.spawnPairedPatients(walkable, seats);
+      }
+      // Seluruh karakter pasien unik masih berada di layar — tunda spawn agar tidak pernah double
+      return 0;
+    }
+
+    const ticketNum = this.nextTicketNumber;
+    this.nextTicketNumber += 1;
+    const tiba = this.ubinTiba;
+    const pt = this.createPatientOrder(ticketNum, chosenSolo, tiba, null);
 
     // Prioritas utama: pilih kursi free terdekat & tandai reserved seketika
     const assigned = this.tryAssignFreeSeat(pt, walkable, seats);
@@ -1266,14 +1591,79 @@ export class KasirRoleController implements RoleSessionController {
       // Jika seluruh kursi penuh, pasien berdiri mengantre di slot overflow
       const overflowSlot = this.pickOverflowStandingSlot(pt.id);
       const actorWalkable = buildWalkableForActor(walkable, seats, pt.id);
-      const path = findPathAStar(actorWalkable, ENTRANCE_TILE, overflowSlot);
+      const path = findPathAStar(actorWalkable, tiba, overflowSlot);
       pt.targetSlot = overflowSlot;
       pt.path = path;
       pt.moving = path.length > 0;
       pt.phase = "arriving";
     }
 
+    this.mulaiMasukGedung(pt, this.ruteLuar?.solo);
     this.queue.push(pt);
+    return 1;
+  }
+
+  /**
+   * Pindahkan pasien yang baru dibuat ke titik muncul di luar gedung. Tujuannya di ruang tunggu
+   * (kursi, slot berdiri, atau loket) sudah ditetapkan dan dilanjutkan setelah ia masuk.
+   */
+  private mulaiMasukGedung(
+    pt: KasirPatientOrder,
+    rute: readonly GridPoint[] | undefined,
+  ): void {
+    const awal = rute?.[0];
+    if (!rute || !awal) return;
+    pt.ruteDatang = rute;
+    pt.masukGedung = true;
+    pt.x = awal.col;
+    pt.y = awal.row;
+    pt.transitionFrom = { x: awal.col, y: awal.row };
+    pt.transitionTo = { x: awal.col, y: awal.row };
+    pt.path = rute.slice(1);
+    pt.moving = pt.path.length > 0;
+    pt.facing = "up";
+  }
+
+  /** Berjalan dari luar gedung ke ruang tunggu, lalu lanjut ke tujuan yang sudah ditetapkan. */
+  private langkahMasukGedung(
+    pt: KasirPatientOrder,
+    dt: number,
+    walkable: readonly (readonly boolean[])[],
+    seats: WaitingSeat[],
+  ): void {
+    this.stepNpcPathMovement(pt, dt * KASIR_BALANCE.pintuLuar.kaliKecepatanJalan, "up");
+    if (pt.moving || pt.path.length > 0) return;
+    pt.masukGedung = false;
+    const dari: GridPoint = { col: Math.round(pt.x), row: Math.round(pt.y) };
+    const actorWalkable = buildWalkableForActor(walkable, seats, pt.id);
+    pt.path = findPathAStar(actorWalkable, dari, pt.targetSlot);
+    pt.moving = pt.path.length > 0;
+  }
+
+  /**
+   * Pasien yang sampai di pintu dalam ruang tunggu berjalan keluar gedung lewat pintu luar.
+   * Mengembalikan false bila tidak ada rute (pasien langsung hilang seperti sebelumnya).
+   */
+  private mulaiKeluarGedung(dep: KasirPatientOrder): boolean {
+    const rute = this.ruteLuar
+      ? dep.spriteId === "rein"
+        ? this.ruteLuar.rein
+        : this.ruteLuar.solo
+      : null;
+    const ujung = rute?.at(-1);
+    if (
+      !rute ||
+      !ujung ||
+      Math.round(dep.x) !== ujung.col ||
+      Math.round(dep.y) !== ujung.row
+    ) {
+      return false;
+    }
+    dep.keluarGedung = true;
+    dep.waitingForPartnerExit = false;
+    dep.path = rute.slice(0, -1).reverse();
+    dep.moving = dep.path.length > 0;
+    return dep.moving;
   }
 
   private maybePromoteFrontPatientToCounter(
@@ -1323,6 +1713,16 @@ export class KasirRoleController implements RoleSessionController {
       pt.phase === "toCounter" ||
       pt.phase === "served"
     ) {
+      return;
+    }
+
+    // Masih berjalan dari luar gedung: tujuan diganti ke loket, rute masuk tetap dilanjutkan
+    if (pt.masukGedung) {
+      this.releasePatientSeat(pt, seats);
+      pt.approachTile = null;
+      pt.seatedPose = undefined;
+      pt.phase = "toCounter";
+      pt.targetSlot = slot;
       return;
     }
 
@@ -1376,6 +1776,11 @@ export class KasirRoleController implements RoleSessionController {
     seats: WaitingSeat[],
   ): void {
     pt.animTime += dt;
+
+    if (pt.masukGedung) {
+      this.langkahMasukGedung(pt, dt, walkable, seats);
+      return;
+    }
 
     if (pt.phase === "toSeat") {
       this.stepNpcPathMovement(pt, dt, pt.seatFacing);
@@ -1537,6 +1942,90 @@ export class KasirRoleController implements RoleSessionController {
     this.stepNpcPathMovement(pt, dt, "up");
   }
 
+  private isPatientInCounterQueueOrService(pt: KasirPatientOrder): boolean {
+    return (
+      pt.phase === "toCounter" ||
+      pt.phase === "served" ||
+      (pt.phase === "standing" && pt.postStandDestination === "counter")
+    );
+  }
+
+  private findLivePartner(pt: KasirPatientOrder): KasirPatientOrder | undefined {
+    if (!pt.partnerOrderId) return undefined;
+    const inQueue = this.queue.find((q) => q.id === pt.partnerOrderId);
+    if (inQueue) return inQueue;
+    if (this.pasienLoket2?.id === pt.partnerOrderId) return this.pasienLoket2;
+    return this.departingNpcs.find((d) => d.id === pt.partnerOrderId);
+  }
+
+  private isPartnerStillActiveInRoom(
+    pt: KasirPatientOrder,
+  ): KasirPatientOrder | undefined {
+    if (!pt.partnerOrderId) return undefined;
+    const inQueue = this.queue.find((q) => q.id === pt.partnerOrderId);
+    if (inQueue) return inQueue;
+    if (this.pasienLoket2?.id === pt.partnerOrderId) return this.pasienLoket2;
+    return undefined;
+  }
+
+  private remainingPathDistance(pt: KasirPatientOrder): number {
+    if (pt.path.length === 0) return 0;
+    let total = 0;
+    let cx = pt.x;
+    let cy = pt.y;
+    for (const node of pt.path) {
+      total += Math.hypot(node.col - cx, node.row - cy);
+      cx = node.col;
+      cy = node.row;
+    }
+    return total;
+  }
+
+  /**
+   * Jaga Riel & Rein tetap berjalan berdampingan (kecuali saat salah satu sedang antre/dilayani obat di loket).
+   */
+  private getPartnerWalkSpeedFactor(pt: KasirPatientOrder): number {
+    if (!pt.partnerOrderId || this.isPatientInCounterQueueOrService(pt)) {
+      return 1;
+    }
+    const partner = this.findLivePartner(pt);
+    if (!partner || this.isPatientInCounterQueueOrService(partner)) {
+      return 1;
+    }
+    const partnerWalkingOrStanding =
+      partner.moving ||
+      partner.path.length > 0 ||
+      partner.phase === "standing";
+    if (!partnerWalkingOrStanding) return 1;
+
+    const dist = Math.hypot(pt.x - partner.x, pt.y - partner.y);
+    const maxDist = KASIR_BALANCE.pasanganPasien.jarakJalanBersamaMaksTile;
+    if (dist <= maxDist * 0.8) return 1;
+
+    const myRem = this.remainingPathDistance(pt);
+    const partnerRem =
+      this.remainingPathDistance(partner) +
+      (partner.phase === "standing" ? 0.6 : 0);
+    const isAhead =
+      myRem + 0.05 < partnerRem ||
+      (Math.abs(myRem - partnerRem) <= 0.05 && pt.spriteId === "riel");
+    if (!isAhead) return 1;
+
+    return dist >= maxDist ? 0 : 0.35;
+  }
+
+  private resolvePartnerWaitTile(activePartner: KasirPatientOrder): GridPoint {
+    if (this.isPatientInCounterQueueOrService(activePartner)) {
+      return activePartner.targetSlot.col >= 14
+        ? { col: 14, row: 8 }
+        : PAIR_REJOIN_WAIT_TILE;
+    }
+    if (activePartner.approachTile) {
+      return activePartner.approachTile;
+    }
+    return PAIR_REJOIN_WAIT_TILE;
+  }
+
   private stepDepartingPatient(
     dep: KasirPatientOrder,
     dt: number,
@@ -1544,6 +2033,17 @@ export class KasirRoleController implements RoleSessionController {
     seats: WaitingSeat[],
   ): void {
     dep.animTime += dt;
+
+    if (dep.returningFromCounter) {
+      const livePartner = this.findLivePartner(dep);
+      if (
+        !livePartner ||
+        Math.hypot(dep.x - livePartner.x, dep.y - livePartner.y) <=
+          KASIR_BALANCE.pasanganPasien.jarakJalanBersamaMaksTile
+      ) {
+        dep.returningFromCounter = false;
+      }
+    }
 
     if (dep.phase === "standing") {
       const dur = Math.max(0.08, SEAT_ANIM_BALANCE.standTransitionSeconds);
@@ -1567,14 +2067,38 @@ export class KasirRoleController implements RoleSessionController {
         dep.seatedPose = undefined;
         this.releasePatientSeat(dep, seats);
         dep.phase = "leaving";
+        const activePartner = this.isPartnerStillActiveInRoom(dep);
+        dep.waitingForPartnerExit = activePartner !== undefined;
+        const dest = activePartner
+          ? this.resolvePartnerWaitTile(activePartner)
+          : (dep.exitTargetTile ?? this.ubinPulang);
         const actorWalkable = buildWalkableForActor(walkable, seats, dep.id);
-        dep.path = findPathAStar(actorWalkable, approach, EXIT_TILE);
+        dep.path = findPathAStar(actorWalkable, approach, dest);
         dep.moving = dep.path.length > 0;
       }
       return;
     }
 
-    this.stepNpcPathMovement(dep, dt, "down");
+    if (dep.waitingForPartnerExit) {
+      const activePartner = this.isPartnerStillActiveInRoom(dep);
+      if (!activePartner) {
+        dep.waitingForPartnerExit = false;
+        const startTile: GridPoint = {
+          col: Math.round(dep.x),
+          row: Math.round(dep.y),
+        };
+        const exitDest = dep.exitTargetTile ?? this.ubinPulang;
+        const actorWalkable = buildWalkableForActor(walkable, seats, dep.id);
+        dep.path = findPathAStar(actorWalkable, startTile, exitDest);
+        dep.moving = dep.path.length > 0;
+      } else {
+        this.stepNpcPathMovement(dep, dt, "up");
+        return;
+      }
+    }
+
+    const kali = dep.keluarGedung ? KASIR_BALANCE.pintuLuar.kaliKecepatanJalan : 1;
+    this.stepNpcPathMovement(dep, dt * kali, "down");
   }
 
   private stepNpcPathMovement(
@@ -1594,6 +2118,12 @@ export class KasirRoleController implements RoleSessionController {
       return;
     }
 
+    const speedFactor = this.getPartnerWalkSpeedFactor(pt);
+    if (speedFactor <= 0) {
+      pt.moving = false;
+      return;
+    }
+
     const dx = next.col - pt.x;
     const dy = next.row - pt.y;
     const dist = Math.hypot(dx, dy);
@@ -1604,7 +2134,8 @@ export class KasirRoleController implements RoleSessionController {
       pt.facing = dy < 0 ? "up" : "down";
     }
 
-    const speed = MOVEMENT_BALANCE.patientWalkSpeedTilesPerSecond * dt;
+    const speed =
+      MOVEMENT_BALANCE.patientWalkSpeedTilesPerSecond * dt * speedFactor;
     if (dist <= speed) {
       pt.x = next.col;
       pt.y = next.row;
@@ -1755,12 +2286,29 @@ export class KasirRoleController implements RoleSessionController {
     walkable: readonly (readonly boolean[])[] | null,
     seats: WaitingSeat[],
   ): void {
+    const wasAtCounter = this.isPatientInCounterQueueOrService(pt);
     const idx = this.queue.findIndex((q) => q.id === pt.id);
     if (idx >= 0) {
       this.queue.splice(idx, 1);
     }
+    pt.returningFromCounter = wasAtCounter;
 
-    // Jika sedang duduk di kursi saat walkout, berdiri dulu (±0.3 detik) lalu jalan keluar
+    // Sudah dilayani sebelum sampai di ruang tunggu: berbalik keluar gedung lewat jalan datangnya
+    if (pt.masukGedung) {
+      const rute = pt.ruteDatang ?? [];
+      pt.masukGedung = false;
+      this.releasePatientSeat(pt, seats);
+      pt.seatedPose = undefined;
+      pt.phase = "leaving";
+      pt.waitingForPartnerExit = false;
+      pt.keluarGedung = true;
+      pt.path = rute.slice(0, Math.max(0, rute.length - pt.path.length)).reverse();
+      pt.moving = pt.path.length > 0;
+      this.departingNpcs.push(pt);
+      return;
+    }
+
+    // Jika sedang duduk di kursi saat walkout, berdiri dulu (±0.3 detik) lalu jalan keluar / tunggu pasangan
     if (
       (pt.phase === "seated" || pt.phase === "sitting") &&
       pt.approachTile !== null
@@ -1781,15 +2329,20 @@ export class KasirRoleController implements RoleSessionController {
     this.releasePatientSeat(pt, seats);
     pt.seatedPose = undefined;
     pt.phase = "leaving";
+    const activePartner = this.isPartnerStillActiveInRoom(pt);
+    pt.waitingForPartnerExit = activePartner !== undefined;
+    const dest = activePartner
+      ? this.resolvePartnerWaitTile(activePartner)
+      : (pt.exitTargetTile ?? this.ubinPulang);
     const startTile: GridPoint = {
       col: Math.round(pt.x),
       row: Math.round(pt.y),
     };
     if (walkable) {
       const actorWalkable = buildWalkableForActor(walkable, seats, pt.id);
-      pt.path = findPathAStar(actorWalkable, startTile, EXIT_TILE);
+      pt.path = findPathAStar(actorWalkable, startTile, dest);
     } else {
-      pt.path = [EXIT_TILE];
+      pt.path = [dest];
     }
     pt.moving = pt.path.length > 0;
     this.departingNpcs.push(pt);
@@ -1946,6 +2499,23 @@ export class KasirRoleController implements RoleSessionController {
       callbacks.requestHudSync();
       return;
     }
+  }
+
+  public getOnboardingContext(): ReturnType<
+    NonNullable<RoleSessionController["getOnboardingContext"]>
+  > {
+    const pt = this.getActivePatient() ?? this.queue[0];
+    const frontReady =
+      pt !== undefined &&
+      (pt.phase === "served" || pt.phase === "toCounter" || pt.phase === "standing");
+    return {
+      stage: this.stage,
+      hasOrder: this.stage === "waiting_rx" ? frontReady : pt !== undefined,
+      requiresColdChain: Boolean(pt?.drug.requiresColdChain && !pt.racikanId),
+      isCompounding: this.stage === "compounding",
+      isWholesaleCompounding: false,
+      loket2Active: this.loket2Dibuka,
+    };
   }
 
   private resetActiveWorkflow(): void {

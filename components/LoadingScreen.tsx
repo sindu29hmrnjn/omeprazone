@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME_TITLE } from "@/lib/config";
 import { playUiSfx, unlockWebAudio } from "@/lib/game/audio";
 import { toggleGameFullscreen } from "@/lib/game/fullscreen";
@@ -10,6 +10,7 @@ import {
   pembukaLoading,
   pembukaMenuControl,
 } from "@/lib/i18n/id-pembuka";
+import { ambilTandaDariPembuka } from "@/lib/pembuka/sinyal";
 import { useGameStore } from "@/lib/store/game-store";
 import { TalkingBust } from "./TalkingBust";
 import {
@@ -44,6 +45,17 @@ export function LoadingScreen() {
     setScreen("menu");
   }, [setScreen, sfxVolume]);
 
+  // Pemain yang sudah menekan SIAP di layar pembuka statis langsung masuk menu begitu aset
+  // siap; layar ini menjadi layar memuat selama jeda itu, tanpa meminta SIAP kedua kali.
+  const dariPembuka = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (dariPembuka.current === null) dariPembuka.current = ambilTandaDariPembuka();
+    if (shiftPrepared && dariPembuka.current) {
+      dariPembuka.current = false;
+      setScreen("menu");
+    }
+  }, [shiftPrepared, setScreen]);
+
   useEffect(() => {
     if (!shiftPrepared) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -73,15 +85,15 @@ export function LoadingScreen() {
   const currentTip = pembukaLoading.tips[tipIndex] ?? pembukaLoading.tips[0] ?? "";
 
   return (
-    <div className="px-safe-pad relative z-10 flex h-full w-full flex-col justify-between overflow-y-auto p-2.5 sm:p-3">
+    <div className="px-safe-pad relative z-10 flex h-full w-full flex-col justify-between overflow-y-auto p-2 sm:p-3">
       {/* ======================================================================
           BAGIAN ATAS: PLAKAT JUDUL RINGKAS + TOMBOL SUARA / LAYAR PENUH
          ====================================================================== */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <header
-          className="px-panel-slate px-masuk-turun-tampak flex items-center gap-2 px-3.5 py-2 text-left sm:px-4 sm:py-2.5"
+          className="px-panel-slate px-masuk-turun-tampak flex items-center gap-2 px-3 py-2 text-left sm:px-4 sm:py-2"
         >
-          <div className="flex items-center border-2 border-[var(--px-ink)] bg-[var(--px-ink-dark)] px-1 pt-0.5 shadow-[inset_0_0_0_2px_var(--px-gold)]">
+          <div className="flex items-center border-2 border-[var(--px-ink)] bg-[var(--px-ink-dark)] px-1 pt-1 shadow-[inset_0_0_0_2px_var(--px-gold)]">
             <GameIconBadge size={40} />
           </div>
 
@@ -114,7 +126,7 @@ export function LoadingScreen() {
             sfxCue="click"
             aria-label={pembukaMenuControl.fullscreenAria}
             onClick={toggleGameFullscreen}
-            className="px-1.5"
+            className="px-1"
           >
             <PixelIcon name="rotate" size={20} />
           </PixelButton>
@@ -138,16 +150,16 @@ export function LoadingScreen() {
           onClick={cycleTip}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
         >
-          <div className="shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] p-0.5 shadow-[inset_0_0_0_2px_var(--px-gold)]">
+          <div className="shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] p-1 shadow-[inset_0_0_0_2px_var(--px-gold)]">
             <TalkingBust id="susi" size={56} talking={!shiftPrepared} />
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="mb-0.5 flex items-center gap-2">
+            <div className="mb-1 flex items-center gap-2">
               <span className="text-xs font-bold tracking-wider text-[var(--px-gold-hi)]">
                 {pembukaMenuControl.susiName} · {pembukaLoading.tipsLabel}
               </span>
-              <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-ink-dark)] px-1.5 py-0.5 text-xs font-bold text-[var(--px-mint-hi)]">
+              <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-ink-dark)] px-1 py-1 text-xs font-bold text-[var(--px-mint-hi)]">
                 {tipIndex + 1}/{pembukaLoading.tips.length}
               </span>
             </div>
@@ -158,7 +170,7 @@ export function LoadingScreen() {
         </button>
 
         {/* Kanan: Bar Pemuatan ATAU Satu Tombol Aksi Utama */}
-        <div className="shrink-0 border-t-2 border-[var(--px-ink)] pt-2.5 sm:w-64 sm:border-t-0 sm:border-l-2 sm:pt-0 sm:pl-4">
+        <div className="shrink-0 border-t-2 border-[var(--px-ink)] pt-2 sm:w-64 sm:border-t-0 sm:border-l-2 sm:pt-0 sm:pl-4">
           {shiftPrepared ? (
             <div className="space-y-1">
               <PixelButton
@@ -179,7 +191,7 @@ export function LoadingScreen() {
               </div>
             </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-bold text-[var(--px-mint-hi)]">
                 <span>{statusText}</span>
                 <span className="font-pixel-num text-[var(--px-gold)]">

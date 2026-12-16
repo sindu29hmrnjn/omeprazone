@@ -39,7 +39,7 @@ Dijalankan di GitHub Actions run [49391044000](https://github.com/mechimechirime
 | Keamanan (API, admin, RLS, header, statis, browser, pemindai rahasia) | 109 + 2 tes lulus, 0 rahasia bocor, 0 kerentanan dependensi |
 | E2E di 6 ukuran layar | 56 lulus, 16 dilewati karena tidak berlaku, 0 gagal |
 | Tata letak dan aksesibilitas | 35 lulus, 1 dilewati, 0 gagal |
-| Kinerja | 10 dari 11 target terpenuhi (JS awal 165,2 KB gzip, CSS 10,9 KB gzip). Belum terpenuhi: waktu sampai interaktif di simulasi 4G 2828 ms (target 2500 ms) |
+| Kinerja | 11 dari 11 target terpenuhi. Waktu sampai interaktif di simulasi 4G median 3 run 625 ms (target 1000 ms; run 16 Des di PR #22) setelah layar pembuka dibuat tanpa React. JS sampai menu 175,7 KB gzip (pembuka 8,6 KB + game 167,1 KB) |
 
 ---|---|
 | Lint, typecheck, build | lulus |
@@ -235,8 +235,9 @@ Kode tidak pernah menjalankan migrasi ke database produksi dan tidak mengubah en
 1. Buka **Supabase Dashboard → SQL Editor**, tempel isi `supabase/migrations/0002_auth_progress.sql`, jalankan. Skrip aman dijalankan ulang. Ia membuat `profiles`, `player_progress`, `auth_rate_limits`, fungsi batas laju, kolom `scores.user_id` dan `scores.shift_nonce`, serta RLS di semua tabel. Data skor lama tetap ada.
 2. **Authentication → Providers → Email**: biarkan provider Email aktif (akun memakai email sintetis `<username>@users.omeprazone.invalid` yang tidak pernah ditampilkan). Konfirmasi email tidak perlu dimatikan karena server membuat akun dengan status terkonfirmasi.
 3. **Authentication → Rate Limits**: semua login lewat server Vercel, jadi batas per IP bawaan Supabase dihitung per IP Vercel. Bila banyak pemain login bersamaan dan muncul "Layanan akun sedang tidak bisa dihubungi", naikkan batas "sign-in/sign-up". Batas per pemain tetap ditegakkan aplikasi di tabel `auth_rate_limits`.
-4. **Env Vercel tidak berubah**: tetap `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (lihat `.env.example`). Jangan set `E2E_ALLOW` di Vercel (diabaikan juga oleh kode).
-5. Opsional, di Supabase lokal/staging: jalankan `supabase/tests/rls_check.sql` untuk memeriksa RLS. Tes otomatis yang sama berjalan di `npm run test:security` memakai PGlite.
+4. **Authentication → Sign In / Providers → "Allow new users to sign up"**: matikan. Akun game dibuat server lewat API admin, jadi pendaftaran publik Supabase tidak dipakai. Mematikannya menutup jalan membuat akun langsung ke Supabase tanpa melewati batas akun baru game (100 akun per jam untuk seluruh server; sengaja tanpa batas per jaringan agar satu kelas di jaringan sekolah yang sama bisa mendaftar bersamaan).
+5. **Env Vercel tidak berubah**: tetap `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (lihat `.env.example`). Jangan set `E2E_ALLOW` di Vercel (diabaikan juga oleh kode).
+6. Opsional, di Supabase lokal/staging: jalankan `supabase/tests/rls_check.sql` untuk memeriksa RLS. Tes otomatis yang sama berjalan di `npm run test:security` memakai PGlite.
 
 Catatan: setelah migrasi, skor global hanya bisa dikirim akun yang masuk. Tamu tetap bisa bermain dan skornya tersimpan di papan peringkat lokal perangkat.
 
@@ -321,7 +322,9 @@ SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
 
 ```text
 app/
-  layout.tsx  manifest.ts  page.tsx    # kerangka halaman, PWA, halaman game
+  layout.tsx  manifest.ts             # kerangka halaman, PWA
+  route.ts                             # layar pembuka (/) berupa HTML statis tanpa React
+  main/page.tsx                        # halaman game (/main)
   admin/page.tsx                       # halaman mode admin
   api/scores/  api/progress/           # skor (token shift HMAC) dan progres resep
   api/auth/  api/admin/                # akun dan mode admin
@@ -334,6 +337,7 @@ lib/
   admin/       # rute dan token mode admin
   skor/        # rute skor dan token shift
   keamanan/    # CSP
+  pembuka/     # skrip layar pembuka (diorama, tips, tombol SIAP), dibangun ke public/pembuka/
   store/       # state UI (Zustand), kampanye, dan penyimpanan lokal
   i18n/  teks.ts  config.ts
 proxy.ts       # CSP ber-nonce per permintaan
@@ -341,7 +345,7 @@ public/        # aset, ikon, service worker (sw.js)
 supabase/
   migrations/  # 0001_scores, 0002_auth_progress, 0003_admin, 0004_admin_lanjutan, 0005_kampanye
   tests/       # rls_check.sql
-scripts/       # perf, pemindai rahasia, ukuran bundle, laporan tes
+scripts/       # perf, pemindai rahasia, ukuran bundle, laporan tes, build skrip pembuka
 tests/         # unit, security, e2e, layout
 docs/
   rpl/         # dokumentasi rekayasa perangkat lunak (lihat daftar di atas)

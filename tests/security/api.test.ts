@@ -17,7 +17,7 @@ import {
   tanganiSimpanProgres,
 } from "@/lib/auth/rute";
 import { BATAS_AUTH } from "@/lib/auth/konfigurasi";
-import { BADAN_MAKS_BYTE } from "@/lib/auth/http";
+import { BADAN_MAKS_BYTE, normalisasiIp } from "@/lib/auth/http";
 import { NAMA_COOKIE_AKSES, NAMA_COOKIE_SEGAR } from "@/lib/auth/konfigurasi";
 import type { LayananAkun } from "@/lib/auth/penyedia";
 import { jadikanAdminUji, layananMemori, resetLayananMemori } from "@/lib/auth/penyedia-memori";
@@ -97,15 +97,74 @@ describe("daftar & masuk", () => {
 
   it("brute force dibatasi per IP lintas username", async () => {
     let terakhir = 0;
-    for (let i = 0; i < 31; i++) terakhir = (await masuk(`akun_${i}`, "apa saja boleh 123", "10.3.3.3")).status;
+    for (let i = 0; i <= BATAS_AUTH.loginPerIp.maks; i++) terakhir = (await masuk(`akun_${i}`, "apa saja boleh 123", "10.3.3.3")).status;
     expect(terakhir).toBe(429);
+   }, 60_000);
+
+  it("tanpa batas pendaftaran per IP: satu kelas di jaringan sekolah yang sama bisa mendaftar bersamaan", async () => {
+    for (let i = 0; i < 40; i++) expect((await daftar(`murid_${i}`, PW, "10.4.4.4")).status).toBe(201);
+    // Salah isi berulang dari jaringan yang sama juga tidak mengunci pendaftaran.
+    for (let i = 0; i < 25; i++) expect((await daftar(`salah_${i}`, "pendek", "10.4.4.4")).status).toBe(422);
+    expect((await daftar("murid_terakhir", PW, "10.4.4.4")).status).toBe(201);
+  }, 60_000);
+
+  it("username terpakai tidak menghabiskan kuota akun baru global", async () => {
+    const b = BATAS_AUTH as unknown as Record<string, { jendelaDetik: number; maks: number }>;
+    const lama = b.akunBaruGlobal!;
+    b.akunBaruGlobal = { jendelaDetik: 60 * 60, maks: 3 };
+    try {
+      expect((await daftar("sudah_ada", PW, "10.5.0.1")).status).toBe(201);
+      for (let i = 0; i < 5; i++) expect((await daftar("sudah_ada", PW, "10.5.5.5")).status).toBe(409);
+      for (let i = 0; i < 2; i++) expect((await daftar(`pemain_sah${i}`, PW, "10.5.5.5")).status).toBe(201);
+    } finally {
+      b.akunBaruGlobal = lama;
+    }
   });
 
-  it("pendaftaran dibatasi per IP", async () => {
-    const status: number[] = [];
-    for (let i = 0; i < 6; i++) status.push((await daftar(`apoteker_ip${i}`, PW, "10.4.4.4")).status);
-    expect(status.slice(0, 5).every((s) => s === 201)).toBe(true);
-    expect(status[5]).toBe(429);
+  it("ada batas akun baru global untuk spam dari banyak IP", async () => {
+    const b = BATAS_AUTH as unknown as Record<string, { jendelaDetik: number; maks: number }>;
+    const lama = b.akunBaruGlobal!;
+    b.akunBaruGlobal = { jendelaDetik: 60 * 60, maks: 4 };
+    try {
+      for (let i = 0; i < 4; i++) expect((await daftar(`global_${i}`, PW, `10.8.0.${i + 1}`)).status).toBe(201);
+      const ramai = await daftar("global_lebih", PW, "10.8.1.1");
+      expect(ramai.status).toBe(429);
+      expect(String((await json(ramai)).error)).toMatch(/Pendaftaran akun sedang ramai/);
+    } finally {
+      b.akunBaruGlobal = lama;
+    }
+  });
+
+  it("variasi penulisan IP tidak bisa mengakali batas login per IP: port, IPv4-dalam-IPv6, dan /64 yang sama", async () => {
+    const bentuk4 = ["203.0.113.9:5555", "::ffff:203.0.113.9", "203.0.113.9", "[::ffff:203.0.113.9]:80"];
+    let terakhir = 0;
+    for (let i = 0; i <= BATAS_AUTH.loginPerIp.maks; i++) {
+      terakhir = (await masuk(`tak_ada_${i}`, "apa saja boleh 123", bentuk4[i % bentuk4.length])).status;
+    }
+    expect(terakhir).toBe(429);
+
+    const bentuk6 = ["2001:db8:1:2::1", "2001:0db8:0001:0002:ffff:aaaa:bbbb:cccc", "2001:DB8:1:2:0:0:0:99", "2001:db8:1:2:abcd::7"];
+    for (let i = 0; i <= BATAS_AUTH.loginPerIp.maks; i++) {
+      terakhir = (await masuk(`tak_ada6_${i}`, "apa saja boleh 123", bentuk6[i % bentuk6.length])).status;
+    }
+    expect(terakhir).toBe(429);
+    // /64 tetangga dihitung terpisah.
+    expect((await masuk("tak_ada_lain", "apa saja boleh 123", "2001:db8:1:3::1")).status).toBe(401);
+   }, 60_000);
+
+  it("gagal login per username juga dibatasi harian (tebakan pelan sepanjang hari)", async () => {
+    await daftar("apoteker_pelan", PW, "10.10.0.1");
+    const lama = { ...BATAS_AUTH.gagalPerUsername };
+    const b = BATAS_AUTH as unknown as Record<string, { jendelaDetik: number; maks: number }>;
+    b.gagalPerUsername = { jendelaDetik: 15 * 60, maks: 1000 };
+    try {
+      for (let i = 0; i < BATAS_AUTH.gagalPerUsernameHarian.maks; i++) {
+        expect((await masuk("apoteker_pelan", `tebakan salah ${i}`, `10.11.${i >> 8}.${i & 255}`)).status).toBe(401);
+      }
+      expect((await masuk("apoteker_pelan", PW, "10.12.0.1")).status).toBe(429);
+    } finally {
+      b.gagalPerUsername = lama;
+    }
   });
 
   it("login berhasil mereset hitungan gagal dan membuat sesi baru (sesi lama di cookie dicabut)", async () => {
@@ -477,5 +536,26 @@ describe("hapus akun sendiri", () => {
     let terakhir = 0;
     for (let i = 0; i < 7; i += 1) terakhir = (await hapus(c, { password: `salah ${i} salah salah`, konfirmasi: "HAPUS" })).status;
     expect(terakhir).toBe(429);
+  });
+});
+
+describe("normalisasi IP untuk batas laju", () => {
+  it.each([
+    ["198.51.100.7", "198.51.100.7"],
+    ["198.51.100.7:443", "198.51.100.7"],
+    ["::ffff:198.51.100.7", "198.51.100.7"],
+    ["0:0:0:0:0:ffff:198.51.100.7", "198.51.100.7"],
+    ["[2001:db8::1]:443", "2001:db8:0:0::/64"],
+    ["2001:db8:0:0:1:2:3:4", "2001:db8:0:0::/64"],
+    ["fe80::1%eth0", "fe80:0:0:0::/64"],
+    ["64:ff9b::192.0.2.1", "64:ff9b:0:0::/64"],
+    ["::1", "0:0:0:0::/64"],
+  ])("%s → %s", (masukan, hasil) => {
+    expect(normalisasiIp(masukan)).toBe(hasil);
+  });
+
+  it("bentuk aneh tidak membuat galat dan panjangnya dibatasi", () => {
+    expect(normalisasiIp("1:2:3::4::5")).toBe("1:2:3::4::5");
+    expect(normalisasiIp("x".repeat(500))).toHaveLength(64);
   });
 });
