@@ -15,6 +15,51 @@ Semua angka di dokumen ini berasal dari tes yang benar-benar dijalankan. Tidak a
 
 ---
 
+## 0. Uji ulang iterasi Dua Ruangan (17 Desember 2026 WITA)
+
+Iterasi ini menyederhanakan game menjadi ruang Kasir dan ruang Lab Racik (lihat [01-model-pengembangan.md](01-model-pengembangan.md)). Semua tes dijalankan ulang secara lokal di branch `dua-ruangan` (Windows 11, Node.js, Chromium Playwright, `PW_VIDEO=0` karena ffmpeg Playwright tidak terpasang di mesin uji). Bagian 1 sampai 7 di bawah tetap mencatat hasil lama pada `cdcb38c`.
+
+| Tingkat / jenis uji | Perintah | Hasil |
+|---|---|---|
+| Analisis statis (lint) | `npm run lint` | lulus (exit 0) |
+| Pemeriksaan tipe | `npm run typecheck` | lulus (exit 0) |
+| Build produksi | `npm run build` | lulus (exit 0) |
+| Semua tes Vitest | `npm run test:unit` | **35 berkas, 294 tes lulus, 0 gagal**: 170 tes unit di `tests/unit` (29 berkas) dan 124 tes keamanan/integrasi di `tests/security` (6 berkas) |
+| Keamanan | `npm run test:security` | 124 tes Vitest lulus, 2 tes browser lulus, pemindai rahasia 0 temuan |
+| Sistem / E2E (Playwright) | `npm run test:e2e` | **74 lulus, 16 dilewati, 0 gagal** (15 skenario × 6 perangkat) |
+| Tata letak dan aksesibilitas | `npm run test:layout` | **41 lulus, 1 dilewati, 0 gagal** (6 perangkat) |
+| Kinerja | `npm run test:perf` | tidak dijalankan ulang di iterasi ini |
+
+Uji manual di browser (`npm run dev`, 1280×720, 844×390, dan 740×360 layar sentuh lanskap):
+
+| Skenario | Hasil |
+|---|---|
+| Atur shift: Nama → Karakter → Kesulitan (tiga langkah, ringkasan menampilkan "Tempat: Kasir") | sesuai |
+| Shift dimulai di ruang Kasir, pemain berjalan lewat pintu dinding kanan ke ruang Lab Racik, notifikasi "Kamu masuk ruang Lab Racik" muncul | sesuai |
+| Resep RACIKAN (Calamine Lotion) dari pasien Kasir dibuat di Lab Racik (3 bintang, takaran 100 %), dibawa kembali, dan diserahkan di loket (dilayani 0 → 1, kesalahan 0) | sesuai |
+| Telepon `phone_ringing_ward` kini dari pasien ("Pasien Menelepon soal Insulin Pen"), tanpa menyebut bangsal | sesuai |
+| HP tidak lagi punya aplikasi Hubungi Unit; papan peringkat tanpa pilihan unit | sesuai |
+| Tampilan lanskap ponsel: HUD ringkas, joystick, tombol Aksi, panel atur shift bisa digulir sampai tombol Mulai Shift | sesuai |
+| Console browser tanpa galat | sesuai |
+
+Perubahan kasus uji:
+
+| Kasus | Status di iterasi Dua Ruangan |
+|---|---|
+| BB-48 racikan grosir, BB-50 akses stasiun unit lain, BB-53 staf lintas ruangan, BB-56 paket kurir, BB-70 kurir lintas ruangan | dihapus bersama fiturnya |
+| BB-66 HP dan hubungi unit | bagian hubungi unit dihapus; animasi HP tetap diuji (`kampanye.test.ts`), aplikasi Status diuji E2E |
+| BB-71 tanpa staf kembar | kini hanya Doc Towa di peta (`kesadaran-npc.test.ts`) |
+| BB-49 denah gabungan | denah dua ruangan, satu pintu, pintu luar pasien di dinding bawah Kasir (`peta-dunia.test.ts`, 13 tes) |
+| BB-51, BB-54 cara staf menghubungi dan keluhan pasien | hanya Doc Towa (datang, juga ke Lab Racik) dan telepon pasien (`kesadaran-npc.test.ts`) |
+| BB-55 pasien dan loket 2 | hanya Kasir (`loket-bantuan.test.ts`) |
+| BB-33 alur muat sampai shift | atur shift 3 langkah |
+| BB-60 peta gabungan | "lewat pintu ke ruang Lab Racik, kamera ikut, dan ada notifikasi" |
+| BB-74 potret dan teks Kahoca | potret berekspresi kosong; Kahoca juga punya varian telepon insulin pen (`kahoca.test.ts`) |
+
+Insiden selama uji ulang: tes E2E "HP: aplikasi Status terbuka di mode kampanye tanpa error" masih menekan **Lanjut** tiga kali (atur shift lama) sehingga gagal di 6 perangkat. Tes diperbaiki menjadi dua kali, lalu lulus 6/6.
+
+---
+
 ## 1. Ringkasan hasil (laporan penyelesaian uji)
 
 | Tingkat / jenis uji | Perintah | Hasil |
