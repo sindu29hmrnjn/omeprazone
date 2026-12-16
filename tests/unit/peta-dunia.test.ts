@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CANVAS_BALANCE, ROLE_IDS, type RoleId } from "@/lib/game/balance";
+import { CANVAS_BALANCE, ROLE_IDS } from "@/lib/game/balance";
 import { batasKamera } from "@/lib/game/kamera";
 import { isWalkableTile } from "@/lib/game/pathfinding";
 import {
@@ -7,8 +7,6 @@ import {
   bisaDipijakDunia,
   cariJalurDunia,
   DENAH_GABUNGAN,
-  geserStasiun,
-  periksaAksesStasiun,
   PINTU_GABUNGAN,
   ruangDiTile,
 } from "@/lib/game/peta-dunia";
@@ -81,47 +79,6 @@ describe("peta gabungan", () => {
     expect(ruangDiTile(peta, 5, 15)?.role).toBe("vas");
     // Petak kosong di kanan-bawah denah
     expect(ruangDiTile(peta, 25, 15)).toBeNull();
-  });
-});
-
-describe("akses stasiun ruangan lain (tupoksi)", () => {
-  const ruangDari = (aktif: RoleId, pemilik: RoleId) => {
-    const r = bangunPetaDunia(aktif).ruang.find((x) => x.role === pemilik);
-    if (!r) throw new Error("ruang tidak ada");
-    return r;
-  };
-  const stasiun = (aktif: RoleId, pemilik: RoleId, labelKey: string) => {
-    const r = ruangDari(aktif, pemilik);
-    const st = r.layout.stations.find((s) => s.labelKey === labelKey);
-    if (!st) throw new Error(`stasiun ${labelKey} tidak ada`);
-    return geserStasiun(st, r);
-  };
-
-  it("pantri unit lain boleh dipakai (makan/minum adalah kebutuhan semua unit)", () => {
-    const hasil = periksaAksesStasiun(stasiun("kasir", "gudang", "pantry"), "gudang", getRoleRoomLayout("kasir"), []);
-    expect(hasil.boleh).toBe(true);
-  });
-
-  it("stasiun yang bukan tupoksi unit ini ditolak dengan nama unit pemiliknya", () => {
-    const hasil = periksaAksesStasiun(stasiun("kasir", "gudang", "dock"), "gudang", getRoleRoomLayout("kasir"), []);
-    expect(hasil).toEqual({ boleh: false, pemilik: "gudang" });
-  });
-
-  it("rak unit lain hanya boleh bila rak memang sedang dibutuhkan tugas", () => {
-    const layout = getRoleRoomLayout("kasir");
-    const rak = stasiun("kasir", "rawat_inap", "shelf");
-    const rakSendiri = layout.stations.find((s) => s.labelKey === "shelf");
-    expect(periksaAksesStasiun(rak, "rawat_inap", layout, []).boleh).toBe(false);
-    const hasil = periksaAksesStasiun(rak, "rawat_inap", layout, [rakSendiri!.id]);
-    expect(hasil.boleh).toBe(true);
-    if (hasil.boleh) expect(hasil.stasiunSendiri.id).toBe(rakSendiri!.id);
-  });
-
-  it("Lab Racik ruangan lain hanya untuk unit yang memang meracik", () => {
-    const labPacking = stasiun("kasir", "packing", "labRacik");
-    expect(periksaAksesStasiun(labPacking, "packing", getRoleRoomLayout("kasir"), []).boleh).toBe(true);
-    const labDariGudang = stasiun("gudang", "packing", "labRacik");
-    expect(periksaAksesStasiun(labDariGudang, "packing", getRoleRoomLayout("gudang"), []).boleh).toBe(false);
   });
 });
 

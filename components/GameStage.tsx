@@ -3,8 +3,8 @@
 import { AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
 import type { AssetRegistry } from "@/lib/game/assets";
-import { STAFF_CHARACTER_IDS, type StaffCharacterId, TUTORIAL_BALANCE } from "@/lib/game/balance";
-import { type HasilBantuanUnit, PharmacyGameEngine } from "@/lib/game/engine";
+import { TUTORIAL_BALANCE } from "@/lib/game/balance";
+import { PharmacyGameEngine } from "@/lib/game/engine";
 import type { GameplayModalAction } from "@/lib/game/gameplay-types";
 import { fetchShiftSessionToken } from "@/lib/game/leaderboard-client";
 import { useGameStore } from "@/lib/store/game-store";
@@ -181,17 +181,6 @@ export function GameStage({ assetRegistry }: GameStageProps) {
   const ponselTerbuka = useGameStore((s) => s.activeModal === "ponsel");
   const ponselAngkat = useCallback(() => engineRef.current?.angkatPonsel(), []);
   const ponselTurunkan = useCallback(() => engineRef.current?.turunkanPonsel(), []);
-  const ponselHubungi = useCallback(
-    (staf: StaffCharacterId): HasilBantuanUnit =>
-      engineRef.current?.hubungiUnit(staf) ?? { ok: false, alasan: "selesai", sisaDetik: 0 },
-    [],
-  );
-  const ponselJeda = useCallback(
-    () =>
-      engineRef.current?.sisaJedaBantuan() ??
-      (Object.fromEntries(STAFF_CHARACTER_IDS.map((id) => [id, 0])) as Record<StaffCharacterId, number>),
-    [],
-  );
   // Aplikasi Buku Resep di HP membuka Buku Resep Online (perpustakaan ikon) di atas permainan.
   const ponselBukaBuku = useCallback(() => {
     const s = useGameStore.getState();
@@ -340,8 +329,6 @@ export function GameStage({ assetRegistry }: GameStageProps) {
             key="ponsel"
             onAngkat={ponselAngkat}
             onTurunkan={ponselTurunkan}
-            hubungiUnit={ponselHubungi}
-            sisaJedaBantuan={ponselJeda}
             onBukaBukuResep={ponselBukaBuku}
             onJeda={handleTogglePause}
             onKeluar={ponselKeluar}

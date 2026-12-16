@@ -1444,7 +1444,6 @@ export const idDictionary = {
   petaGabungan: {
     masukRuang:
       "Kamu masuk area {unit}. Di sini kamu hanya bisa mengambil yang dibutuhkan tugasmu.",
-    aksesUnitLain: "Kamu bisa mengakses ini ketika bekerja menjadi {unit}.",
   },
   suasana: {
     mulai: {
@@ -1554,7 +1553,6 @@ export const idDictionary = {
     cuaca: { pagi: "Cerah", siang: "Terik", sore: "Berawan", tutup: "Senja" },
     kembali: "Kembali",
     apl: {
-      kontak: "Hubungi Unit",
       catatan: "Catatan",
       resep: "Resep Aktif",
       bukuResep: "Buku Racik",
@@ -1569,33 +1567,6 @@ export const idDictionary = {
       pengaturan: "Pengaturan",
       jeda: "Jeda",
       keluar: "Keluar",
-    },
-    kontak: {
-      judul: "Hubungi Unit Lain",
-      ringkas: "Minta bantuan rekan dari unit lain. Tiap unit bisa dihubungi lagi setelah jeda.",
-      panggil: "Telepon",
-      jeda: "Tunggu {detik} dtk",
-      unit: {
-        towa: "Apoteker · Loket Kasir",
-        ezra: "Kurir · Unit VAS",
-        ciel: "Perawat · Rawat Inap",
-        sooda: "Perawat · Rawat Inap",
-        don: "Dokter · Rawat Inap",
-      },
-      bantuan: {
-        towa: "Bantu urai antrean (Kacau turun)",
-        ezra: "Bawakan barang ke mejamu (Stamina naik)",
-        ciel: "Ambil alih tugas kecil (Kacau turun, Stamina naik)",
-        sooda: "Kirim camilan dan semangat (Moral naik)",
-        don: "Beri arahan singkat (Moral naik, Kacau turun)",
-      },
-      hasil: {
-        towa: "Doc Towa membantu mengurai antrean!",
-        ezra: "Kurir Ezra membawakan barang, langkahmu jadi ringan.",
-        ciel: "Suster Ciel mengambil alih satu tugas kecil.",
-        sooda: "Suster Sooda mengirim camilan. Semangat naik!",
-        don: "Doc Don memberi arahan singkat. Kamu lebih tenang.",
-      },
     },
     catatan: {
       judul: "Catatan",

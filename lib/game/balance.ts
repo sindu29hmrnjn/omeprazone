@@ -595,8 +595,6 @@ export const NPC_SADAR_BALANCE = {
   jarakSampaiTile: 1.15,
   /** Batas waktu staf berjalan mencari karakter; lewat ini ia memanggil dari tempatnya. */
   batasWaktuDatangDetik: 9,
-  /** Batas waktu staf berjalan lintas ruangan lewat pintu di peta gabungan (`datang_jauh`). */
-  batasWaktuDatangJauhDetik: 25,
   /** Selang hitung ulang jalur saat karakter pemain berpindah. */
   selangRencanaUlangDetik: 0.5,
   /** Lama dua staf bertukar pesan sebelum rekan yang senggang berangkat. */
@@ -861,7 +859,7 @@ export const KAMPANYE_BALANCE = {
   bintangLulusMin: 0,
 } as const;
 
-/** HP dalam game: animasi angkat & bantuan unit. */
+/** HP dalam game: animasi angkat HP. */
 export const PONSEL_BALANCE = {
   /** Lama karakter mengangkat HP sebelum layar HP muncul (ms) dan lama menurunkannya. */
   angkatMs: 320,
@@ -870,16 +868,6 @@ export const PONSEL_BALANCE = {
   panelMs: 280,
   /** Ukuran gambar HP kecil di tangan karakter (piksel logis) dan posisinya relatif kotak sprite. */
   gambar: { lebar: 10, tinggi: 15, tangan: { x: 0.64, y: 0.74 }, wajah: { x: 0.6, y: 0.56 } },
-  /** Satu unit hanya bisa dimintai bantuan sekali per jeda ini (detik bermain). */
-  jedaBantuanDetik: 75,
-  /** Efek bantuan tiap unit ke statistik (dipakai sekali per jeda). */
-  bantuan: {
-    towa: { kacau: -10, moral: 3 },
-    ezra: { stamina: 14, tenaga: 4 },
-    ciel: { kacau: -6, stamina: 6 },
-    sooda: { moral: 7, tenaga: 6 },
-    don: { moral: 5, kacau: -5 },
-  } satisfies Record<StaffCharacterId, Partial<Record<"tenaga" | "stamina" | "moral" | "uang" | "kacau", number>>>,
   /** Panjang catatan maksimum (karakter). */
   catatanMaks: 600,
 } as const;

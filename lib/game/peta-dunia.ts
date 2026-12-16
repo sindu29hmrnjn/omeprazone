@@ -222,28 +222,3 @@ export function geserStasiun(st: RoomStation, r: RuangDunia): RoomStation {
     interactTile: { col: st.interactTile.col + r.ox, row: st.interactTile.row + r.oy },
   };
 }
-
-export type HasilAkses =
-  | { boleh: true; stasiunSendiri: RoomStation }
-  | { boleh: false; pemilik: RoleId };
-
-/**
- * Aturan pemilik game: stasiun di ruangan unit lain hanya bisa dipakai bila sesuai tupoksi
- * unit yang sedang dimainkan (unit ini punya stasiun sejenis) DAN memang ada yang perlu
- * diambil untuk tugas saat ini. Pantri (makan/minum), perpustakaan, dan Lab Racik termasuk
- * kebutuhan tetap bila unit ini memilikinya. Selain itu ditolak dengan notifikasi.
- */
-export function periksaAksesStasiun(
-  st: RoomStation,
-  pemilik: RoleId,
-  layoutAktif: RoleRoomLayout,
-  targetAktif: readonly string[],
-): HasilAkses {
-  const sendiri = layoutAktif.stations.find((s) => s.labelKey === st.labelKey);
-  if (!sendiri) return { boleh: false, pemilik };
-  if (sendiri.labelKey === "pantry" || sendiri.kind === "library" || sendiri.kind === "lab") {
-    return { boleh: true, stasiunSendiri: sendiri };
-  }
-  if (targetAktif.includes(sendiri.id)) return { boleh: true, stasiunSendiri: sendiri };
-  return { boleh: false, pemilik };
-}

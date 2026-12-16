@@ -136,21 +136,6 @@ describe("engine: hari kampanye & HP", () => {
     expect(h.engine.hariKampanye()).toBeNull();
   });
 
-  it("hubungi unit lewat HP: efek stat sekali, lalu menunggu jeda", async () => {
-    const h = await buatEngineHeadless({ role: "kasir", difficulty: "sedang", shiftLength: "pendek" });
-    h.advance(2);
-    h.stats().moral = 50;
-    const pertama = h.engine.hubungiUnit("sooda");
-    expect(pertama.ok).toBe(true);
-    expect(h.stats().moral).toBe(50 + PONSEL_BALANCE.bantuan.sooda.moral);
-    const kedua = h.engine.hubungiUnit("sooda");
-    expect(kedua).toMatchObject({ ok: false, alasan: "jeda" });
-    expect(h.engine.sisaJedaBantuan().sooda).toBeGreaterThan(0);
-    expect(h.engine.sisaJedaBantuan().ezra).toBe(0);
-    h.advance(PONSEL_BALANCE.jedaBantuanDetik + 1);
-    expect(h.engine.sisaJedaBantuan().sooda).toBe(0);
-  });
-
   it("animasi HP: naik saat diangkat, turun lagi saat ditutup", async () => {
     const h = await buatEngineHeadless({ role: "kasir", difficulty: "sedang", shiftLength: "pendek" });
     expect(h.engine.progresPonsel(0)).toBe(0);

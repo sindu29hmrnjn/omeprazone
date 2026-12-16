@@ -1,9 +1,10 @@
 /**
  * "Kesadaran" NPC saat butuh sesuatu dari karakter pemain (event acak):
- * - staf yang bertugas di ruangan yang sama → berjalan mendatangi karakter, lalu cutscene;
- * - staf yang bertugas di ruangan/unit lain → menelepon karakter di telepon ruangan tupoksi karakter;
- * - event yang memang datang lewat telepon → telepon;
- * - selain itu (mis. pasien di loket, atau ruangan tanpa telepon) → cutscene langsung seperti sebelumnya.
+ * - staf yang bertugas di tempat kerja karakter (Kasir) → berjalan mendatangi karakter, juga ke
+ *   Lab Racik, lalu cutscene;
+ * - event yang memang datang lewat telepon → telepon Kasir berdering;
+ * - staf yang tidak berada di tempat kerja → menelepon bila ada telepon;
+ * - selain itu (mis. pasien di loket) → cutscene langsung.
  * Logika murni tanpa DOM agar bisa diuji unit; angka gerak ada di `NPC_SADAR_BALANCE`.
  */
 import type { RoleId, StaffCharacterId, TokohStaf } from "./balance";
@@ -19,7 +20,7 @@ import type {
   TumpukanPaket,
 } from "./roles/types";
 
-export type CaraMenghubungi = "datang" | "datang_jauh" | "telepon" | "langsung";
+export type CaraMenghubungi = "datang" | "telepon" | "langsung";
 
 /** Unit tempat tiap staf bernama bertugas (sesuai penempatan di layout ruangan). */
 export const UNIT_TUGAS_STAF: Readonly<Record<StaffCharacterId, RoleId>> = {
@@ -58,28 +59,17 @@ export function perantaraKeluhanPasien(
 export interface KeadaanKesadaran {
   /** Pembicara event: staf bernama, atau "pasien". */
   pembicara: StaffCharacterId | "pasien";
-  /** Staf itu berdiri di ruangan tempat pemain sekarang berada (ruangan tugas pemain). */
-  stafDiRuangPemain: boolean;
-  /** Pemain sedang berada di ruangan tugasnya sendiri (bukan menjelajah ruangan lain). */
-  pemainDiRuangTugas: boolean;
+  /** Staf itu bekerja di tempat kerja pemain (ruang Kasir) sehingga bisa berjalan mendatanginya. */
+  stafDiTempatKerja: boolean;
   /** Ruangan tugas pemain punya telepon. */
   adaTelepon: boolean;
-  /** Staf itu ada di salah satu ruangan tetangga peta gabungan. */
-  stafDiRuangTetangga?: boolean;
 }
 
 export function caraNpcMenghubungi(ev: Pick<RandomGameEvent, "viaTelepon">, k: KeadaanKesadaran): CaraMenghubungi {
-  if (ev.viaTelepon) {
-    if (k.adaTelepon) return "telepon";
-    if (k.pembicara !== "pasien" && !k.stafDiRuangPemain && k.stafDiRuangTetangga) {
-      return "datang_jauh";
-    }
-    return "langsung";
-  }
+  if (ev.viaTelepon) return k.adaTelepon ? "telepon" : "langsung";
   if (k.pembicara === "pasien") return "langsung";
-  if (k.stafDiRuangPemain && k.pemainDiRuangTugas) return "datang";
+  if (k.stafDiTempatKerja) return "datang";
   if (k.adaTelepon) return "telepon";
-  if (!k.stafDiRuangPemain && k.stafDiRuangTetangga) return "datang_jauh";
   return "langsung";
 }
 
