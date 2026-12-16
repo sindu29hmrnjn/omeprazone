@@ -128,6 +128,9 @@ export function GameClientApp() {
     return () => {
       dibatalkan = true;
       window.clearTimeout(tPreload);
+      // React Strict Mode (dev) menjalankan efek dua kali: izinkan preload dimulai ulang setelah
+      // pembersihan, kalau tidak preload yang dibatalkan tidak pernah berjalan (aset macet di 0%).
+      startedPreloadRef.current = false;
     };
   }, [setLoadProgress]);
 
