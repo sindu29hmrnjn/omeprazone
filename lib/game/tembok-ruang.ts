@@ -6,8 +6,8 @@
  *
  * Daun pintu digambar hidup tiap frame (lihat `gambarDaunPintu`) karena bisa membuka-menutup.
  */
-import { CANVAS_BALANCE, type RoleId } from "./balance";
-import { DENAH_GABUNGAN, PINTU_LUAR, adaTetangga, tilePintuRuang } from "./peta-dunia";
+import { CANVAS_BALANCE } from "./balance";
+import { PINTU_LUAR, RUANG_DENAH, adaTetangga, asalRuang, tilePintuRuang, type RuangId } from "./peta-dunia";
 
 export const TEMBOK_BALANCE = {
   /** Tebal tembok per sisi ruangan (sekat bersama = 2 × tebal). */
@@ -89,9 +89,9 @@ export interface SegmenTembok {
 }
 
 /** Piksel global pojok kiri-atas ruangan (y tanpa gridOffsetY). */
-export function asalRuangPx(role: RoleId): { x: number; y: number } {
+export function asalRuangPx(role: RuangId): { x: number; y: number } {
   const { tileSize } = CANVAS_BALANCE;
-  const d = DENAH_GABUNGAN[role];
+  const d = asalRuang(role);
   return { x: d.col * tileSize, y: d.row * tileSize };
 }
 
@@ -115,7 +115,7 @@ export function segmenTembokGlobal(): SegmenTembok[] {
   const { tebal } = TEMBOK_BALANCE;
   const lebar = gridCols * tileSize;
   const hasil: SegmenTembok[] = [];
-  for (const role of Object.keys(DENAH_GABUNGAN) as RoleId[]) {
+  for (const role of RUANG_DENAH) {
     const asal = asalRuangPx(role);
     const yBaris = (i: number) => asal.y + gridOffsetY + i * tileSize;
     const pintuKanan = new Set(tilePintuRuang(role).filter((p) => p.sisi === "kanan").map((p) => p.row));
@@ -142,7 +142,7 @@ export function segmenTembokGlobal(): SegmenTembok[] {
       }
     }
     if (!adaTetangga(role, "bawah")) {
-      // Tembok luar bawah; Unit VAS punya celah pintu luar tempat pasien datang & pulang
+      // Tembok luar bawah; ruang Kasir punya celah pintu luar tempat pasien datang & pulang
       const celah = new Set(role === PINTU_LUAR.role ? PINTU_LUAR.posisi : []);
       for (const [a, b] of rentangTanpaPintu(0, gridCols, celah)) {
         hasil.push({
@@ -159,7 +159,7 @@ export function segmenTembokGlobal(): SegmenTembok[] {
   return hasil;
 }
 
-/** Celah pintu luar gedung di tembok bawah Unit VAS (piksel global denah). */
+/** Celah pintu luar gedung di tembok bawah ruang Kasir (piksel global denah). */
 export function celahPintuLuarPx(): { x0: number; x1: number; y0: number; y1: number } {
   const { tileSize, gridRows, gridOffsetY } = CANVAS_BALANCE;
   const asal = asalRuangPx(PINTU_LUAR.role);
@@ -215,7 +215,7 @@ function bersilangan(s: SegmenTembok, x0: number, y0: number, x1: number, y1: nu
  * Gambar tembok yang mengenai ruangan `role` ke kanvas cache ruangan itu (koordinat lokal).
  * Semua bentuk persegi (fillRect) agar seni piksel tetap tajam.
  */
-export function gambarTembokRuang(c: CanvasRenderingContext2D, role: RoleId): void {
+export function gambarTembokRuang(c: CanvasRenderingContext2D, role: RuangId): void {
   const { tileSize, gridCols, gridRows, gridOffsetY } = CANVAS_BALANCE;
   const asal = asalRuangPx(role);
   const w = gridCols * tileSize;

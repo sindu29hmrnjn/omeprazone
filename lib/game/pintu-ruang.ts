@@ -75,7 +75,7 @@ export function bangunPintuDunia(peta: PetaDunia): PintuDunia[] {
       });
     }
   }
-  // Pintu luar gedung di tembok bawah Unit VAS (pasien datang & pulang lewat sini)
+  // Pintu luar gedung di tembok bawah ruang Kasir (pasien datang & pulang lewat sini)
   const rl = peta.ruang.find((r) => r.role === PINTU_LUAR.role);
   if (rl && PINTU_LUAR.posisi.length > 0) {
     hasil.push({

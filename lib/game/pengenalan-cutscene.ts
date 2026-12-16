@@ -1,4 +1,5 @@
 import type { ChibiCharacterId, RoleId } from "./balance";
+import type { RuangId } from "./roles/types";
 import { e2eCutscenePengenalanAktif } from "./e2e";
 import type { RandomGameEvent } from "./events";
 import type {
@@ -58,7 +59,7 @@ export function aturLewatiSemuaPengenalan(lewatiSemua: boolean): StatusPengenala
 
 export interface MasukanEvaluasiPengenalan {
   role: RoleId;
-  ruangPemain: RoleId | null;
+  ruangPemain: RuangId | null;
   stats: ShiftStats;
   phoneStatus: StatusTelepon;
   pantryOpen: boolean;

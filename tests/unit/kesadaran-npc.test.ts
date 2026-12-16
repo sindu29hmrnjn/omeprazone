@@ -13,6 +13,7 @@ import { RANDOM_EVENTS, PEMBICARA_EVENT } from "@/lib/game/events";
 import { KASIR_ROOM_LAYOUT as kasirLayout } from "@/lib/game/roles/kasir";
 import { RAWAT_INAP_ROOM_LAYOUT as rawatInapLayout } from "@/lib/game/roles/rawat-inap";
 import { VAS_ROOM_LAYOUT as vasLayout } from "@/lib/game/roles/vas";
+import { bangunPetaDunia } from "@/lib/game/peta-dunia";
 import { pasangWindowPalsu } from "../support/headless";
 
 beforeAll(() => {
@@ -115,6 +116,19 @@ describe("staf bekerja di ruangannya", () => {
     const h = jalankan(p, 15, { x: 9, y: 4 });
     expect(h).toMatchObject({ pembawa: "sooda", atasNama: "ciel", aktivitasAtasNama: "melayani" });
     expect(ciel.tugas).toBeNull();
+  });
+
+  it("Doc Towa menyusul karakter ke Lab Racik lewat pintu (walkable peta gabungan)", () => {
+    const p = new PengaturStaf(kasirLayout, bangunPetaDunia().walkable, () => 0.3);
+    expect(p.mintaDatang(evStaf, "towa")).toBe(true);
+    // Karakter berdiri di depan meja racik Lab Racik (kolom 20+ = ruang Lab Racik)
+    const pemain = { x: 24, y: 3 };
+    let h = null;
+    for (let t = 0; t < 25 && !h; t += 1 / 60) h = p.update(1 / 60, pemain, true);
+    expect(h).toMatchObject({ pembawa: "towa" });
+    const towa = p.staf.find((s) => s.tokoh === "towa")!;
+    expect(towa.sv.col).toBeGreaterThan(19);
+    expect(Math.hypot(towa.sv.col - pemain.x, towa.sv.row - pemain.y)).toBeLessThanOrEqual(1.2);
   });
 
   it("staf yang tidak ada di ruangan tidak bisa datang", () => {

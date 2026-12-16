@@ -10,6 +10,9 @@ import type { Dictionary } from "@/lib/i18n";
 
 export type FloorTheme = "mint" | "cream" | "sterile" | "wood" | "asphalt";
 
+/** Ruangan di denah gabungan: unit yang dimainkan (Kasir) dan Lab Racik sebagai ruang pendukungnya. */
+export type RuangId = RoleId | "lab_racik";
+
 export type SeatFacing = "up" | "down" | "left" | "right";
 
 export type SeatVisualStyle =
@@ -158,7 +161,7 @@ export interface FloorZone {
 }
 
 export interface RoleRoomLayout {
-  role: RoleId;
+  role: RuangId;
   spawn: GridPoint;
   defaultFloor: FloorTheme;
   wallStyle: "hospitalMint" | "roomAqua" | "roomSlate";

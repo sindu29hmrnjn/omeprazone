@@ -134,32 +134,31 @@ export const KASIR_ROOM_LAYOUT: RoleRoomLayout = {
       solid: true,
       accentHex: "#325D79",
     },
-    {
-      id: "labRacik",
-      labelKey: "labRacik",
-      kind: "lab",
-      col: 13,
-      row: 2,
-      widthTiles: 2,
-      heightTiles: 1,
-      interactTile: { col: 14, row: 3 },
-      solid: true,
-      accentHex: "#7A5BA0",
-    },
-    {
-      id: "perpustakaan",
-      labelKey: "perpustakaan",
-      kind: "library",
-      col: 4,
-      row: 2,
-      widthTiles: 1,
-      heightTiles: 1,
-      interactTile: { col: 4, row: 3 },
-      solid: true,
-      accentHex: "#8A5A3C",
-    },
+    // Lab Racik dan buku resep (perpustakaan) ada di ruang Lab Racik, di sebelah kanan ruangan ini
   ],
   props: [
+    {
+      // Rak obat kecil di antara rak utama dan lemari pendingin (hiasan). Diletakkan di baris
+      // dinding lalu digeser turun agar hanya memblokir baris 2, bukan lorong di depannya.
+      id: "rak-obat-kecil",
+      sprite: "rackPharmacySingle",
+      col: 13,
+      row: 1,
+      widthTiles: 1.5,
+      heightTiles: 1.75,
+      solid: true,
+      offsetY: 12,
+    },
+    {
+      id: "plant-pantri",
+      sprite: "plantTall",
+      col: 4,
+      row: 2,
+      widthTiles: 0.85,
+      heightTiles: 0.9,
+      solid: true,
+      offsetY: 2,
+    },
     {
       id: "staff-chair-1",
       sprite: "chairSwivelBlack",
@@ -366,8 +365,8 @@ export const TITIK_LOKET2_STAF: TitikKerjaStaf = {
 const ENTRANCE_TILE: GridPoint = { col: 9, row: 9 };
 const EXIT_TILE: GridPoint = { col: 10, row: 9 };
 /**
- * Di peta gabungan pasien datang dari luar gedung (pintu luar Unit VAS) dan masuk ke ruang tunggu
- * lewat pintu bawah ke Unit VAS (kolom 12–13). Tile tepat di dalam pintu itu: tempat tiba & pulang.
+ * Di peta gabungan pasien datang dari luar gedung lewat pintu luar di dinding selatan Kasir
+ * (kolom 12–13). Tile tepat di dalam pintu itu: tempat tiba & pulang.
  */
 const UBIN_PINTU_DALAM: GridPoint = { col: 12, row: 9 };
 const UBIN_PINTU_DALAM_2: GridPoint = { col: 13, row: 9 };

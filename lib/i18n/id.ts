@@ -1442,8 +1442,10 @@ export const idDictionary = {
     },
   },
   petaGabungan: {
-    masukRuang:
-      "Kamu masuk area {unit}. Di sini kamu hanya bisa mengambil yang dibutuhkan tugasmu.",
+    /** Nama ruang pendukung di papan nama dinding. */
+    ruangLabRacik: "Lab Racik",
+    masukLabRacik:
+      "Kamu masuk ruang Lab Racik. Racik obat pesanan pasien Kasir di meja racik; buku resep ada di rak buku.",
   },
   suasana: {
     mulai: {

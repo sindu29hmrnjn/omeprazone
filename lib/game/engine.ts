@@ -107,13 +107,16 @@ import {
   type KeadaanSuasana,
 } from "./suasana";
 import {
+  adalahRuangPendukung,
   bangunPetaDunia,
   bisaDipijakDunia,
   cariJalurDunia,
+  denahDenganRuangPendukung,
   PINTU_LUAR,
   ruteDariLuarGedung,
   type PetaDunia,
   type RuangDunia,
+  type RuangId,
   ruangDiTile,
   tilePintuRuang,
 } from "./peta-dunia";
@@ -471,14 +474,14 @@ export class PharmacyGameEngine {
   private readonly petaDunia: PetaDunia | null;
   private batasDunia: BatasDunia = DUNIA_SATU_RUANG;
   private readonly lapisanTetangga = new Map<
-    RoleId,
+    RuangId,
     { kanvas: HTMLCanvasElement; kunci: string }
   >();
   private pintuDunia: PintuDunia[] = [];
   private daunPintu: DaunPintu[] = [];
   private readonly titikAktor: TitikAktor[] = [];
   private tokohLoketBantuan: StaffCharacterId | null = null;
-  private ruangPemain: RoleId | null = null;
+  private ruangPemain: RuangId | null = null;
 
   private readonly controllerCallbacks: RoleControllerCallbacks;
   /** Kotak plakat nama stasiun yang sudah digambar pada frame ini (x, y, w, h berurutan), dipakai ulang tiap frame. */
@@ -542,12 +545,20 @@ export class PharmacyGameEngine {
     this.kampanye = this.isTutorial ? null : (options.kampanye ?? null);
     this.onHariKampanyeSelesai = options.onHariKampanyeSelesai;
 
-    this.layout = getRoleRoomLayout(this.role);
+    this.petaDunia = this.isTutorial ? null : bangunPetaDunia(this.role);
+    // Ruang Kasir berada di tile (0,0) peta gabungan. Stasiun & perabot Lab Racik (ruang pendukung)
+    // digabung ke denahnya dengan koordinat digeser, sehingga digambar, disorot, ditunjuk panah
+    // pemandu, dan diklik seperti stasiun Kasir sendiri.
+    const denahDasar = getRoleRoomLayout(this.role);
+    this.layout = this.petaDunia
+      ? denahDenganRuangPendukung(denahDasar, this.petaDunia)
+      : denahDasar;
     this.walkable = buildWalkableMatrix(this.layout);
+    // Staf berjalan di peta gabungan (walkable dunia berindeks sama dengan Kasir karena Kasir di
+    // tile 0,0), sehingga Doc Towa bisa menyusul pemain ke Lab Racik.
     this.pengaturStaf = this.isTutorial
       ? null
-      : new PengaturStaf(this.layout, this.walkable);
-    this.petaDunia = this.isTutorial ? null : bangunPetaDunia(this.role);
+      : new PengaturStaf(this.layout, this.petaDunia?.walkable ?? this.walkable);
     this.daunPintu = this.petaDunia ? this.bangunDaunPintu(this.petaDunia) : [];
     this.ruangPemain = this.role;
     if (this.petaDunia) {
@@ -1691,12 +1702,13 @@ export class PharmacyGameEngine {
       row: Math.round(this.player.y),
     };
     if (
-      col < 0 ||
-      col >= CANVAS_BALANCE.gridCols ||
-      row < 0 ||
-      row >= CANVAS_BALANCE.gridRows
+      (col < 0 ||
+        col >= CANVAS_BALANCE.gridCols ||
+        row < 0 ||
+        row >= CANVAS_BALANCE.gridRows) &&
+      !this.findStationAt(col, row)
     ) {
-      // Peta gabungan: klik di ruangan unit lain (stasiun atau lantai)
+      // Peta gabungan: klik lantai di Lab Racik (stasiunnya ditangani seperti stasiun Kasir)
       if (this.petaDunia) this.klikRuangLain(col, row, currentTile);
       return;
     }
@@ -2373,7 +2385,8 @@ export class PharmacyGameEngine {
     const datang = pengatur.update(
       dt,
       this.player,
-      this.ruangPemain === this.role,
+      // Pemain di ruang mana pun pada denah (Kasir atau Lab Racik): staf bisa berjalan mendatanginya
+      this.ruangPemain !== null,
       bolehBicara,
     );
     if (datang) this.bukaCutsceneKedatangan(datang);
@@ -3581,14 +3594,19 @@ export class PharmacyGameEngine {
     const kini = r?.role ?? null;
     if (kini === this.ruangPemain) return;
     this.ruangPemain = kini;
-    if (r && !r.aktif) {
-      const dict = ambilTeks(this.locale);
-      this.showToast(formatTeks(dict.petaGabungan.masukRuang, { unit: dict.roles[r.role].name }));
+    if (r?.role === "lab_racik") {
+      this.showToast(ambilTeks(this.locale).petaGabungan.masukLabRacik);
     }
   }
 
+  /** Nama ruangan untuk papan nama di dinding utaranya. */
+  private namaRuang(role: RuangId): string {
+    const dict = ambilTeks(this.locale);
+    return role === "lab_racik" ? dict.petaGabungan.ruangLabRacik : dict.roles[role].name;
+  }
+
   /** Dinding sekat samping/bawah tiap ruangan (3/4, bervolume) dengan celah pintu ke ruangan tetangga. */
-  private gambarSekatRuang(c: CanvasRenderingContext2D, role: RoleId): void {
+  private gambarSekatRuang(c: CanvasRenderingContext2D, role: RuangId): void {
     const { tileSize, gridOffsetY } = CANVAS_BALANCE;
     const pintu = tilePintuRuang(role);
     const yAtas = gridOffsetY + 2 * tileSize;
@@ -3718,11 +3736,13 @@ export class PharmacyGameEngine {
       this.renderRoomWallsAndBorders(c);
       this.gambarSekatRuang(c, r.role);
       this.gambarBayanganPerabotTetangga(c, r.layout);
+      // Stasiun & perabot ruang pendukung (Lab Racik) digambar langsung tiap frame lewat denah aktif
+      const pendukung = adalahRuangPendukung(r);
       const isi: Array<{ y: number; gambar: () => void }> = [];
-      for (const st of r.layout.stations) {
+      for (const st of pendukung ? [] : r.layout.stations) {
         isi.push({ y: (st.row + st.heightTiles) * tileSize, gambar: () => this.renderStationSpriteOnly(c, st) });
       }
-      for (const prop of r.layout.props) {
+      for (const prop of pendukung ? [] : r.layout.props) {
         isi.push({ y: (prop.row + prop.heightTiles) * tileSize, gambar: () => this.renderProp(c, prop) });
       }
       for (const cfg of r.layout.seats ?? []) {
@@ -3765,8 +3785,9 @@ export class PharmacyGameEngine {
       c.fillStyle = "#F2F4F7";
       c.fillText(teks, cx, cy + 0.5);
     };
-    pil(dict.roles[r.role].name, logicalWidth / 2, gridOffsetY + 64, 14, "#E4B03E");
-    for (const st of r.layout.stations) {
+    pil(this.namaRuang(r.role), logicalWidth / 2, gridOffsetY + 64, 14, "#E4B03E");
+    // Plakat stasiun ruang pendukung digambar langsung (renderStationLabels) karena bisa disorot
+    for (const st of adalahRuangPendukung(r) ? [] : r.layout.stations) {
       pil(
         dict.stations[st.labelKey],
         (st.col + st.widthTiles / 2) * tileSize,
