@@ -1,5 +1,4 @@
 import { fontKanvas } from "./font-kanvas";
-import { berkasSpriteRekan, PASANGAN_KERJA } from "./pasangan-kerja";
 import {
   SPRITE_PEMAIN_IDS,
   type SpritePemainId,
@@ -70,7 +69,7 @@ function chibiStrip(
 }
 
 export const ASSET_MANIFEST: readonly AssetDefinition[] = [
-  // 1. Pemain: Susi (P) & Sensei (L), masing-masing seragam doc (jas putih) & VAS (8 frame @ 176x176)
+  // 1. Pemain: Susi (P) & Sensei (L) berseragam jas putih (8 frame @ 176x176)
   ...SPRITE_PEMAIN_IDS.flatMap((id) =>
     (
       [
@@ -265,7 +264,7 @@ export const ASSET_MANIFEST: readonly AssetDefinition[] = [
     },
   ]),
 
-  // 3b. Doc Don — dokter/apoteker senior (pemandu tutorial & dokter bangsal Rawat Inap)
+  // 3b. Doc Don — dokter/apoteker senior (pemandu prolog & tutorial)
   // 3c. Staf bernama lain: Doc Towa (rekan kerja), Suster Ciel & Suster Sooda (perawat), Kurir Ezra
   ...(["don", "towa", "ciel", "sooda", "ezra"] as const).flatMap((name) =>
     CHIBI_SHEET_KINDS.map(([key, file]) =>
@@ -276,26 +275,11 @@ export const ASSET_MANIFEST: readonly AssetDefinition[] = [
       ),
     ),
   ),
-  // 3c-2. Sheet pose tangan Kurir Ezra saat mengangkat paket (8 kol × 5 baris: idle, down, up, left, right)
-  {
-    id: "npc-ezra-carry",
-    src: "/assets/characters/ezra-carry.webp",
-    category: "npc",
-    width: 1408,
-    height: 880,
-    frameWidth: 176,
-    frameHeight: 176,
-    columns: 8,
-    rows: 5,
-    generated: true,
-  },
 
-  // 3d. Potret bicara setengah badan asli pemilik untuk seluruh 15 karakter aktif (8 frame @ 176×176, generated: false)
+  // 3d. Potret bicara setengah badan asli pemilik untuk seluruh karakter aktif (8 frame @ 176×176, generated: false)
   ...([
     "susi",
     "sensei",
-    "vas-susi",
-    "vas-sensei",
     "don",
     "towa",
     "ciel",
@@ -310,7 +294,6 @@ export const ASSET_MANIFEST: readonly AssetDefinition[] = [
     "miko",
     "riel",
     "rein",
-    "edmin",
   ] as const).map((name): AssetDefinition =>
     chibiStrip(
       `portrait-${name}-talk`,
@@ -318,29 +301,6 @@ export const ASSET_MANIFEST: readonly AssetDefinition[] = [
       "ui",
     ),
   ),
-  // 3e. Potret ekspresi (wajah kesal/lelah) untuk karakter yang punya variannya (lihat potret.ts)
-  ...(["edmin", "vas-susi"] as const).map((name): AssetDefinition =>
-    chibiStrip(
-      `portrait-${name}-talk-emotion`,
-      `/assets/portraits/${name}-talk-emotion.webp`,
-      "ui",
-    ),
-  ),
-
-  // 4. Non-patient Staff / Vehicle Supplemental Assets (generated: true)
-  {
-    id: "npc-drive-thru-car",
-    src: "/assets/npc/drive-thru-car.png",
-    category: "npc",
-    width: 192,
-    height: 48,
-    frameWidth: 64,
-    frameHeight: 48,
-    columns: 3,
-    rows: 1,
-    generated: true,
-  },
-
   // 5. Owner Tilesets (Hospital + Modern Interiors 32x32 & 48x48 + Old Tilesets)
   {
     id: "tiles-hospital",
@@ -560,8 +520,7 @@ export function isCriticalAsset(def: AssetDefinition): boolean {
     def.id === "ui-hint-sparkle" ||
     def.id === "ui-stat-icons" ||
     def.id === "ui-icons-sheet" ||
-    def.id === "ui-phone-ring-waves" ||
-    def.id === "npc-drive-thru-car"
+    def.id === "ui-phone-ring-waves"
   );
 }
 
@@ -623,20 +582,6 @@ function pasangMuatUlangSaatOnline(registry: AssetRegistry): void {
   );
 }
 
-/**
- * Aset opsional: sprite rekan kerja (mis. Edmin, rekan Ezra) yang baru dipakai bila pemilik sudah
- * menaruh berkasnya di `public/assets/characters/`. Dicoba sekali tanpa percobaan ulang; bila
- * berkasnya belum ada, game berjalan seperti biasa (Ezra sendiri yang mengantar).
- */
-export const ASET_OPSIONAL: readonly AssetDefinition[] = PASANGAN_KERJA.flatMap((p) =>
-  berkasSpriteRekan(p.rekan).map((b) => chibiStrip(b.id, b.src, "npc")),
-);
-
-async function muatAsetOpsional(def: AssetDefinition, registry: AssetRegistry): Promise<void> {
-  const img = await muatGambar(def.src);
-  if (img) registry.set(def.id, { def, image: img, status: "loaded" });
-}
-
 let asetTertunda: { selesai: Promise<void>; mulaiSekarang: () => void } | null = null;
 
 /**
@@ -681,10 +626,9 @@ export async function preloadAllAssets(
     const selesai = new Promise<void>((resolve) => {
       mulai = () => {
         mulai = null;
-        void Promise.all([
-          ...deferred.map((def) => loadAssetIntoRegistry(def, registry)),
-          ...ASET_OPSIONAL.map((def) => muatAsetOpsional(def, registry)),
-        ]).then(() => resolve());
+        void Promise.all(
+          deferred.map((def) => loadAssetIntoRegistry(def, registry)),
+        ).then(() => resolve());
       };
     });
     asetTertunda = {

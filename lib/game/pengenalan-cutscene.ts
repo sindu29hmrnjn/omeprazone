@@ -65,8 +65,6 @@ export interface MasukanEvaluasiPengenalan {
   pantryOpen: boolean;
   libraryOpen: boolean;
   servedCount: number;
-  /** Jumlah pekerjaan yang sedang menunggu di unit ini (antrean pasien/order). */
-  antreanMenunggu?: number;
   konteksPeran: OnboardingRoleContext;
   /** Apakah ada modal kerja lain yang sedang terbuka di layar. */
   adaModalLain: boolean;
@@ -79,51 +77,17 @@ export const CUTSCENE_PER_UNIT: Readonly<Record<RoleId, readonly CutscenePengena
     "lintas_cold_chain",
     "kasir_konseling",
     "lintas_racik_hp",
+    "lintas_peta_unit",
     "kasir_loket2",
     "lintas_pantri",
     "lintas_telepon_dering",
-    "lintas_hp_bantuan",
-  ],
-  gudang: [
-    "gudang_dock",
-    "gudang_fefo",
-    "lintas_cold_chain",
-    "gudang_distribusi",
-    "lintas_pantri",
-    "lintas_hp_bantuan",
-  ],
-  rawat_inap: [
-    "ri_order_bangsal",
-    "ri_telepon_dosis",
-    "ri_ambil_udd",
-    "ri_troli_udd",
-    "lintas_pantri",
-    "lintas_telepon_dering",
-    "lintas_hp_bantuan",
-  ],
-  vas: [
-    "vas_kanal_order",
-    "lintas_cold_chain",
-    "vas_verifikasi",
-    "lintas_pantri",
-    "lintas_hp_bantuan",
-  ],
-  packing: [
-    "packing_apd",
-    "packing_ambil_curah",
-    "packing_hitung",
-    "lintas_racik_hp",
-    "lintas_grosir_racik",
-    "packing_baki",
-    "lintas_pantri",
-    "lintas_hp_bantuan",
   ],
 };
 
 /**
  * Pengarah sistem pengenalan fitur 2 tahap berbasis Event Cutscene:
  * - Tahap 1: Prolog sekilas 2 slide di awal permainan (gambaran umum + ikon visual).
- * - Tahap 2: Cutscene kontekstual satu per satu di semua 5 level saat pemain pertama kali
+ * - Tahap 2: Cutscene kontekstual satu per satu saat pemain pertama kali
  *   menyentuh tugas/fitur spesifik ("kapan dipakai, untuk kondisi apa, cara menggunakannya").
  */
 export class PengarahCutscenePengenalan {
@@ -222,7 +186,7 @@ export class PengarahCutscenePengenalan {
 
     const k = m.konteksPeran;
 
-    // 1. Pemicu lintas-level mendesak (Telepon berdering, Vitalitas rendah, Lintas ruang)
+    // 1. Pemicu mendesak (Telepon berdering, Vitalitas rendah, masuk Lab Racik / Perpustakaan)
     if (m.phoneStatus === "berdering" && this.antreBilaBelum("lintas_telepon_dering")) {
       return this.majukanAntrean();
     }
@@ -239,20 +203,12 @@ export class PengarahCutscenePengenalan {
       return this.majukanAntrean();
     }
 
-    // 1b. HP [Q] dikenalkan saat pekerjaan mulai menumpuk (kapan perlu minta bantuan unit lain)
-    if ((m.antreanMenunggu ?? 0) >= 3 && this.antreBilaBelum("lintas_hp_bantuan")) {
+    // 2. Pemicu Racikan (pesanan racikan pertama dari loket)
+    if (k.isCompounding && this.antreBilaBelum("lintas_racik_hp")) {
       return this.majukanAntrean();
     }
 
-    // 2. Pemicu lintas-level Racikan & Cold Chain
-    if (k.isCompounding) {
-      if (this.antreBilaBelum("lintas_racik_hp")) return this.majukanAntrean();
-      if (k.isWholesaleCompounding && this.antreBilaBelum("lintas_grosir_racik")) {
-        return this.majukanAntrean();
-      }
-    }
-
-    // 3. Pemicu kontekstual per level & seluruh unit tupoksi
+    // 3. Pemicu kontekstual tupoksi Kasir
     if (m.role === "kasir") {
       if (k.stage === "waiting_rx" && k.hasOrder && this.antreBilaBelum("kasir_loket_rx")) {
         return this.majukanAntrean();
@@ -270,55 +226,6 @@ export class PengarahCutscenePengenalan {
         return this.majukanAntrean();
       }
       if (k.loket2Active && this.antreBilaBelum("kasir_loket2")) {
-        return this.majukanAntrean();
-      }
-    } else if (m.role === "gudang") {
-      if (k.stage === "receive_dock" && k.hasOrder && this.antreBilaBelum("gudang_dock")) {
-        return this.majukanAntrean();
-      }
-      if (k.stage === "pick_fefo") {
-        if (k.requiresColdChain && this.antreBilaBelum("lintas_cold_chain")) {
-          return this.majukanAntrean();
-        }
-        if (this.antreBilaBelum("gudang_fefo")) return this.majukanAntrean();
-      }
-      if (k.stage === "deliver_exit" && this.antreBilaBelum("gudang_distribusi")) {
-        return this.majukanAntrean();
-      }
-    } else if (m.role === "rawat_inap") {
-      if (k.stage === "phone_consult" && k.hasOrder && this.antreBilaBelum("ri_telepon_dosis")) {
-        return this.majukanAntrean();
-      }
-      if (k.stage === "check_order" && k.hasOrder && this.antreBilaBelum("ri_order_bangsal")) {
-        return this.majukanAntrean();
-      }
-      if (k.stage === "pick_drug" && this.antreBilaBelum("ri_ambil_udd")) {
-        return this.majukanAntrean();
-      }
-      if (k.stage === "load_trolley" && this.antreBilaBelum("ri_troli_udd")) {
-        return this.majukanAntrean();
-      }
-    } else if (m.role === "vas") {
-      if (k.stage === "pick_drug" && k.hasOrder) {
-        if (this.antreBilaBelum("vas_kanal_order")) return this.majukanAntrean();
-        if (k.requiresColdChain && this.antreBilaBelum("lintas_cold_chain")) {
-          return this.majukanAntrean();
-        }
-      }
-      if (k.stage === "verify_handover" && this.antreBilaBelum("vas_verifikasi")) {
-        return this.majukanAntrean();
-      }
-    } else if (m.role === "packing") {
-      if (!k.ppeReady && this.antreBilaBelum("packing_apd")) {
-        return this.majukanAntrean();
-      }
-      if (k.ppeReady && k.stage === "pick_bulk" && k.hasOrder && this.antreBilaBelum("packing_ambil_curah")) {
-        return this.majukanAntrean();
-      }
-      if (k.stage === "count_tablets" && this.antreBilaBelum("packing_hitung")) {
-        return this.majukanAntrean();
-      }
-      if (k.stage === "deliver_tray" && this.antreBilaBelum("packing_baki")) {
         return this.majukanAntrean();
       }
     }
@@ -397,27 +304,6 @@ export class PengarahCutscenePengenalan {
       if (m.servedCount > 0) {
         this.tupoksiSelesai.add("konseling");
       }
-    } else if (m.role === "gudang") {
-      if (k.stage === "pick_fefo") this.tupoksiSelesai.add("dock");
-      if (k.stage === "deliver_exit") {
-        this.tupoksiSelesai.add("dock");
-        this.tupoksiSelesai.add("fefo");
-      }
-      if (m.servedCount > 0) this.tupoksiSelesai.add("kirim");
-    } else if (m.role === "rawat_inap") {
-      if (k.stage === "pick_drug") this.tupoksiSelesai.add("order");
-      if (k.stage === "load_trolley") {
-        this.tupoksiSelesai.add("order");
-        this.tupoksiSelesai.add("dosis");
-      }
-      if (m.servedCount > 0) this.tupoksiSelesai.add("troli");
-    } else if (m.role === "vas") {
-      if (k.stage === "verify_handover") this.tupoksiSelesai.add("ambil");
-      if (m.servedCount > 0) this.tupoksiSelesai.add("verifikasi");
-    } else if (m.role === "packing") {
-      if (k.ppeReady) this.tupoksiSelesai.add("apd");
-      if (k.stage === "deliver_tray") this.tupoksiSelesai.add("hitung");
-      if (m.servedCount > 0) this.tupoksiSelesai.add("baki");
     }
   }
 

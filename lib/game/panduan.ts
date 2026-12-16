@@ -73,13 +73,6 @@ export const HALAMAN_PANDUAN: readonly HalamanPanduan[] = [
     ikonBaris: ["moral", "phone", "clock"],
   },
   {
-    id: "peranLain",
-    bab: "lanjutan",
-    jenis: "isi",
-    ikon: "trolley",
-    ikonBaris: ["box", "trolley", "car", "ppe"],
-  },
-  {
     id: "labRacik",
     bab: "lanjutan",
     jenis: "isi",

@@ -18,7 +18,6 @@ import {
   reduksiRacik,
   type StateRacik,
   type TahapRacik,
-  targetBahan,
 } from "@/lib/game/racik";
 import {
   ambilResep,
@@ -101,13 +100,13 @@ export function LabRacikModal({
   const difficulty = useGameStore((s) => s.selectedDifficulty);
   const toggleHpOpen = useGameStore((s) => s.toggleHpOpen);
   const [state, kirim] = useReducer(reduksiRacik, modal.resepId, (id) =>
-    buatStateRacik(id, Math.random, modal.kali),
+    buatStateRacik(id, Math.random),
   );
   const [sakuTerbuka, setSakuTerbuka] = useState(false);
   const resep = ambilResep(state.resepId);
   const resepDibuka = modal.resepTerbuka.includes(state.resepId);
   const ditakar = bahanSedangDitakar(state);
-  const targetDitakar = ditakar ? targetBahan(ditakar, state.kali) : 0;
+  const targetDitakar = ditakar ? ditakar.target : 0;
 
   const intervalAduk = useRef<number | null>(null);
   const hentikanAduk = useCallback(() => {
@@ -312,14 +311,6 @@ export function LabRacikModal({
             <div className="min-w-0">
               <h2 className="truncate text-sm font-bold">
                 {t.judulLab}: {resep.nama}
-                {state.kali > 1 ? (
-                  <span
-                    data-ui="label-grosir"
-                    className="ml-1 border border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-1 text-xs text-[var(--px-ink)]"
-                  >
-                    {formatTeks(t.grosirLabel, { kali: state.kali })}
-                  </span>
-                ) : null}
               </h2>
               <p className="truncate text-xs text-[#DDD3EC]">
                 {formatTeks(t.untuk, {
@@ -433,18 +424,6 @@ export function LabRacikModal({
                 </span>
               ) : null}
             </div>
-
-            {state.kali > 1 && state.tahap === "takar" && ditakar ? (
-              <p
-                data-ui="petunjuk-grosir"
-                className="border-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]"
-              >
-                {formatTeks(t.grosirPetunjuk, {
-                  kali: state.kali,
-                  toleransi: ditakar.toleransi,
-                })}
-              </p>
-            ) : null}
 
             {pesan ? (
               <p

@@ -20,41 +20,30 @@ export const STAFF_CHARACTER_IDS: readonly StaffCharacterId[] = [
   "sooda",
   "ezra",
 ];
-/**
- * Rekan kerja tambahan yang berpasangan dengan staf bernama (mis. Edmin, rekan Ezra).
- * Baru aktif bila sprite-nya sudah dimasukkan pemilik ke folder aset.
- */
-export type RekanKerjaId = "edmin";
-/** Siapa pun yang berjalan sebagai staf hidup di ruangan: staf bernama atau rekan kerjanya. */
-export type TokohStaf = StaffCharacterId | RekanKerjaId;
+/** Siapa pun yang berjalan sebagai staf hidup di ruangan (staf bernama). */
+export type TokohStaf = StaffCharacterId;
 /** Semua karakter chibi yang dapat digambar sebagai NPC di kanvas. */
 export type ChibiCharacterId = PatientCharacterId | StaffCharacterId;
 
-export type RoleId = "kasir" | "gudang" | "rawat_inap" | "vas" | "packing";
+/** Tempat kerja pemain: selalu Kasir (Lab Racik adalah ruang pendukungnya, lihat `peta-dunia.ts`). */
+export type RoleId = "kasir";
+/**
+ * Nilai kolom `role` yang pernah dipakai versi lama (tabel `scores`, simpanan kampanye). Server,
+ * filter admin, dan pemuat simpanan tetap menerimanya agar skor & simpanan lama tidak ditolak.
+ */
+export type RoleIdTersimpan = RoleId | "gudang" | "rawat_inap" | "vas" | "packing";
 export type DifficultyId = "mudah" | "sedang" | "sulit";
 export type ShiftLengthId = "pendek" | "sedang" | "penuh";
 
 export const CHARACTER_IDS: readonly CharacterId[] = ["susi", "sensei"];
 export const JENIS_KELAMIN_KARAKTER: Readonly<Record<CharacterId, "P" | "L">> = { susi: "P", sensei: "L" };
 
-/**
- * Seragam pemain mengikuti tempat kerja: jas putih (doc) di kasir & rawat inap,
- * seragam VAS di gudang, unit VAS, dan packing.
- */
-export type SkinId = "doc" | "vas";
-export const SKIN_PER_PERAN: Readonly<Record<RoleId, SkinId>> = {
-  kasir: "doc",
-  rawat_inap: "doc",
-  gudang: "vas",
-  vas: "vas",
-  packing: "vas",
-};
-/** Id sprite pemain (berkas `/assets/characters/<id>-*.webp`). */
-export type SpritePemainId = CharacterId | `vas-${CharacterId}`;
-export const SPRITE_PEMAIN_IDS: readonly SpritePemainId[] = ["susi", "sensei", "vas-susi", "vas-sensei"];
+/** Id sprite pemain (berkas `/assets/characters/<id>-*.webp`): selalu berjas putih Kasir. */
+export type SpritePemainId = CharacterId;
+export const SPRITE_PEMAIN_IDS: readonly SpritePemainId[] = ["susi", "sensei"];
 
-export function spritePemain(karakter: CharacterId, peran: RoleId): SpritePemainId {
-  return SKIN_PER_PERAN[peran] === "vas" ? `vas-${karakter}` : karakter;
+export function spritePemain(karakter: CharacterId): SpritePemainId {
+  return karakter;
 }
 export const PATIENT_CHARACTER_IDS: readonly PatientCharacterId[] = [
   "kahoca",
@@ -68,7 +57,8 @@ export const PATIENT_CHARACTER_IDS: readonly PatientCharacterId[] = [
   "rein",
 ];
 
-export const ROLE_IDS: readonly RoleId[] = [
+export const ROLE_IDS: readonly RoleId[] = ["kasir"];
+export const ROLE_IDS_TERSIMPAN: readonly RoleIdTersimpan[] = [
   "kasir",
   "gudang",
   "rawat_inap",
@@ -188,8 +178,8 @@ export const DYNAMIC_LIGHT_BALANCE = {
   ],
   /** Jenis sumber cahaya per label stasiun; label lain tidak bercahaya. */
   sumber: {
-    layar: { label: ["computer", "counter1", "counter2", "screening", "nurseDesk", "driveThru", "postDesk"], rgb: [130, 196, 255], radius: 38, alpha: 0.2, kedip: 0.05 },
-    lampu: { label: ["labRacik", "perpustakaan", "packTable", "pantry"], rgb: [255, 206, 140], radius: 54, alpha: 0.16, kedip: 0 },
+    layar: { label: ["counter1", "counter2", "screening"], rgb: [130, 196, 255], radius: 38, alpha: 0.2, kedip: 0.05 },
+    lampu: { label: ["labRacik", "perpustakaan", "pantry"], rgb: [255, 206, 140], radius: 54, alpha: 0.16, kedip: 0 },
     dingin: { label: ["fridge"], rgb: [196, 232, 255], radius: 42, alpha: 0.12, kedip: 0 },
   },
   /** Tambahan kekuatan pendar saat sore (dikali faktor sore 0..1). */
@@ -356,7 +346,7 @@ export const TUTORIAL_BALANCE = {
 } as const;
 
 /**
- * Telepon berdering (event telepon & order telepon Rawat Inap).
+ * Telepon berdering (event telepon & langkah tutorial).
  * Mesin status di engine: diam → berdering → diangkat → bicara → menutup.
  */
 export const PHONE_BALANCE = {
@@ -415,7 +405,6 @@ export const SHADOW_BALANCE = {
     chairSingle: { rx: 13, ry: 5 },
     benchHalf: { rx: 22, ry: 6 },
     trolley: { rx: 17, ry: 6 },
-    car: { rx: 36, ry: 8 },
     propUnit: { rx: 14, ry: 5 },
   },
   /**
@@ -442,7 +431,7 @@ export const SEAT_ANIM_BALANCE = {
 
 export const KASIR_BALANCE = {
   maxQueueSize: 6,
-  /** Pasien datang/pulang lewat pintu luar gedung (Unit VAS): jalan sedikit lebih cepat di rute luar. */
+  /** Pasien datang/pulang lewat pintu luar gedung (dinding bawah Kasir): jalan sedikit lebih cepat di rute luar. */
   pintuLuar: {
     kaliKecepatanJalan: 1.5,
   },
@@ -508,44 +497,6 @@ export const KASIR_BALANCE = {
   },
 } as const;
 
-export const ROLE_WORKFLOW_BALANCE = {
-  initialSpawnDelaySeconds: 1.4,
-  spawnIntervalSeconds: {
-    mudah: 14,
-    sedang: 10,
-    sulit: 7.5,
-  } satisfies Record<DifficultyId, number>,
-  orderPatienceSeconds: {
-    mudah: 72,
-    sedang: 55,
-    sulit: 42,
-  } satisfies Record<DifficultyId, number>,
-  statOrderPatienceFactor: 0.72,
-  maxPendingOrders: 4,
-  gudangBatchOptionsCount: 3,
-  rawatInapStatProbability: 0.42,
-  rawatInapPhoneOrderEveryN: 3,
-  vasDriveThruMatchProbability: 0.65,
-  vasMailColdChainProbability: 0.42,
-  packingTargetQuantities: [10, 14, 15, 20, 25, 30] as const,
-  packingStepButtons: [5, 1, -1] as const,
-  ppeRequiredSteps: 4,
-  rewards: {
-    taskCompleteMoney: 40,
-    statBonusMoney: 18,
-    taskCompleteMoral: 5,
-    taskCompleteKacauRelief: 11,
-  },
-  penalties: {
-    stepStaminaCost: 4,
-    heavyStepStaminaCost: 6,
-    mistakeMoral: 8,
-    mistakeKacau: 10,
-    expiredOrderMoral: 11,
-    expiredOrderKacau: 15,
-  },
-} as const;
-
 export const EVENT_BALANCE = {
   initialDelaySeconds: 18,
   minIntervalSeconds: {
@@ -587,7 +538,6 @@ export const NPC_SADAR_BALANCE = {
     melayani: [7, 12],
     stok: [3, 6],
     catat: [4, 8],
-    antar: [4, 7],
   },
   /** Peluang kembali ke meja asal setelah satu aktivitas selesai. */
   peluangKembaliKeMeja: 0.45,
@@ -599,10 +549,6 @@ export const NPC_SADAR_BALANCE = {
   selangRencanaUlangDetik: 0.5,
   /** Lama dua staf bertukar pesan sebelum rekan yang senggang berangkat. */
   lamaObrolanRekanDetik: 1.1,
-  /** Lama paket berpindah antara meja dan tangan kurir saat diambil/ditaruh (D-42). */
-  lamaGerakPaketDetik: 0.45,
-  /** Paket paling banyak yang terlihat menumpuk di satu meja. */
-  paketMaksPerMeja: 3,
 } as const;
 
 /** Pemeriksaan server atas rincian & log aksi shift saat skor dikirim (D-35). */
@@ -654,7 +600,7 @@ export const SCORING_BALANCE = {
 } as const;
 
 /**
- * Lab Racik (Fase E): pesanan racikan muncul di alur Kasir & Packing.
+ * Lab Racik (Fase E): pesanan racikan muncul di alur Kasir, dibuat di ruang Lab Racik.
  * Semua angka mini-game racik ada di sini; satuan takaran adalah "bagian" (unit permainan, bukan dosis klinis).
  */
 export const LAB_BALANCE = {
@@ -716,49 +662,6 @@ export const LAB_BALANCE = {
     2: { moral: 3, uang: 30, kacau: -4, stamina: -4 },
     3: { moral: 7, uang: 45, kacau: -8, stamina: -4 },
   } satisfies Record<1 | 2 | 3, { moral: number; uang: number; kacau: number; stamina: number }>,
-  /**
-   * Racikan grosir khusus Ruang Packing: resep yang sama dibuat dalam batch berlipat.
-   * Target takaran dikali `kali`, toleransi mutlak tetap, jadi makin besar batch makin
-   * sulit tepat. Satuan tetap "bagian" permainan, bukan dosis klinis.
-   */
-  grosir: {
-    /** Peluang pesanan racikan di Packing berupa batch grosir. */
-    peluang: {
-      mudah: 0.3,
-      sedang: 0.45,
-      sulit: 0.6,
-    } satisfies Record<DifficultyId, number>,
-    /** Kelipatan batch terbesar yang boleh muncul per tingkat. */
-    kaliMaks: {
-      mudah: 2,
-      sedang: 2,
-      sulit: 3,
-    } satisfies Record<DifficultyId, 2 | 3>,
-    /** Batas kelipatan yang diterima penilai (saringan masukan). */
-    kaliBatas: 3,
-    /** Tambahan waktu ideal per kelipatan di atas 1 (proporsi dari target waktu). */
-    tambahWaktuPerKali: 0.35,
-    /** Tambahan kesabaran pesanan per kelipatan di atas 1 (detik). */
-    tambahKesabaranPerKali: 20,
-    /** Tambahan uang saat diserahkan per kelipatan di atas 1, bila minimal 2★. */
-    bonusUangPerKali: 20,
-  },
-  /**
-   * Ruang Packing meracik lebih sulit daripada Kasir: resep tingkat lebih tinggi
-   * boleh muncul lebih awal, dan pesanan racikan lebih sering.
-   */
-  packing: {
-    kesulitanResepMaks: {
-      mudah: 2,
-      sedang: 3,
-      sulit: 3,
-    } satisfies Record<DifficultyId, 1 | 2 | 3>,
-    peluangRacikan: {
-      mudah: 0.26,
-      sedang: 0.34,
-      sulit: 0.42,
-    } satisfies Record<DifficultyId, number>,
-  },
   /** Syarat pencapaian yang membuka resep di buku resep saku. */
   pencapaian: {
     pasienTanpaSalahSatuShift: 5,
@@ -776,7 +679,6 @@ export const BADGE_BALANCE = {
   calmWardMaxKacau: 20,
   highMoraleMin: 90,
   fastCounterMinServed: 5,
-  totalRolesCount: 5,
 } as const;
 
 export function getGameMinutesPerRealSecond(
@@ -799,7 +701,7 @@ export function getEstimatedShiftRealMinutes(
 }
 
 export function computeMaxPlausibleMetrics(
-  _role: RoleId,
+  _role: RoleIdTersimpan,
   difficulty: DifficultyId,
   shiftLength: ShiftLengthId,
 ): { maxServed: number; maxScore: number } {
@@ -929,14 +831,4 @@ export const SUASANA_BALANCE = {
   darurat: { warna: [230, 40, 40], alphaMaks: 0.28, kecepatan: 4.2 },
   inspeksi: { warna: [214, 232, 255], alpha: 0.1 },
   sambutan: { warna: [255, 214, 120], alpha: 0.1 },
-} as const;
-
-/** Kerja berpasangan dan antar barang lintas ruangan (kurir benar-benar berjalan lewat pintu). */
-export const PASANGAN_KERJA_BALANCE = {
-  /** Paket kiriman paling banyak yang menumpuk di RECEIVING DOCK Gudang. */
-  maksPaketDiDock: 3,
-  /** Jeda sebelum kurir berangkat lagi setelah pulang (detik), agar tidak bolak-balik terus. */
-  jedaBerangkatDetik: 2,
-  /** Batas aman perjalanan satu arah (detik); lewat dari ini kurir dipulangkan lewat jalur ulang. */
-  batasPerjalananDetik: 60,
 } as const;

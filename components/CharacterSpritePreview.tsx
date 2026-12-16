@@ -5,8 +5,6 @@ import { useEffect, useState } from "react";
 export type ChibiSpriteId =
   | "susi"
   | "sensei"
-  | "vas-susi"
-  | "vas-sensei"
   | "don"
   | "towa"
   | "ciel"

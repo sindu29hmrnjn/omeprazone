@@ -7,8 +7,9 @@ import {
   DIFFICULTY_IDS,
   type DifficultyId,
   KAMPANYE_BALANCE,
-  ROLE_IDS,
+  ROLE_IDS_TERSIMPAN,
   type RoleId,
+  type RoleIdTersimpan,
   type StaffCharacterId,
 } from "./balance";
 
@@ -87,7 +88,8 @@ export function aturanHari(dasar: DifficultyId, hari: NomorHari): AturanHariKamp
 
 export interface HasilHari {
   hari: NomorHari;
-  role: RoleId;
+  /** Hari baru selalu "kasir"; simpanan lama dari masa lima unit tetap sah. */
+  role: RoleIdTersimpan;
   skor: number;
   bintang: 0 | 1 | 2 | 3;
 }
@@ -164,12 +166,12 @@ export function normalisasiKampanye(mentah: unknown): SimpananKampanye | null {
   for (const [i, h] of o.riwayat.entries()) {
     if (!h || typeof h !== "object") return null;
     const x = h as Record<string, unknown>;
-    if (typeof x.role !== "string" || !(ROLE_IDS as readonly string[]).includes(x.role)) return null;
+    if (typeof x.role !== "string" || !(ROLE_IDS_TERSIMPAN as readonly string[]).includes(x.role)) return null;
     if (typeof x.skor !== "number" || !Number.isFinite(x.skor)) return null;
     if (x.bintang !== 0 && x.bintang !== 1 && x.bintang !== 2 && x.bintang !== 3) return null;
     riwayat.push({
       hari: (i + 1) as NomorHari,
-      role: x.role as RoleId,
+      role: x.role as RoleIdTersimpan,
       skor: Math.max(0, Math.min(SKOR_HARI_MAKS, Math.round(x.skor))),
       bintang: x.bintang,
     });

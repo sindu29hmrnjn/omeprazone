@@ -128,22 +128,3 @@ describe("engine: Lab Racik di peran Kasir", () => {
     if (buku.kind === "buku_resep") expect(buku.mode).toBe("lengkap");
   });
 });
-
-describe("engine: Lab Racik di peran Packing", () => {
-  it("order racikan membuka lab dan hasilnya diterima", async () => {
-    const h = await buatEngineHeadless({ role: "packing", difficulty: "sedang", shiftLength: "pendek" });
-    let lab = h.modal();
-    for (let i = 0; i < 20 && lab.kind !== "lab_racik"; i += 1) {
-      h.advance(1);
-      h.stasiun("labRacik");
-      lab = h.modal();
-    }
-    expect(lab.kind).toBe("lab_racik");
-    if (lab.kind !== "lab_racik") return;
-    h.aksi({ type: "selesai_racik", ringkasan: buatRingkasan(racikSempurna(lab.resepId), 0) });
-    expect(h.modal().kind).toBe("none");
-    // Lab tidak terbuka lagi untuk order yang sama
-    h.stasiun("labRacik");
-    expect(h.modal().kind).toBe("none");
-  });
-});

@@ -1,9 +1,4 @@
-import {
-  BADGE_BALANCE,
-  type DifficultyId,
-  ROLE_IDS,
-  type RoleId,
-} from "./balance";
+import { BADGE_BALANCE, type DifficultyId, type RoleId } from "./balance";
 import type { EarlyGameOverReason, ShiftStats } from "./stats";
 
 export const BADGE_IDS = [
@@ -14,10 +9,17 @@ export const BADGE_IDS = [
   "calm_ward",
   "high_morale",
   "speed_counter",
-  "all_rounder",
 ] as const;
 
 export type BadgeId = (typeof BADGE_IDS)[number];
+
+/**
+ * Jumlah lencana terbuka yang masih ada di game. Simpanan lama bisa berisi lencana yang sudah
+ * dihapus (mis. "all_rounder" dari masa lima unit), jadi tidak dihitung.
+ */
+export function hitungLencanaAktif(terbuka: readonly string[]): number {
+  return terbuka.filter((id) => (BADGE_IDS as readonly string[]).includes(id)).length;
+}
 
 export interface BadgeEvaluationContext {
   role: RoleId;
@@ -29,7 +31,6 @@ export interface BadgeEvaluationContext {
   maxCounselingStreak: number;
   finalStats: ShiftStats;
   earlyGameOverReason: EarlyGameOverReason | null;
-  completedRolesHistory: readonly RoleId[];
 }
 
 export function evaluateNewlyUnlockedBadges(
@@ -85,11 +86,6 @@ export function evaluateNewlyUnlockedBadges(
     ctx.walkouts === 0
   ) {
     grant("speed_counter");
-  }
-
-  const rolesSet = new Set<RoleId>([...ctx.completedRolesHistory, ctx.role]);
-  if (ROLE_IDS.every((r) => rolesSet.has(r))) {
-    grant("all_rounder");
   }
 
   return newlyUnlocked;

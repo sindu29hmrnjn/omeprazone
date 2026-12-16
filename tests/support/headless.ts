@@ -85,7 +85,6 @@ export async function buatEngineHeadless(opsi: {
     shiftLength: opsi.shiftLength,
     locale: "id",
     unlockedBadges: [],
-    completedRolesHistory: [],
     progresResep: opsi.progresResep,
     kampanye: opsi.kampanye,
     onHariKampanyeSelesai: opsi.onHariKampanyeSelesai,

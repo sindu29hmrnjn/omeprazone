@@ -1,21 +1,12 @@
 /**
- * Potret bicara di luar 13 karakter bernama, plus potret ekspresi (wajah kesal/lelah) milik pemilik.
- * Edmin (rekan kerja Ezra) muncul di dialog lewat potretnya saja; sprite jalannya diatur di
- * kerja berpasangan, jadi Edmin tidak ditempatkan di ruangan dari sini (tidak ada karakter kembar).
+ * Potret bicara setengah badan milik pemilik, plus dukungan potret ekspresi (wajah kesal/lelah).
+ * Saat ini tidak ada karakter aktif yang punya varian ekspresi, jadi semua potret memakai wajah biasa;
+ * tambahkan id ke `POTRET_BEREKSPRESI` bila berkas `<id>-talk-emotion.webp` untuk karakter aktif tersedia.
  */
-export type PotretTamuId = "edmin";
-
-export const NAMA_POTRET_TAMU: Readonly<Record<PotretTamuId, string>> = { edmin: "Edmin" };
-
 export type EkspresiPotret = "biasa" | "kesal";
 
 /** Potret yang punya varian `<id>-talk-emotion.webp` (8 frame @ 176×176). */
-export const POTRET_BEREKSPRESI: ReadonlySet<string> = new Set(["edmin", "vas-susi"]);
-
-/** Event yang suaranya dibawakan potret tamu (logika NPC tetap memakai pembicara di PEMBICARA_EVENT). */
-export const POTRET_EVENT: Readonly<Record<string, { id: PotretTamuId; ekspresi: EkspresiPotret }>> = {
-  kurir_kiriman_menumpuk: { id: "edmin", ekspresi: "kesal" },
-};
+export const POTRET_BEREKSPRESI: ReadonlySet<string> = new Set<string>();
 
 /** Berkas potret bicara; Kahoca tidak pernah memakai ekspresi kesal. */
 export function srcPotret(id: string, ekspresi: EkspresiPotret = "biasa"): string {

@@ -37,10 +37,6 @@ export const pembukaMenuControl = {
 
 export const pembukaRoleDefaultTasks = {
   kasir: "Menunggu pasien Outpatient berikutnya tiba di loket...",
-  gudang: "Menunggu kiriman stok atau permintaan indent unit...",
-  rawat_inap: "Memantau permintaan Inpatient Ward dari perawat & dokter...",
-  vas: "Memantau antrean mobil Drive-Thru dan meja Mail Rx...",
-  packing: "Siapkan PPE lalu kemas sediaan obat sesuai kuota resep...",
 } as const;
 
 export function formatPembuka(

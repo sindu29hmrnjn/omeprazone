@@ -7,7 +7,7 @@ import { type DifficultyId, PHONE_BALANCE } from "./balance";
  */
 export type StatusTelepon = "diam" | "berdering" | "diangkat" | "bicara" | "menutup";
 
-/** Asal panggilan: event acak, order telepon peran (Rawat Inap), atau langkah tutorial. */
+/** Asal panggilan: event acak, order telepon peran, atau langkah tutorial. */
 export type SumberTelepon = "event" | "peran" | "tutorial";
 
 export type TransisiTelepon = "tidak-diangkat" | "siap-bicara" | "selesai";

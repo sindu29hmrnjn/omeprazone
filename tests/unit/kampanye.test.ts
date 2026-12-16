@@ -74,7 +74,7 @@ describe("kampanye 7 hari: simpanan", () => {
     expect(gagal.lulus).toBe(false);
     expect(gagal.simpanan).toBe(s);
     for (let i = 0; i < 7; i += 1) {
-      const r = catatHasilHari(s, { role: "gudang", skor: 1000.4, bintang: 2, akhirDini: false });
+      const r = catatHasilHari(s, { role: "kasir", skor: 1000.4, bintang: 2, akhirDini: false });
       expect(r.lulus).toBe(true);
       expect(r.hari).toBe(i + 1);
       s = r.simpanan;

@@ -2512,7 +2512,6 @@ export class KasirRoleController implements RoleSessionController {
       hasOrder: this.stage === "waiting_rx" ? frontReady : pt !== undefined,
       requiresColdChain: Boolean(pt?.drug.requiresColdChain && !pt.racikanId),
       isCompounding: this.stage === "compounding",
-      isWholesaleCompounding: false,
       loket2Active: this.loket2Dibuka,
     };
   }

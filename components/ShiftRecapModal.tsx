@@ -172,7 +172,7 @@ export function ShiftRecapModal({
 
             <div className="flex items-center gap-2">
               <TalkingBust
-                id={spritePemain(selectedCharacter, recap.role)}
+                id={spritePemain(selectedCharacter)}
                 size={56}
                 talking={false}
                 ekspresi={isGameOver ? "kesal" : "biasa"}

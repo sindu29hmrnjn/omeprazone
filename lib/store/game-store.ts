@@ -87,7 +87,7 @@ export interface HudSnapshot {
   /** Daftar tupoksi unit aktif (icon-first + centang progres). */
   tupoksi?: readonly TupoksiHudItem[];
   /** Pesanan racikan aktif saat ini agar otomatis dipin di Buku Resep HP. */
-  resepAktifRacik?: { kode: string; resepId: string; kali: number } | null;
+  resepAktifRacik?: { kode: string; resepId: string } | null;
   /** Id resep yang sudah terbuka lewat pencapaian (Buku Resep di HP terbuka bertahap). */
   resepTerbuka?: readonly string[];
   /** Status cutscene panduan otomatis (true = hidup, false = dilewati). */

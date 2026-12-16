@@ -14,7 +14,7 @@ import {
   CHARACTER_IDS,
   computeMaxPlausibleMetrics,
   DIFFICULTY_IDS,
-  ROLE_IDS,
+  ROLE_IDS_TERSIMPAN,
   SCORING_BALANCE,
   SHIFT_LENGTH_IDS,
   VALIDASI_SKOR_BALANCE,
@@ -32,7 +32,8 @@ const intNonNeg = z.number().int().min(0).max(SCORING_BALANCE.maxPossibleScoreHa
 export const skemaKirimSkor = z
   .object({
     character_id: enumDari(CHARACTER_IDS),
-    role: enumDari(ROLE_IDS),
+    // Peran baru selalu "kasir"; nilai lama dari masa lima unit tetap diterima.
+    role: enumDari(ROLE_IDS_TERSIMPAN),
     difficulty: enumDari(DIFFICULTY_IDS),
     shift_length: enumDari(SHIFT_LENGTH_IDS),
     score: intNonNeg,
@@ -45,7 +46,7 @@ export const skemaKirimSkor = z
   .strict();
 
 const skemaFilter = z.object({
-  role: enumDari(ROLE_IDS),
+  role: enumDari(ROLE_IDS_TERSIMPAN),
   difficulty: enumDari(DIFFICULTY_IDS),
   length: enumDari(SHIFT_LENGTH_IDS),
 });

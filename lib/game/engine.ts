@@ -45,7 +45,6 @@ import {
   type SpritePemainId,
 } from "./balance";
 import { teksEventUntukPembicara } from "./kahoca";
-import { NAMA_POTRET_TAMU, POTRET_EVENT } from "./potret";
 import {
   PEMBICARA_EVENT,
   cariEventKampanye,
@@ -140,15 +139,13 @@ import {
   createRoleSessionController,
   type FloorTheme,
   getRoleRoomLayout,
-  type PaketDibawa,
   type RoleRoomLayout,
   type RoomPropPlacement,
   type RoomStation,
   type StaffOrVehiclePlacement,
-  type TumpukanPaket,
   type WaitingSeat,
 } from "./roles";
-import { kaliAman, nilaiRacik, type RingkasanRacik } from "./racik";
+import { nilaiRacik, type RingkasanRacik } from "./racik";
 import { ambilResep } from "./recipes";
 import {
   catatPeristiwaResep,
@@ -195,7 +192,6 @@ export interface EngineInitOptions {
   shiftLength: ShiftLengthId;
   locale: Locale;
   unlockedBadges: readonly string[];
-  completedRolesHistory: readonly RoleId[];
   isTutorial?: boolean;
   getSfxVolume?: () => number;
   getVisualHintsEnabled?: () => boolean;
@@ -277,8 +273,7 @@ const JENIS_GAMBAR = {
   pasienLatar: 5,
   antrean: 6,
   pemain: 7,
-  paket: 8,
-  daunPintu: 9,
+  daunPintu: 8,
 } as const;
 type JenisGambar = (typeof JENIS_GAMBAR)[keyof typeof JENIS_GAMBAR];
 
@@ -303,20 +298,8 @@ interface DaunPintu {
 const bandingkanUrutanY = (a: ItemGambarUrut, b: ItemGambarUrut): number => a.sortY - b.sortY;
 
 
-/** Ukuran & titik pegang kotak paket kurir (piksel logis; D-42). */
-const PAKET_VISUAL = {
-  ukuranPx: 24,
-  /** Tepi bawah gambar kotak di dalam frame 32 px (kotak tidak memenuhi frame). */
-  alasDalamFrame: 0.84,
-  /** Tinggi tangan dari kaki saat menghadap depan/samping, dan saat menghadap atas. */
-  tanganPx: 14,
-  tanganAtasPx: 19,
-  tanganSampingPx: 12,
-  /** Alas paket di atas meja, sebagai pecahan tile dari tepi atas tile meja. */
-  alasDiMeja: 0.42,
-  tinggiTumpukPx: 9,
-  lengkungPx: 7,
-} as const;
+/** Tepi bawah gambar item di dalam frame 32 px berpadding (item tidak memenuhi frame). */
+const ALAS_ITEM_DALAM_FRAME = 0.84;
 
 export class PharmacyGameEngine {
   private canvas: HTMLCanvasElement;
@@ -324,14 +307,13 @@ export class PharmacyGameEngine {
   private assets: AssetRegistry;
 
   private character: CharacterId;
-  /** Sprite pemain sesuai seragam tempat kerja (doc / VAS). */
+  /** Sprite pemain (jas putih Kasir). */
   private spriteKarakter: SpritePemainId = "susi";
   private role: RoleId;
   private difficulty: DifficultyId;
   private shiftLength: ShiftLengthId;
   private locale: Locale;
   private unlockedBadges: readonly string[];
-  private completedRolesHistory: readonly RoleId[];
   private isTutorial: boolean;
   private getSfxVolume: () => number;
   private getVisualHintsEnabled: () => boolean;
@@ -385,7 +367,6 @@ export class PharmacyGameEngine {
     kode: string;
     resepId: string;
     pemesan: string;
-    kali: number;
     sesi: number;
     mulaiDetik: number;
   } | null = null;
@@ -418,8 +399,6 @@ export class PharmacyGameEngine {
   private suasana: KeadaanSuasana | null = null;
   private suasanaSelesaiDiumumkan = false;
   private activeEventSpeaker: ChibiCharacterId = "towa";
-  /** Potret tamu (mis. Edmin) yang menyuarakan event aktif; null = pembicara biasa. */
-  private potretEventAktif: (typeof POTRET_EVENT)[string] | null = null;
   private lastRandomEventId: string | null = null;
   private eventSpawnTimerSeconds: number = EVENT_BALANCE.initialDelaySeconds;
   private eventDecisionRemainingSeconds = 0;
@@ -519,12 +498,11 @@ export class PharmacyGameEngine {
     this.assets = options.assets;
     this.character = options.character;
     this.role = options.role;
-    this.spriteKarakter = spritePemain(options.character, options.role);
+    this.spriteKarakter = spritePemain(options.character);
     this.difficulty = options.difficulty;
     this.shiftLength = options.shiftLength;
     this.locale = options.locale;
     this.unlockedBadges = options.unlockedBadges;
-    this.completedRolesHistory = options.completedRolesHistory;
     this.isTutorial = options.isTutorial ?? false;
     this.getSfxVolume = options.getSfxVolume ?? (() => 85);
     this.getVisualHintsEnabled = options.getVisualHintsEnabled ?? (() => true);
@@ -882,14 +860,7 @@ export class PharmacyGameEngine {
     this.picuSuasana(ev);
     this.activeEventSpeaker = opsi.pembicara ?? this.resolveEventSpeaker(ev);
     this.activeRandomEvent = teksEventUntukPembicara(ev, this.activeEventSpeaker);
-    this.potretEventAktif = POTRET_EVENT[ev.id] ?? null;
-    this.keteranganEvent =
-      opsi.keterangan ??
-      (this.potretEventAktif
-        ? formatTeks(ambilTeks(this.locale).gameplay.npcPotretTamu, {
-            nama: NAMA_POTRET_TAMU[this.potretEventAktif.id],
-          })
-        : null);
+    this.keteranganEvent = opsi.keterangan ?? null;
     const limit =
       EVENT_BALANCE.choiceTimeoutSeconds[this.difficulty] *
       (this.kampanye?.pengaliWaktuPilih ?? 1);
@@ -972,7 +943,7 @@ export class PharmacyGameEngine {
   private updatePhone(dt: number): void {
     if (!this.phoneStation) return;
 
-    // Order telepon peran (Rawat Inap) membuat telepon berdering
+    // Order telepon dari peran (bila controller memintanya) membuat telepon berdering
     const rolePending = this.roleController.isPhoneCallPending?.() ?? false;
     if (this.phone.status === "diam" && rolePending) {
       this.startPhoneRinging("peran");
@@ -1502,8 +1473,6 @@ export class PharmacyGameEngine {
       const ringkasan: RingkasanRacik = {
         ...action.ringkasan,
         resepId: lab.resepId,
-        // Kelipatan batch berasal dari pesanan di engine, bukan dari UI
-        kali: lab.kali,
         // Lama meracik diukur engine sendiri, bukan dipercaya dari UI
         detik: Math.max(0, this.detikBermain - lab.mulaiDetik),
       };
@@ -1514,13 +1483,11 @@ export class PharmacyGameEngine {
         this.controllerCallbacks,
       );
       playGameSfx(hasil.bintang === 3 ? "counseling_ok" : "pickup", this.getSfxVolume());
-      const tujuan =
-        this.role === "packing" ? dict.lab.tujuanTray : dict.lab.tujuanLoket;
       this.showToast(
         formatTeks(dict.lab.toastRacikSiap, {
           nama: ambilResep(lab.resepId)?.nama ?? lab.resepId,
           bintang: hasil.bintang,
-          tujuan,
+          tujuan: dict.lab.tujuanLoket,
         }),
       );
       if (!this.tutorial) {
@@ -2332,7 +2299,7 @@ export class PharmacyGameEngine {
     // Pasien hanya ada di ruang tunggu Kasir (D-41): di Lab Racik keluhannya dibawa staf (D-48).
     const perantara =
       pembicaraAsli === "pasien"
-        ? perantaraKeluhanPasien(this.role, this.ruangPemain === this.role)
+        ? perantaraKeluhanPasien(this.ruangPemain === this.role)
         : null;
     const keluhanPasien = perantara !== null;
     const pembicara = perantara ?? pembicaraAsli;
@@ -2519,7 +2486,6 @@ export class PharmacyGameEngine {
         maxCounselingStreak: this.maxCounselingStreak,
         finalStats: finalStatsSnapshot,
         earlyGameOverReason: earlyReason,
-        completedRolesHistory: this.completedRolesHistory,
       },
       this.unlockedBadges,
     );
@@ -3029,7 +2995,6 @@ export class PharmacyGameEngine {
           kode: permintaan.kode,
           resepId: permintaan.resepId,
           pemesan: permintaan.pemesan,
-          kali: kaliAman(permintaan.kali ?? 1),
           sesi: this.sesiLab,
           mulaiDetik: this.detikBermain,
         };
@@ -3046,7 +3011,7 @@ export class PharmacyGameEngine {
     }
     if (station.id === "pantry") {
       this.pantryModalOpen = true;
-      // Beritahu role controller (mis. Ruang Packing me-reset PPE saat masuk Pantri)
+      // Beritahu role controller bahwa pemain masuk Pantri
       this.roleController.onStationInteract(
         station.id,
         station.labelKey,
@@ -3093,7 +3058,6 @@ export class PharmacyGameEngine {
       pantryOpen: this.pantryModalOpen,
       libraryOpen: this.bukuResep?.mode === "lengkap",
       servedCount: this.servedCount,
-      antreanMenunggu: this.roleController.getQueuedCount(),
       konteksPeran: k,
       adaModalLain: this.adaModalKerjaAktif() || this.phone.mengunciGerak,
     });
@@ -3117,11 +3081,9 @@ export class PharmacyGameEngine {
       return {
         kind: "random_event",
         event: this.activeRandomEvent,
-        speakerId: this.potretEventAktif?.id ?? this.activeEventSpeaker,
-        speakerName: this.potretEventAktif
-          ? NAMA_POTRET_TAMU[this.potretEventAktif.id]
-          : this.speakerDisplayName(this.activeEventSpeaker),
-        speakerEkspresi: this.potretEventAktif?.ekspresi ?? "biasa",
+        speakerId: this.activeEventSpeaker,
+        speakerName: this.speakerDisplayName(this.activeEventSpeaker),
+        speakerEkspresi: "biasa",
         keterangan: this.keteranganEvent,
         remainingSeconds: Math.ceil(this.eventDecisionRemainingSeconds),
         totalSeconds: this.eventDecisionTotalSeconds,
@@ -3139,7 +3101,6 @@ export class PharmacyGameEngine {
         kode: this.labRacik.kode,
         resepId: this.labRacik.resepId,
         pemesan: this.labRacik.pemesan,
-        kali: this.labRacik.kali,
         sesi: this.labRacik.sesi,
         resepTerbuka: this.daftarResepTerbuka(),
       };
@@ -3201,7 +3162,6 @@ export class PharmacyGameEngine {
         ? {
             kode: permintaanRacik.kode,
             resepId: permintaanRacik.resepId,
-            kali: kaliAman(permintaanRacik.kali ?? 1),
           }
         : null,
       resepTerbuka: this.daftarResepTerbuka(),
@@ -3310,7 +3270,7 @@ export class PharmacyGameEngine {
     ukuran: number,
     placeholder: string,
   ): void {
-    gambarBayanganDiPermukaan(ctx, dx + ukuran / 2, dy + ukuran * PAKET_VISUAL.alasDalamFrame, ukuran * 0.8);
+    gambarBayanganDiPermukaan(ctx, dx + ukuran / 2, dy + ukuran * ALAS_ITEM_DALAM_FRAME, ukuran * 0.8);
     drawSpriteFrameOrPlaceholder(ctx, this.assets, assetId, frame, 0, dx, dy, ukuran, ukuran, placeholder);
   }
 
@@ -3346,13 +3306,6 @@ export class PharmacyGameEngine {
       const x = st.col * tileSize;
       const w = st.widthTiles * tileSize;
       const alasY = gridOffsetY + (st.row + st.heightTiles) * tileSize - perabot.naikDariAlas;
-      if (st.kind === "trolley") {
-        const count = Math.max(1, Math.floor(w / 52));
-        for (let i = 0; i < count; i += 1) {
-          push(x + 6 + i * 50 + 21, alasY, radii.trolley.rx, radii.trolley.ry, `st:${st.id}:${i}`);
-        }
-        continue;
-      }
       const inti = Math.max(0, w / 2 - perabot.rx - perabot.insetSisi);
       push(x + w / 2, alasY, perabot.rx, perabot.ry, `st:${st.id}`, inti);
     }
@@ -3404,29 +3357,19 @@ export class PharmacyGameEngine {
     // 1–3. Perabot statis: stasiun, props, & kursi tunggu
     list.push(...this.bayanganPerabot(this.layout, this.seats));
 
-    // 4. Staf (bergerak sesuai rutinitas) & mobil drive-thru
+    // 4. Staf (bergerak sesuai rutinitas)
     const { gridCols, gridRows } = CANVAS_BALANCE;
     for (const sv of this.stafDigambar()) {
       if (sv.col < -1 || sv.col > gridCols || sv.row < -1 || sv.row > gridRows) continue;
       const baseX = sv.col * tileSize;
       const baseY = gridOffsetY + sv.row * tileSize;
-      if (sv.assetId === "npc-drive-thru-car") {
-        pushShadow(
-          baseX + 24,
-          baseY + 42,
-          radii.car.rx,
-          radii.car.ry,
-          `car:${sv.id}`,
-        );
-      } else {
-        pushShadow(
-          baseX + tileSize / 2,
-          baseY + tileSize - 5,
-          radii.humanChibi.rx,
-          radii.humanChibi.ry,
-          `staff:${sv.id}`,
-        );
-      }
+      pushShadow(
+        baseX + tileSize / 2,
+        baseY + tileSize - 5,
+        radii.humanChibi.rx,
+        radii.humanChibi.ry,
+        `staff:${sv.id}`,
+      );
     }
 
     // 5. Pasien latar (ketika duduk, bayangan berada di bawah kursi, tidak melayang di samping kursi)
@@ -4049,15 +3992,6 @@ export class PharmacyGameEngine {
       this.tambahGambar((sv.row + 0.85) * tileSize, JENIS_GAMBAR.staf, sv);
     }
 
-    // Paket di atas meja: diurutkan tepat setelah meja di bawahnya (tepi bawah tile + sedikit)
-    if (this.pengaturStaf) {
-      for (const tp of this.pengaturStaf.tumpukanPaket.values()) {
-        this.tambahGambar((tp.row + 1) * tileSize + 0.01, JENIS_GAMBAR.paket, tp);
-      }
-    }
-    for (const tp of this.roleController.getTumpukanPaket?.() ?? []) {
-      this.tambahGambar((tp.row + 1) * tileSize + 0.01, JENIS_GAMBAR.paket, tp);
-    }
 
     for (const pt of this.ambientPatients) {
       const onSeat =
@@ -4553,9 +4487,6 @@ export class PharmacyGameEngine {
       case JENIS_GAMBAR.pemain:
         this.renderPlayer(ctx);
         return;
-      case JENIS_GAMBAR.paket:
-        this.renderTumpukanPaket(ctx, item.obj as TumpukanPaket);
-        return;
       case JENIS_GAMBAR.daunPintu:
         this.gambarDaun(ctx, item.obj as DaunPintu);
         return;
@@ -4637,131 +4568,6 @@ export class PharmacyGameEngine {
 
   private gambarDaun(ctx: CanvasRenderingContext2D, d: DaunPintu): void {
     gambarDaunPintu(ctx, this.engselDaun(d), this.arahDaun(d), d.panjang, d.tinggi);
-  }
-
-  /** Tumpukan kotak paket di atas meja, dengan bayangan kontak di permukaan meja (D-42). */
-  private renderTumpukanPaket(ctx: CanvasRenderingContext2D, tp: TumpukanPaket): void {
-    const { tileSize, gridOffsetY } = CANVAS_BALANCE;
-    const { ukuranPx } = PAKET_VISUAL;
-    const cx = tp.col * tileSize + tileSize / 2;
-    const alas = gridOffsetY + tp.row * tileSize + tileSize * PAKET_VISUAL.alasDiMeja;
-    gambarBayanganDiPermukaan(ctx, cx, alas - 1, ukuranPx);
-    for (let i = 0; i < tp.jumlah; i++) {
-      const geser = i % 2 === 0 ? 0 : 3;
-      this.gambarKotakPaket(ctx, cx + geser, alas - i * PAKET_VISUAL.tinggiTumpukPx);
-    }
-  }
-
-  /** Satu kotak paket dengan tepi bawahnya di `alasY`. */
-  private gambarKotakPaket(ctx: CanvasRenderingContext2D, pusatX: number, alasY: number): void {
-    const { ukuranPx, alasDalamFrame } = PAKET_VISUAL;
-    drawSpriteFrameOrPlaceholder(
-      ctx,
-      this.assets,
-      "item-parcel-box",
-      0,
-      0,
-      Math.round(pusatX - ukuranPx / 2),
-      Math.round(alasY - ukuranPx * alasDalamFrame),
-      ukuranPx,
-      ukuranPx,
-      "",
-    );
-  }
-
-  /** Apakah kurir sedang aktif memegang paket di tangannya (termasuk paruh dekat-tangan saat ambil/taruh). */
-  private sedangPegangPaket(paket: PaketDibawa | undefined): boolean {
-    if (!paket) return false;
-    if (paket.gerak) {
-      return paket.gerak.ambil ? paket.gerak.t >= 0.45 : paket.gerak.t <= 0.55;
-    }
-    return paket.bawa;
-  }
-
-  /** Baris pada sheet `npc-ezra-carry` (0=idle, 1=down, 2=up, 3=left, 4=right). */
-  private ezraCarryRow(facing: FacingDirection, moving: boolean): number {
-    if (!moving && facing === "down") return 0;
-    if (facing === "down") return 1;
-    if (facing === "up") return 2;
-    if (facing === "left") return 3;
-    return 4;
-  }
-
-  /** Genggaman sarung tangan & jari kurir di tepi kotak paket saat paket dipegang di depan/samping badan. */
-  private gambarTanganPegangPaket(
-    ctx: CanvasRenderingContext2D,
-    tanganX: number,
-    tanganY: number,
-    facing: FacingDirection,
-  ): void {
-    const cx = Math.round(tanganX);
-    const by = Math.round(tanganY);
-    if (facing === "down") {
-      // Tangan kiri & kanan mencengkeram sisi kiri-kanan bawah kotak paket
-      ctx.fillStyle = "#1E2230";
-      ctx.fillRect(cx - 11, by - 7, 5, 6);
-      ctx.fillRect(cx + 6, by - 7, 5, 6);
-      ctx.fillStyle = "#6E412A";
-      ctx.fillRect(cx - 10, by - 6, 2, 2);
-      ctx.fillRect(cx + 8, by - 6, 2, 2);
-      ctx.fillStyle = "#FADAC3";
-      ctx.fillRect(cx - 9, by - 5, 3, 3);
-      ctx.fillRect(cx + 6, by - 5, 3, 3);
-      return;
-    }
-    if (facing === "right") {
-      ctx.fillStyle = "#1E2230";
-      ctx.fillRect(cx - 7, by - 5, 9, 5);
-      ctx.fillStyle = "#6E412A";
-      ctx.fillRect(cx - 6, by - 4, 3, 3);
-      ctx.fillStyle = "#FADAC3";
-      ctx.fillRect(cx - 3, by - 4, 4, 3);
-      return;
-    }
-    if (facing === "left") {
-      ctx.fillStyle = "#1E2230";
-      ctx.fillRect(cx - 2, by - 5, 9, 5);
-      ctx.fillStyle = "#6E412A";
-      ctx.fillRect(cx + 3, by - 4, 3, 3);
-      ctx.fillStyle = "#FADAC3";
-      ctx.fillRect(cx - 1, by - 4, 4, 3);
-    }
-  }
-
-  /**
-   * Paket yang dibawa karakter. Saat diam menghadap atas paket ada di balik badan (`depan` false);
-   * selain itu di depan badan. Saat diambil/ditaruh, paket melengkung dari permukaan meja ke tangan
-   * atau sebaliknya dan selalu digambar di depan.
-   */
-  private gambarPaketDibawa(
-    ctx: CanvasRenderingContext2D,
-    paket: PaketDibawa | undefined,
-    pusatX: number,
-    kakiY: number,
-    facing: FacingDirection,
-    depan: boolean,
-  ): void {
-    if (!paket || (!paket.bawa && !paket.gerak)) return;
-    const diDepan = paket.gerak !== null || facing !== "up";
-    if (diDepan !== depan) return;
-    const { tileSize, gridOffsetY } = CANVAS_BALANCE;
-    const tanganX = pusatX + (facing === "left" ? -PAKET_VISUAL.tanganSampingPx : facing === "right" ? PAKET_VISUAL.tanganSampingPx : 0);
-    const tanganY = kakiY - (facing === "up" ? PAKET_VISUAL.tanganAtasPx : PAKET_VISUAL.tanganPx);
-    const g = paket.gerak;
-    if (!g) {
-      this.gambarKotakPaket(ctx, tanganX, tanganY);
-      if (facing !== "up") {
-        this.gambarTanganPegangPaket(ctx, tanganX, tanganY, facing);
-      }
-      return;
-    }
-    const mejaX = g.meja.col * tileSize + tileSize / 2;
-    const mejaY = gridOffsetY + g.meja.row * tileSize + tileSize * PAKET_VISUAL.alasDiMeja;
-    const t = Math.max(0, Math.min(1, g.t));
-    const p = t * t * (3 - 2 * t);
-    const [ax, ay, bx, by] = g.ambil ? [mejaX, mejaY, tanganX, tanganY] : [tanganX, tanganY, mejaX, mejaY];
-    const lengkung = Math.sin(Math.PI * p) * PAKET_VISUAL.lengkungPx;
-    this.gambarKotakPaket(ctx, ax + (bx - ax) * p, ay + (by - ay) * p - lengkung);
   }
 
   private renderSeatDudukan(
@@ -5202,7 +5008,7 @@ export class PharmacyGameEngine {
     const w = st.widthTiles * tileSize;
     const h = st.heightTiles * tileSize;
 
-    if (st.kind === "counter" || st.kind === "window") {
+    if (st.kind === "counter") {
       const counterKey: AtlasSpriteKey =
         st.id === "counter2" ? "counterWood" : "counterWhiteBlue";
       this.drawAtlasMelebar(ctx, counterKey, x, y + 4, w, h - 2);
@@ -5275,47 +5081,6 @@ export class PharmacyGameEngine {
       return;
     }
 
-    if (st.kind === "trolley") {
-      const count = Math.max(1, Math.floor(w / 52));
-      for (let i = 0; i < count; i += 1) {
-        this.drawAtlas(
-          ctx,
-          "cartMedicineBlue",
-          x + 6 + i * 50,
-          y - 18,
-          42,
-          66,
-        );
-      }
-      return;
-    }
-
-    if (st.kind === "sink") {
-      this.drawAtlasMelebar(ctx, "deskBlueClinical", x, y + 8, w, h - 8);
-      this.drawAtlasDiAtas(ctx, "sinkHospital", x + 10, y - 8, 36, 36);
-      for (let i = 0; i < 3; i += 1) {
-        this.drawItemDiAtas(
-          ctx,
-          "item-ppe-kit",
-          i,
-          x + 56 + i * 38,
-          y + 2,
-          30,
-          formatTeks(dict.stations.missingAssetPlaceholder, { id: "ppe" }),
-        );
-      }
-      return;
-    }
-
-    if (st.kind === "dock" || st.kind === "pallets") {
-      this.drawAtlasMelebar(ctx, "tablePantryWood", x, y + 6, w, h - 6);
-      const count = Math.max(1, Math.floor(w / 46));
-      for (let i = 0; i < count; i += 1) {
-        this.drawAtlasDiAtas(ctx, "crateWood", x + 6 + i * 44, y - 8, 36, 36);
-      }
-      return;
-    }
-
     if (st.kind === "lab") {
       // Lab Racik: rak bahan di belakang, meja klinis dengan wadah racikan di depan (sprite atlas pemilik)
       this.drawAtlas(ctx, "rackPharmacySingle", x + 2, y - 26, 42, 52);
@@ -5335,19 +5100,6 @@ export class PharmacyGameEngine {
     if (st.kind === "library") {
       // Perpustakaan: lemari buku kayu penuh (sprite atlas pemilik)
       this.drawAtlas(ctx, "shelfStockedWoodA", x, y - 30, w, h + 30);
-      return;
-    }
-
-    if (st.kind === "waiting") {
-      this.drawAtlas(ctx, "benchHospitalRed", x, y + 6, w / 2 - 4, h - 8);
-      this.drawAtlas(
-        ctx,
-        "benchHospitalBlue",
-        x + w / 2 + 4,
-        y + 6,
-        w / 2 - 4,
-        h - 8,
-      );
     }
   }
 
@@ -5373,7 +5125,6 @@ export class PharmacyGameEngine {
     animTime: number,
     idlePose: "idle" | "phone" | "sit3",
     seatedPose?: SeatedActionKind,
-    carryingPackage = false,
   ): { topY: number; centerX: number } {
     const { tileSize, gridOffsetY, npcAnimFps, playerWalkAnimFps } =
       CANVAS_BALANCE;
@@ -5415,11 +5166,7 @@ export class PharmacyGameEngine {
       return { topY: drawY + 4, centerX };
     }
 
-    const useEzraCarry = carryingPackage && patientId === "ezra";
-    const assetId = useEzraCarry
-      ? "npc-ezra-carry"
-      : getChibiPatientAssetId(patientId, facing, moving);
-    const sheetRow = useEzraCarry ? this.ezraCarryRow(facing, moving) : 0;
+    const assetId = getChibiPatientAssetId(patientId, facing, moving);
     const fps = moving ? playerWalkAnimFps * 0.85 : npcAnimFps;
     // Diam menghadap atas/samping (mis. ke arah apoteker) = frame berdiri statis
     const frameIndex =
@@ -5432,7 +5179,7 @@ export class PharmacyGameEngine {
       this.assets,
       assetId,
       frameIndex,
-      sheetRow,
+      0,
       drawX,
       drawY,
       renderSize,
@@ -5469,12 +5216,6 @@ export class PharmacyGameEngine {
     ctx: CanvasRenderingContext2D,
     qNpc: QueuedVisualNpc,
   ): void {
-    const idleBob = qNpc.moving ? 0 : Math.round(Math.sin(qNpc.animTime * 4.5) * 1);
-    const kakiNpcY =
-      CANVAS_BALANCE.gridOffsetY + (qNpc.y + 1) * CANVAS_BALANCE.tileSize + idleBob;
-    const pusatNpcX = (qNpc.x + 0.5) * CANVAS_BALANCE.tileSize;
-    const pegangPaket = this.sedangPegangPaket(qNpc.paket);
-    this.gambarPaketDibawa(ctx, qNpc.paket, pusatNpcX, kakiNpcY, qNpc.facing, false);
     const { topY, centerX } = this.drawPatientCharacterSprite(
       ctx,
       qNpc.patientId,
@@ -5485,9 +5226,7 @@ export class PharmacyGameEngine {
       qNpc.animTime,
       "idle",
       qNpc.seatedPose,
-      pegangPaket,
     );
-    this.gambarPaketDibawa(ctx, qNpc.paket, pusatNpcX, kakiNpcY, qNpc.facing, true);
 
     // Bar kesabaran pasien di atas kepala
     if (qNpc.patienceRatio >= 0) {
@@ -5530,34 +5269,13 @@ export class PharmacyGameEngine {
     ctx: CanvasRenderingContext2D,
     sv: StaffOrVehiclePlacement,
   ): void {
-    const { tileSize, gridOffsetY } = CANVAS_BALANCE;
-    const dict = ambilTeks(this.locale);
-    const baseX = sv.col * tileSize;
-    const baseY = gridOffsetY + sv.row * tileSize;
-
-    if (sv.assetId === "npc-drive-thru-car") {
-      drawSpriteFrameOrPlaceholder(
-        ctx,
-        this.assets,
-        sv.assetId,
-        sv.variantCol ?? 0,
-        0,
-        baseX - 16,
-        baseY - 4,
-        80,
-        60,
-        formatTeks(dict.stations.missingAssetPlaceholder, { id: "car" }),
-      );
-      return;
-    }
-
-    // Staf bernama (Doc Don, Doc Towa, Suster Ciel & Sooda, Kurir Ezra) — sprite chibi pemilik
+    // Staf bernama (Doc Towa di Kasir, Doc Don sebagai pemandu tutorial) — sprite chibi pemilik
     if (sv === this.tutorialGuide) {
-      this.renderChibiStaff(ctx, sv, this.tutorialGuideMoving, null);
+      this.renderChibiStaff(ctx, sv, this.tutorialGuideMoving);
       return;
     }
     const staf = this.pengaturStaf?.stafDari(sv) ?? null;
-    this.renderChibiStaff(ctx, sv, staf?.bergerak ?? false, staf);
+    this.renderChibiStaff(ctx, sv, staf?.bergerak ?? false);
   }
 
   /** Staf chibi bernama — strip 8 frame milik pemilik (idle menghadap depan + jalan 4 arah). */
@@ -5565,7 +5283,6 @@ export class PharmacyGameEngine {
     ctx: CanvasRenderingContext2D,
     sv: StaffOrVehiclePlacement,
     moving: boolean,
-    staf: StafHidup | null,
   ): void {
     const { tileSize, gridOffsetY, playerWalkAnimFps, playerIdleAnimFps } =
       CANVAS_BALANCE;
@@ -5591,19 +5308,12 @@ export class PharmacyGameEngine {
     const px = sv.col * tileSize;
     const py = gridOffsetY + sv.row * tileSize;
     const bob = moving ? 0 : Math.round(Math.sin(t * 4.2) * 1);
-    const paket = staf && (staf.bawaPaket || staf.paketGerak) ? this.paketStaf(staf) : undefined;
-    const useEzraCarry = base === "npc-ezra" && this.sedangPegangPaket(paket);
-    const resolvedAssetId = useEzraCarry ? "npc-ezra-carry" : assetId;
-    const sheetRow = useEzraCarry ? this.ezraCarryRow(facing, moving) : 0;
-    const pusatX = px + tileSize / 2;
-    const kakiY = py + tileSize + bob;
-    this.gambarPaketDibawa(ctx, paket, pusatX, kakiY, facing, false);
     drawSpriteFrameOrPlaceholder(
       ctx,
       this.assets,
-      resolvedAssetId,
+      assetId,
       frame,
-      sheetRow,
+      0,
       Math.round(px + (tileSize - renderSize) / 2),
       Math.round(py + tileSize - renderSize + 3 + bob),
       renderSize,
@@ -5612,16 +5322,8 @@ export class PharmacyGameEngine {
         id: sv.id,
       }),
     );
-    this.gambarPaketDibawa(ctx, paket, pusatX, kakiY, facing, true);
   }
 
-  /** Objek paket staf yang dipakai ulang tiap frame (tanpa alokasi per frame). */
-  private readonly paketStafSementara: { bawa: boolean; gerak: StafHidup["paketGerak"] } = { bawa: false, gerak: null };
-  private paketStaf(staf: StafHidup): PaketDibawa {
-    this.paketStafSementara.bawa = staf.bawaPaket;
-    this.paketStafSementara.gerak = staf.paketGerak;
-    return this.paketStafSementara;
-  }
 
   /** HP piksel kecil di tangan karakter; `p` 0..1 = tangan → depan wajah. */
   private gambarPonselDiTangan(
@@ -5844,7 +5546,6 @@ export class PharmacyGameEngine {
         px < body.x1 && px + pillW > body.x0 && py < body.y1 && py + pillH > body.y0;
       let overlapsStaff = false;
       for (const sv of this.stafDigambar()) {
-        if (sv.assetId === "npc-drive-thru-car") continue;
         const sx0 = sv.col * tileSize + (tileSize - 68) / 2 + 14;
         const sy0 = gridOffsetY + sv.row * tileSize + tileSize - 68 + 7;
         if (px < sx0 + 40 && px + pillW > sx0 && py < sy0 + 60 && py + pillH > sy0) {

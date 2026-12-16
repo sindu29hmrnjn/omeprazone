@@ -13,6 +13,7 @@ import {
   fetchLeaderboardScores,
   type LeaderboardEntry,
 } from "@/lib/game/leaderboard-client";
+import { hitungLencanaAktif } from "@/lib/game/badges";
 import { useGameStore } from "@/lib/store/game-store";
 import { HowToPlayBook } from "./HowToPlayBook";
 import { ambilTeks, formatTeks } from "@/lib/teks";
@@ -364,7 +365,7 @@ export function MenuModals() {
                     </p>
                     <span className="font-pixel-num border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
                       {formatTeks(dict.badges.progressCounter, {
-                        unlocked: unlockedBadges.length,
+                        unlocked: hitungLencanaAktif(unlockedBadges),
                         total: dict.badges.previewList.length,
                       })}
                     </span>

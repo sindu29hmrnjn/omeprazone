@@ -69,7 +69,6 @@ export function GameStage({ assetRegistry }: GameStageProps) {
       onTutorialFinished: finishTutorial,
       locale: storeSnapshot.locale,
       unlockedBadges: storeSnapshot.unlockedBadges,
-      completedRolesHistory: storeSnapshot.completedRolesHistory,
       progresResep: storeSnapshot.progresResep,
       onProgresResep: (p) => useGameStore.getState().setProgresResep(p),
       getSfxVolume: () => {
@@ -319,7 +318,7 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         onModalAction={handleModalAction}
         labResepOverride={
           activeModal.kind === "lab_racik"
-            ? { resepId: activeModal.resepId, kali: activeModal.kali }
+            ? { resepId: activeModal.resepId }
             : null
         }
       />

@@ -45,8 +45,8 @@ function buatCallbacksKosong(): RoleControllerCallbacks {
   };
 }
 
-describe("Pasangan pasien Riel & Rein + anti-duplikasi NPC + kurir angkat paket", () => {
-  it("aset sprite duduk Riel & Rein serta sheet kurir angkat paket terdaftar lengkap", () => {
+describe("Pasangan pasien Riel & Rein + anti-duplikasi NPC", () => {
+  it("aset sprite duduk Riel & Rein terdaftar lengkap", () => {
     for (const id of [
       "patient-riel-idle",
       "patient-riel-sit",
@@ -54,14 +54,10 @@ describe("Pasangan pasien Riel & Rein + anti-duplikasi NPC + kurir angkat paket"
       "patient-rein-sit",
       "portrait-riel-talk",
       "portrait-rein-talk",
-      "npc-ezra-carry",
     ]) {
       const found = ASSET_MANIFEST.find((a) => a.id === id);
       expect(found, id).toBeDefined();
     }
-    const ezraCarry = ASSET_MANIFEST.find((a) => a.id === "npc-ezra-carry")!;
-    expect(ezraCarry.columns).toBe(8);
-    expect(ezraCarry.rows).toBe(5);
   });
 
   it("tidak pernah ada karakter pasien yang muncul ganda di layar (termasuk saat Loket 2 Doc Towa aktif)", () => {

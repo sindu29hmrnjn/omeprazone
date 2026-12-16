@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { GAME_TITLE } from "@/lib/config";
 import { ROLE_IDS } from "@/lib/game/balance";
+import { hitungLencanaAktif } from "@/lib/game/badges";
 import { hariBerjalan } from "@/lib/game/kampanye";
 import { toggleGameFullscreen } from "@/lib/game/fullscreen";
 import { useGameStore } from "@/lib/store/game-store";
@@ -23,7 +24,6 @@ export function MainMenu() {
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const localBestScores = useGameStore((s) => s.localBestScores);
   const unlockedBadges = useGameStore((s) => s.unlockedBadges);
-  const completedRolesHistory = useGameStore((s) => s.completedRolesHistory);
   const isMuted = useGameStore((s) => s.isMuted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const username = useGameStore((s) => s.username);
@@ -78,17 +78,11 @@ export function MainMenu() {
                 <span className="font-pixel-num">{totalBestScore}</span>
               </span>
               <span className="text-[var(--px-steel)]">·</span>
-              <span className="flex items-center gap-1 text-[var(--px-mint)]">
-                <PixelIcon name="check" size={16} />
-                <span className="font-pixel-num">
-                  {completedRolesHistory.length}/{ROLE_IDS.length}
-                </span>
-              </span>
-              <span className="text-[var(--px-steel)]">·</span>
               <span className="flex items-center gap-1 text-[var(--px-gold-hi)]">
                 <PixelIcon name="medal" size={16} />
                 <span className="font-pixel-num">
-                  {unlockedBadges.length}/{dict.badges.previewList.length}
+                  {hitungLencanaAktif(unlockedBadges)}/
+                  {dict.badges.previewList.length}
                 </span>
               </span>
             </div>

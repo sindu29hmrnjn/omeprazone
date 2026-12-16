@@ -8,12 +8,12 @@ import type {
   StaffCharacterId,
 } from "./balance";
 import type { DrugEntry } from "./drugs";
-import type { EkspresiPotret, PotretTamuId } from "./potret";
+import type { EkspresiPotret } from "./potret";
 import type { RandomGameEvent } from "./events";
 import type { RingkasanRacik } from "./racik";
 import type { BentukSediaan } from "./recipes";
 import type { GridPoint } from "./pathfinding";
-import type { PaketDibawa, StationLabelKey, TitikKerjaStaf, TumpukanPaket, WaitingSeat } from "./roles/types";
+import type { StationLabelKey, TitikKerjaStaf, WaitingSeat } from "./roles/types";
 import type { ScoreBreakdown } from "./scoring";
 import type { NamaEventTutorial } from "./tutorial";
 import type { EarlyGameOverReason, ShiftStats } from "./stats";
@@ -38,7 +38,7 @@ export type SeatedActionKind =
 
 export interface QueuedVisualNpc {
   id: string;
-  /** Pasien atau staf bernama (mis. kurir Ezra yang datang ke dock Gudang). */
+  /** Pasien (atau karakter chibi lain yang antre di ruang Kasir). */
   patientId: ChibiCharacterId;
   x: number;
   y: number;
@@ -51,8 +51,6 @@ export interface QueuedVisualNpc {
   phase?: PatientPhase;
   seatRow?: number;
   seatedPose?: SeatedActionKind;
-  /** Paket di tangan (kurir), termasuk animasi mengambil/menaruhnya (D-42). */
-  paket?: PaketDibawa;
 }
 
 export interface ShelfOptionView {
@@ -63,15 +61,6 @@ export interface ShelfOptionView {
 export interface CounselingOptionView {
   index: number;
   text: string;
-}
-
-export interface GudangBatchOptionView {
-  id: string;
-  batchCode: string;
-  expiryLabel: string;
-  isExpired: boolean;
-  isEarliestValidFefo: boolean;
-  disabled: boolean;
 }
 
 export type OnboardingIconId =
@@ -125,11 +114,7 @@ export interface OnboardingRoleContext {
   hasOrder: boolean;
   requiresColdChain?: boolean;
   isCompounding?: boolean;
-  isWholesaleCompounding?: boolean;
-  isStatOrder?: boolean;
-  channel?: "drive_thru" | "mail_rx" | null;
   loket2Active?: boolean;
-  ppeReady?: boolean;
 }
 
 export type ActiveGameplayModal =
@@ -172,7 +157,7 @@ export type ActiveGameplayModal =
       kind: "random_event";
       event: RandomGameEvent;
       /** Pembicara cutscene (potret setengah badan) & namanya. */
-      speakerId: ChibiCharacterId | PotretTamuId;
+      speakerId: ChibiCharacterId;
       speakerName: string;
       /** Ekspresi potret pembicara (wajah kesal hanya bila potretnya punya varian ekspresi). */
       speakerEkspresi: EkspresiPotret;
@@ -190,46 +175,10 @@ export type ActiveGameplayModal =
       cutsceneStepInfo?: string | null;
     }
   | {
-      kind: "gudang_fefo";
-      orderCode: string;
-      unitName: string;
-      drug: DrugEntry;
-      batches: readonly GudangBatchOptionView[];
-      errorBanner: string | null;
-    }
-  | {
-      kind: "rawat_inap_order";
-      orderCode: string;
-      wardName: string;
-      isStatOrder: boolean;
-      drug: DrugEntry;
-      requiredDoses24h: number;
-    }
-  | {
-      kind: "vas_verify";
-      orderCode: string;
-      channel: "drive_thru" | "mail_rx";
-      patientName: string;
-      claimedSpeakerText: string;
-      identityMatches: boolean;
-      drug: DrugEntry;
-      errorBanner: string | null;
-    }
-  | {
-      kind: "packing_count";
-      orderCode: string;
-      drug: DrugEntry;
-      targetCount: number;
-      currentCount: number;
-      errorBanner: string | null;
-    }
-  | {
       kind: "lab_racik";
       kode: string;
       resepId: string;
       pemesan: string;
-      /** Kelipatan batch (1 = biasa, 2–3 = grosir). */
-      kali: number;
       /** Bertambah tiap kali lab dibuka; dipakai UI untuk me-reset mini-game. */
       sesi: number;
       resepTerbuka: readonly string[];
@@ -249,14 +198,6 @@ export type GameplayModalAction =
   | { type: "answer_counseling"; optionIndex: number }
   | { type: "choose_pantry"; mode: "quickDrink" | "fullMeal" }
   | { type: "choose_random_event"; choiceId: string }
-  | { type: "pick_fefo_batch"; batchId: string }
-  | { type: "accept_inpatient_order" }
-  | {
-      type: "resolve_vas_check";
-      decision: "approve_handover" | "flag_issue";
-    }
-  | { type: "adjust_packing_count"; delta: number }
-  | { type: "submit_packing_pouch" }
   | { type: "selesai_racik"; ringkasan: RingkasanRacik }
   | { type: "tinggalkan_racik" }
   | { type: "buka_buku_resep" }
@@ -268,8 +209,6 @@ export interface PermintaanRacik {
   kode: string;
   resepId: string;
   pemesan: string;
-  /** Kelipatan batch racikan grosir (Ruang Packing); tidak ada = 1. */
-  kali?: number;
 }
 
 export interface ActiveOrderHudChip {
@@ -345,11 +284,11 @@ export interface RoleSessionController {
   /** Opsional: mode tutorial (saat ini hanya Kasir). */
   configureTutorial?(config: { drugId: string }): void;
   tutorialSpawnPatient?(): void;
-  /** Opsional: peran meminta telepon berdering (mis. order telepon Rawat Inap). */
+  /** Opsional: peran meminta telepon berdering (order lewat telepon). */
   isPhoneCallPending?(): boolean;
   /** Opsional: telepon peran tidak diangkat sampai batas waktu. */
   onPhoneCallMissed?(callbacks: RoleControllerCallbacks): void;
-  /** Opsional (Kasir & Packing): pesanan racikan yang menunggu dibuat di Lab Racik. */
+  /** Opsional (Kasir): pesanan racikan yang menunggu dibuat di Lab Racik. */
   getPermintaanRacik?(): PermintaanRacik | null;
   /** Opsional: racikan selesai di Lab Racik dan dibawa pemain. */
   onRacikSelesai?(
@@ -363,19 +302,8 @@ export interface RoleSessionController {
   getBantuanLoket?(): { tokoh: StaffCharacterId; titik: TitikKerjaStaf } | null;
   /** Opsional (Kasir): engine memberi tahu apakah rekan sudah berdiri di loket bantuan. */
   setPembantuLoketSiap?(siap: boolean): void;
-  /** Paket yang terlihat di permukaan ruangan ini (mis. kiriman kurir di RECEIVING DOCK). */
-  getTumpukanPaket?(): readonly TumpukanPaket[];
   /** Konteks tahap aktif peran untuk pemicu cutscene pengenalan fitur kontekstual & daftar tupoksi. */
   getOnboardingContext?(): OnboardingRoleContext;
-  /**
-   * Opsional (Gudang): kiriman diantar kurir yang benar-benar berjalan dari ruangan lain lewat pintu
-   * (peta gabungan). Setelah diaktifkan, ruangan ini tidak lagi memunculkan kurirnya sendiri.
-   */
-  aktifkanKurirLintasRuang?(): void;
-  /** Kebutuhan kiriman saat ini, atau null bila kurir lintas ruang tidak aktif. */
-  getKirimanLintasRuang?(): KirimanLintasRuang | null;
-  /** Kurir selesai menaruh satu paket kiriman di permukaan tujuan. */
-  terimaKirimanLintasRuang?(): void;
   /**
    * Opsional (Kasir, peta gabungan): pasien datang dari luar gedung lewat pintu luar lalu masuk ke
    * ruang tunggu, dan pulang lewat jalan yang sama. `buatRute` memberi rute dari titik muncul di luar
@@ -389,13 +317,3 @@ export type BuatRuteLuarGedung = (
   tujuan: GridPoint,
   hindari?: readonly GridPoint[],
 ) => GridPoint[];
-
-/** Permintaan antar barang ke ruangan aktif (koordinat ruangan aktif). */
-export interface KirimanLintasRuang {
-  /** Masih perlu paket tambahan diantar. */
-  butuh: boolean;
-  /** Tempat kurir berdiri saat menaruh paket, menghadap permukaannya. */
-  titikTaruh: TitikKerjaStaf;
-  /** Permukaan tempat paket ditaruh. */
-  permukaan: GridPoint;
-}

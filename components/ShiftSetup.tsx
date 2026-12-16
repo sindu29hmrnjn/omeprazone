@@ -119,7 +119,7 @@ export function ShiftSetup() {
     return (
       <LayarBersiap
         namaPemain={sanitizeClientPlayerName(namaPemain) || infoKarakter.name}
-        spriteId={spritePemain(selectedCharacter, selectedRole)}
+        spriteId={spritePemain(selectedCharacter)}
         unit={activeRoleInfo.name}
         tugas={ds.tugasPeran[selectedRole]}
         teks={ds}

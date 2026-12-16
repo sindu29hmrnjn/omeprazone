@@ -18,7 +18,7 @@ export function e2eEventAcakMati(): boolean {
   return new URLSearchParams(window.location.search).get("events") === "0";
 }
 
-/** `?e2e=1&racik=1` membuat setiap pesanan baru Kasir/Packing berupa racikan (tes alur Lab Racik). */
+/** `?e2e=1&racik=1` membuat setiap pesanan baru Kasir berupa racikan (tes alur Lab Racik). */
 export function e2ePaksaRacikan(): boolean {
   if (!isE2eMode()) return false;
   return new URLSearchParams(window.location.search).get("racik") === "1";

@@ -11,8 +11,6 @@ import {
 import { buildWalkableMatrix, type RoleRoomLayout } from "@/lib/game/roles/types";
 import { RANDOM_EVENTS, PEMBICARA_EVENT } from "@/lib/game/events";
 import { KASIR_ROOM_LAYOUT as kasirLayout } from "@/lib/game/roles/kasir";
-import { RAWAT_INAP_ROOM_LAYOUT as rawatInapLayout } from "@/lib/game/roles/rawat-inap";
-import { VAS_ROOM_LAYOUT as vasLayout } from "@/lib/game/roles/vas";
 import { bangunPetaDunia } from "@/lib/game/peta-dunia";
 import { pasangWindowPalsu } from "../support/headless";
 
@@ -31,21 +29,21 @@ describe("kesadaran NPC", () => {
     expect(caraNpcMenghubungi({}, { ...dasar, stafDiTempatKerja: false, adaTelepon: false })).toBe("langsung");
   });
   it("keluhan pasien: langsung di Kasir, dibawa Doc Towa saat karakter di Lab Racik (D-48)", () => {
-    expect(perantaraKeluhanPasien("kasir")).toBeNull();
-    expect(perantaraKeluhanPasien("kasir", false)).toBe("towa");
+    expect(perantaraKeluhanPasien()).toBeNull();
+    expect(perantaraKeluhanPasien(false)).toBe("towa");
   });
   it("event telepon tetap lewat telepon; pasien tetap langsung", () => {
     expect(caraNpcMenghubungi({ viaTelepon: true }, dasar)).toBe("telepon");
     expect(caraNpcMenghubungi({ viaTelepon: true }, { ...dasar, adaTelepon: false })).toBe("langsung");
     expect(caraNpcMenghubungi({}, { ...dasar, pembicara: "pasien" })).toBe("langsung");
     expect(unitAsalPenelepon("pasien")).toBeNull();
-    expect(unitAsalPenelepon("don")).toBe("rawat_inap");
+    expect(unitAsalPenelepon("towa")).toBe("kasir");
+    expect(unitAsalPenelepon("don")).toBeNull();
   });
   it("unit tugas staf cocok dengan penempatan staf di layout ruangan", () => {
-    const layout = { kasir: kasirLayout, rawat_inap: rawatInapLayout, vas: vasLayout } as const;
     for (const [staf, unit] of Object.entries(UNIT_TUGAS_STAF)) {
-      const l = layout[unit as keyof typeof layout];
-      expect(l.staffAndVehicles.some((sv) => sv.assetId === `npc-${staf}`), staf).toBe(true);
+      expect(unit).toBe("kasir");
+      expect(kasirLayout.staffAndVehicles.some((sv) => sv.assetId === `npc-${staf}`), staf).toBe(true);
     }
   });
   it("setiap pembicara event punya cara yang terdefinisi", () => {
@@ -77,18 +75,19 @@ function jalankan(p: PengaturStaf, detik: number, pemain: { x: number; y: number
 
 describe("staf bekerja di ruangannya", () => {
   it("setiap titik kerja bisa dilalui dan staf tidak diam di meja", () => {
-    for (const l of [kasirLayout, rawatInapLayout, vasLayout]) {
-      const w = buildWalkableMatrix(l);
-      for (const [id, titik] of Object.entries(l.rutinitasStaf ?? {})) {
-        expect(l.staffAndVehicles.some((sv) => sv.id === id), id).toBe(true);
-        for (const t of titik) expect(w[t.row]?.[t.col], `${id} ${t.col},${t.row}`).toBe(true);
-      }
+    const w = buildWalkableMatrix(kasirLayout);
+    for (const [id, titik] of Object.entries(kasirLayout.rutinitasStaf ?? {})) {
+      expect(kasirLayout.staffAndVehicles.some((sv) => sv.id === id), id).toBe(true);
+      for (const t of titik) expect(w[t.row]?.[t.col], `${id} ${t.col},${t.row}`).toBe(true);
     }
-    const p = pengatur(rawatInapLayout);
-    const awal = p.staf.map((s) => `${s.sv.col},${s.sv.row}`);
-    jalankan(p, 30, { x: 18, y: 9 });
-    const akhir = p.staf.map((s) => `${s.sv.col},${s.sv.row}`);
-    expect(akhir).not.toEqual(awal);
+    const p = pengatur(kasirLayout);
+    const awal = p.staf.map((s) => `${s.sv.col},${s.sv.row}`).join("|");
+    let pernahPindah = false;
+    for (let t = 0; t < 30 && !pernahPindah; t += 1 / 60) {
+      p.update(1 / 60, { x: 18, y: 9 }, true);
+      pernahPindah = p.staf.map((s) => `${s.sv.col},${s.sv.row}`).join("|") !== awal;
+    }
+    expect(pernahPindah).toBe(true);
   });
 
   it("staf datang sendiri ke karakter lalu kembali bekerja setelah bicara", () => {
@@ -104,18 +103,28 @@ describe("staf bekerja di ruangannya", () => {
   });
 
   it("staf yang sibuk melayani menitip pesan ke rekan yang senggang", () => {
-    const p = pengatur(rawatInapLayout);
-    const ciel = p.staf.find((s) => s.tokoh === "ciel")!;
-    const sooda = p.staf.find((s) => s.tokoh === "sooda")!;
+    // Ruang Kasir hanya punya Doc Towa; mekanisme titip pesan diuji dengan rekan tambahan sementara.
+    const denahDuaStaf: RoleRoomLayout = {
+      ...kasirLayout,
+      staffAndVehicles: [
+        ...kasirLayout.staffAndVehicles,
+        { id: "don", assetId: "npc-don", col: 14, row: 3, facingRow: 0 },
+      ],
+      rutinitasStaf: {
+        ...kasirLayout.rutinitasStaf,
+        don: [{ col: 14, row: 3, hadap: 3, aktivitas: "stok", sibuk: false }],
+      },
+    };
+    const p = pengatur(denahDuaStaf);
+    const towa = p.staf.find((s) => s.tokoh === "towa")!;
     const don = p.staf.find((s) => s.tokoh === "don")!;
-    ciel.sibuk = true;
-    ciel.aktivitas = "melayani";
-    don.sibuk = true;
-    expect(p.mintaDatang(evStaf, "ciel")).toBe(true);
-    expect(sooda.tugas?.jenis).toBe("temui_rekan");
+    towa.sibuk = true;
+    towa.aktivitas = "melayani";
+    expect(p.mintaDatang(evStaf, "towa")).toBe(true);
+    expect(don.tugas?.jenis).toBe("temui_rekan");
     const h = jalankan(p, 15, { x: 9, y: 4 });
-    expect(h).toMatchObject({ pembawa: "sooda", atasNama: "ciel", aktivitasAtasNama: "melayani" });
-    expect(ciel.tugas).toBeNull();
+    expect(h).toMatchObject({ pembawa: "don", atasNama: "towa", aktivitasAtasNama: "melayani" });
+    expect(towa.tugas).toBeNull();
   });
 
   it("Doc Towa menyusul karakter ke Lab Racik lewat pintu (walkable peta gabungan)", () => {

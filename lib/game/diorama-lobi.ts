@@ -994,7 +994,7 @@ export function mulaiDiorama(
         }
         drawAtlasDiAtas("phoneHospital", 11 * tileSize + 4, y - 6, 26, 26);
 
-        // Bonsai & Konter Kayu Layanan VAS / Konseling
+        // Bonsai & Konter Kayu Konseling
         drawAtlas("plantBonsai", 12 * tileSize + 4, y + 2, 40, 44);
         drawAtlas("counterWood", 13 * tileSize, y + 4, 4 * tileSize, tileSize - 2);
         drawAtlasDiAtas("monitorDesktop", 13 * tileSize + 16, y - 10, 32, 26);

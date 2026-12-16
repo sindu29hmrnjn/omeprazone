@@ -1,8 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PEMBICARA_EVENT, RANDOM_EVENTS } from "@/lib/game/events";
-import { POTRET_BEREKSPRESI, POTRET_EVENT, srcPotret } from "@/lib/game/potret";
+import { POTRET_BEREKSPRESI, srcPotret } from "@/lib/game/potret";
 
 const publik = (src: string) => join(process.cwd(), "public", src);
 
@@ -20,14 +19,7 @@ describe("potret bicara & ekspresi", () => {
   });
 
   it("karakter tanpa varian emosi tetap memakai potret biasa", () => {
-    expect(srcPotret("ezra", "kesal")).toBe("/assets/portraits/ezra-talk.webp");
-  });
-
-  it("tiap event berpotret tamu ada di daftar event dan punya pembicara NPC", () => {
-    for (const id of Object.keys(POTRET_EVENT)) {
-      expect(RANDOM_EVENTS.some((ev) => ev.id === id)).toBe(true);
-      expect(PEMBICARA_EVENT[id]).toBeDefined();
-      expect(existsSync(publik(srcPotret(POTRET_EVENT[id]!.id, POTRET_EVENT[id]!.ekspresi)))).toBe(true);
-    }
+    expect(srcPotret("towa", "kesal")).toBe("/assets/portraits/towa-talk.webp");
+    expect(existsSync(publik(srcPotret("towa")))).toBe(true);
   });
 });
