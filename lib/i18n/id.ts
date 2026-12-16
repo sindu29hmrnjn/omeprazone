@@ -199,7 +199,7 @@ export const idDictionary = {
       "Otomatis dijeda saat berpindah tab atau menekan tombol Jeda (Esc / P).",
     returnToMenu: "Keluar ke Menu",
     restartShift: "Ulangi Shift",
-    changeRoleButton: "Ganti Unit / Pengaturan Shift",
+    changeRoleButton: "Ganti Pengaturan Shift",
     openHowToPlayButton: "Buku Cara Main (H)",
     openSettingsButton: "Pengaturan (Suara & Petunjuk)",
     interactKeyBadge: "[E]",
@@ -398,7 +398,7 @@ export const idDictionary = {
       "Skor berhasil tercatat di Papan Peringkat Lokal perangkat ini!",
     viewLeaderboardBtn: "Lihat Papan Peringkat",
     playAgainBtn: "Main Shift Lagi",
-    changeUnitBtn: "Ganti Unit / Kesulitan",
+    changeUnitBtn: "Ganti Kesulitan",
     backToMenuBtn: "Menu Utama",
   },
   howToPlay: {
@@ -418,9 +418,9 @@ export const idDictionary = {
   },
   leaderboard: {
     title: "Papan Peringkat",
-    subtitle: "Top 20 Skor Berdasarkan Unit, Kesulitan, & Durasi Shift",
+    subtitle: "Top 20 Skor Kasir Berdasarkan Kesulitan & Durasi Shift",
     emptyState:
-      "Belum ada skor tercatat untuk kombinasi unit, kesulitan, dan durasi shift ini.",
+      "Belum ada skor tercatat untuk kombinasi kesulitan dan durasi shift ini.",
     loadingState: "Memuat data papan peringkat...",
     onlineModeBadge: "Online (Supabase)",
     localModeBadge: "Mode Lokal (Perangkat)",
@@ -1484,7 +1484,7 @@ export const idDictionary = {
         badge: "PROLOG 2/2",
         title: "Alat Bantu: HP Resep, Lab Racik & Pantri",
         description:
-          "Buka HP [Q] untuk minta bantuan unit dan Buku Resep [B] untuk formula racikan. Detail tiap fitur muncul saat kamu memakainya.",
+          "Buka HP [Q] untuk catatan dan resep aktif, dan Buku Resep [B] untuk formula racikan. Lab Racik ada di balik pintu kanan Kasir.",
         steps: [
           { icon: "phone", label: "HP [Q]" },
           { icon: "rotate", label: "Lab Racik" },
