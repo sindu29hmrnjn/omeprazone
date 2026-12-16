@@ -9,9 +9,7 @@ import {
   DIFFICULTY_SCORE_MULTIPLIER,
   getEstimatedShiftRealMinutes,
   JENIS_KELAMIN_KARAKTER,
-  ROLE_IDS,
   SHIFT_LENGTH_IDS,
-  SKIN_PER_PERAN,
   spritePemain,
 } from "@/lib/game/balance";
 import {
@@ -40,18 +38,17 @@ import {
   PixelButton,
   PixelIcon,
   PixelSegmentedBar,
-  RoleAssetSprite,
 } from "./ui/PixelUI";
 
-type LangkahSetup = 0 | 1 | 2 | 3;
-const JUMLAH_LANGKAH = 4;
+type LangkahSetup = 0 | 1 | 2;
+const JUMLAH_LANGKAH = 3;
 /** Lama minimum layar "Bersiap" (ms) agar daftar tugas sempat terbaca; dipersingkat saat uji e2e. */
 const DURASI_BERSIAP_MS = { normal: 1600, e2e: 150 } as const;
 
 /**
  * Alur sebelum shift: (1) isi nama (opsional buat akun dengan password) → (2) pilih karakter
- * perempuan/laki-laki → (3) pilih tempat bekerja → (4) pilih kesulitan & durasi (serta mode
- * 7 hari) → layar "Bersiap" dengan daftar tugas & bilah muat → stage.
+ * perempuan/laki-laki → (3) pilih kesulitan & durasi (serta mode 7 hari) → layar "Bersiap"
+ * dengan daftar tugas & bilah muat → stage. Tempat kerja selalu Kasir (jas putih).
  */
 export function ShiftSetup() {
   const locale = useGameStore((s) => s.locale);
@@ -63,7 +60,6 @@ export function ShiftSetup() {
   const selectedShiftLength = useGameStore((s) => s.selectedShiftLength);
 
   const setSelectedCharacter = useGameStore((s) => s.setSelectedCharacter);
-  const setSelectedRole = useGameStore((s) => s.setSelectedRole);
   const setSelectedDifficulty = useGameStore((s) => s.setSelectedDifficulty);
   const setSelectedShiftLength = useGameStore((s) => s.setSelectedShiftLength);
   const startShiftSession = useGameStore((s) => s.startShiftSession);
@@ -282,65 +278,6 @@ export function ShiftSetup() {
         ) : null}
 
         {langkah === 2 ? (
-          <section data-ui="langkah-tempat" className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="flex items-center gap-2 text-base font-bold text-[var(--px-ink)] sm:text-lg">
-                  <PixelIcon name="rx" size={20} />
-                  <span>{ds.pilihTempatJudul}</span>
-                </h2>
-                <p className="text-sm text-[var(--px-ink-muted)]">{ds.pilihTempatHint}</p>
-              </div>
-              <span className="border-2 border-[var(--px-ink)] bg-[var(--px-slate)] px-2 py-1 text-xs font-bold text-[var(--px-paper)]">
-                {selectedRole === "kasir" ? ds.phaseNoticeKasir : ds.phaseNoticeSimple}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-              {ROLE_IDS.map((roleId) => {
-                const info = dict.roles[roleId];
-                return (
-                  <PixelButton
-                    key={roleId}
-                    variant="secondary"
-                    selected={selectedRole === roleId}
-                    onClick={() => setSelectedRole(roleId)}
-                    data-peran={roleId}
-                    className="h-full"
-                  >
-                    <span className="flex w-full flex-col items-center gap-1 py-1">
-                      <CharacterSpritePreview
-                        spriteId={spritePemain(selectedCharacter, roleId)}
-                        sizePx={72}
-                        motion={selectedRole === roleId ? "walk-down" : "idle"}
-                      />
-                      <span className="flex items-center gap-1 text-sm font-bold">
-                        <RoleAssetSprite role={roleId} />
-                        <span className="break-words whitespace-normal">{info.name}</span>
-                      </span>
-                      <span className="text-xs font-bold text-[var(--px-wood)]">
-                        {ds.seragam[SKIN_PER_PERAN[roleId]]}
-                      </span>
-                    </span>
-                  </PixelButton>
-                );
-              })}
-            </div>
-            <div className="px-inset flex items-start gap-2 p-2">
-              <RoleAssetSprite role={selectedRole} className="mt-1" />
-              <div className="min-w-0 flex-1">
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[var(--px-ink)]">{activeRoleInfo.name}</span>
-                  <span className="border border-[var(--px-ink)] bg-[var(--px-mint)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
-                    {activeRoleInfo.badge}
-                  </span>
-                </div>
-                <p className="text-sm leading-relaxed text-[var(--px-ink-muted)]">{activeRoleInfo.desc}</p>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {langkah === 3 ? (
           <section data-ui="langkah-kesulitan" className="flex flex-col gap-2">
             <h2 className="flex items-center gap-2 text-base font-bold text-[var(--px-ink)] sm:text-lg">
               <PixelIcon name="kacau" size={20} />

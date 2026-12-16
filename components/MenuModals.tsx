@@ -5,7 +5,6 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   DIFFICULTY_IDS,
   type DifficultyId,
-  ROLE_IDS,
   type RoleId,
   SHIFT_LENGTH_IDS,
   type ShiftLengthId,
@@ -49,7 +48,8 @@ export function MenuModals() {
     (s) => s.setLeaderboardFilterPreset,
   );
 
-  const lbRole = leaderboardFilterPreset.role;
+  // Hanya unit Kasir yang dimainkan; papan peringkat selalu menampilkan skor Kasir.
+  const lbRole: RoleId = "kasir";
   const lbDiff = leaderboardFilterPreset.difficulty;
   const lbLen = leaderboardFilterPreset.shiftLength;
 
@@ -73,8 +73,6 @@ export function MenuModals() {
     setRefreshNonce((n) => n + 1);
   }, []);
 
-  const setLbRole = (role: RoleId) =>
-    setLeaderboardFilterPreset({ ...leaderboardFilterPreset, role });
   const setLbDiff = (difficulty: DifficultyId) =>
     setLeaderboardFilterPreset({ ...leaderboardFilterPreset, difficulty });
   const setLbLen = (shiftLength: ShiftLengthId) =>
@@ -248,21 +246,6 @@ export function MenuModals() {
                         <span>{dict.leaderboard.refreshBtn}</span>
                       </PixelButton>
                     </div>
-                  </div>
-
-                  {/* Filter Unit */}
-                  <div className="flex flex-wrap gap-1">
-                    {ROLE_IDS.map((r) => (
-                      <PixelButton
-                        key={r}
-                        variant="secondary"
-                        selected={lbRole === r}
-                        onClick={() => setLbRole(r)}
-                        className="text-xs"
-                      >
-                        <span>{dict.roles[r].name}</span>
-                      </PixelButton>
-                    ))}
                   </div>
 
                   {/* Filter Kesulitan & Durasi */}

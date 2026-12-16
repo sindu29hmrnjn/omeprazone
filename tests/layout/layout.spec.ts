@@ -202,8 +202,6 @@ test("pilih peran, papan peringkat, pengaturan, buku cara main", async ({ page, 
   laporkan("pilih-karakter", await periksa(page, "06a-pilih-karakter", isMobile));
   await page.locator('[data-karakter="sensei"]').click();
   await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  laporkan("pilih-tempat", await periksa(page, "06b-pilih-tempat", isMobile));
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
   laporkan("pilih-kesulitan", await periksa(page, "06c-pilih-kesulitan", isMobile));
 });
 
