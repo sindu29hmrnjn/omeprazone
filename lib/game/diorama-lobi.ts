@@ -13,9 +13,6 @@ const TOKOH_DIORAMA = [
   "susi",
   "don",
   "towa",
-  "ciel",
-  "sooda",
-  "ezra",
   "miko",
   "kaf",
   "sekai",
@@ -216,54 +213,6 @@ function createInitialWalkers(): PatrolWalker[] {
       ],
     },
     {
-      id: "ciel-nurse",
-      charId: "ciel",
-      speed: 2.0,
-      wpIndex: 0,
-      x: 3.2,
-      y: 5.8,
-      facing: "left",
-      moving: false,
-      holdTimer: 1.6,
-      animTime: 2.1,
-      waypoints: [
-        { x: 3.2, y: 5.8, holdSec: 2.6, holdFacing: "left", badge: "UNIT DOSE", badgeHex: "#5BB393" },
-        { x: 4.9, y: 5.9, holdSec: 2.4, holdFacing: "up" },
-      ],
-    },
-    {
-      id: "sooda-pantry",
-      charId: "sooda",
-      speed: 1.5,
-      wpIndex: 0,
-      x: 2.1,
-      y: 3.25,
-      facing: "up",
-      moving: false,
-      holdTimer: 3.4,
-      animTime: 0.5,
-      waypoints: [
-        { x: 2.1, y: 3.25, holdSec: 3.5, holdFacing: "up" },
-        { x: 3.3, y: 3.5, holdSec: 2.5, holdFacing: "down" },
-      ],
-    },
-    {
-      id: "ezra-courier",
-      charId: "ezra",
-      speed: 2.0,
-      wpIndex: 0,
-      x: 11.7,
-      y: 3.7,
-      facing: "left",
-      moving: false,
-      holdTimer: 1.4,
-      animTime: 1.7,
-      waypoints: [
-        { x: 11.7, y: 3.7, holdSec: 2.5, holdFacing: "down", badge: "FEFO", badgeHex: "#B68952" },
-        { x: 11.1, y: 3.35, holdSec: 2.1, holdFacing: "up" },
-      ],
-    },
-    {
       id: "miko-counter-patient",
       charId: "miko",
       speed: 1.8,
@@ -394,7 +343,7 @@ export function mulaiDiorama(
   const alasCtx = alas.getContext("2d");
   if (!ctx || !alasCtx) return () => {};
 
-  // Pre-warm gambar tile utama segera; 13 sheet karakter disusul dalam 2 gelombang bertahap
+  // Pre-warm gambar tile utama segera; sheet karakter disusul dalam 2 gelombang bertahap
   // agar unduhan, dekode, dan unggahan tekstur Commit tidak menumpuk dalam satu frame.
   for (const url of Object.values(ASSET_URL_BY_ID)) {
     getCachedImage(url);
@@ -403,13 +352,13 @@ export function mulaiDiorama(
   let tPrewarmGelombang2 = 0;
   const tPrewarmKarakter = window.setTimeout(() => {
     if (dibatalkan) return;
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       const ch = TOKOH_DIORAMA[i];
       if (ch) getCachedImage(`/assets/characters/${ch}-idle.webp`);
     }
     tPrewarmGelombang2 = window.setTimeout(() => {
       if (dibatalkan) return;
-      for (let i = 6; i < TOKOH_DIORAMA.length; i += 1) {
+      for (let i = 3; i < TOKOH_DIORAMA.length; i += 1) {
         getCachedImage(`/assets/characters/${TOKOH_DIORAMA[i]}-idle.webp`);
       }
       for (const seated of SEATED_WAITING_ACTORS) {
@@ -754,7 +703,7 @@ export function mulaiDiorama(
   for (const col of [4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16]) {
     shadowStatis.push(specBayangan((col + 0.5) * CANVAS_BALANCE.tileSize, CANVAS_BALANCE.gridOffsetY + 6 * CANVAS_BALANCE.tileSize - 4, 16, 5));
   }
-  // Troli bangsal (kolom 2) dan tanaman pemisah (kolom 7, 12, 17) di baris 5
+  // Troli obat (kolom 2) dan tanaman pemisah (kolom 7, 12, 17) di baris 5
   for (const col of [2, 7, 12, 17]) {
     shadowStatis.push(
       specBayangan(
@@ -965,7 +914,7 @@ export function mulaiDiorama(
       },
     });
 
-    // Baris 5: Troli Bangsal, Meja Screening, Konter Utama Dispensing 1 & Konter Konsultasi 2
+    // Baris 5: Troli Obat, Meja Screening, Konter Utama Dispensing 1 & Konter Konsultasi 2
     items.push({
       sortY: 6 * tileSize,
       draw: () => {
@@ -973,7 +922,7 @@ export function mulaiDiorama(
         const rxImg = getCachedImage(ASSET_URL_BY_ID["item-rx-slip"]!);
         const boxImg = getCachedImage(ASSET_URL_BY_ID["item-drug-boxes"]!);
 
-        // Ward Trolley di sayap kiri
+        // Troli obat di sayap kiri
         drawAtlas("cartMedicineBlue", 2 * tileSize + 4, y - 16, 42, 66);
 
         // Meja Rx Screening & Telepon Klinis

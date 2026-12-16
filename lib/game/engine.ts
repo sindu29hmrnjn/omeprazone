@@ -388,7 +388,6 @@ export class PharmacyGameEngine {
   /** HP dalam game: waktu mulai animasi angkat/turun (ms performa) & arahnya. */
   private ponselDiangkat = false;
   private ponselAnimMulaiMs: number | null = null;
-  /** Detik bermain saat tiap unit terakhir dimintai bantuan lewat HP. */
   /** Detik bermain saat tiap pasien dilayani / tiap kesalahan (log aksi untuk validasi skor server). */
   private readonly waktuLayani: number[] = [];
   private readonly waktuSalah: number[] = [];
@@ -3501,7 +3500,7 @@ export class PharmacyGameEngine {
   }
 
   // ---------------------------------------------------------------------------
-  // Peta gabungan (Fase G): ruangan unit lain di sekitar ruangan aktif
+  // Peta gabungan (Fase G): ruang Lab Racik di sebelah ruang Kasir
   // ---------------------------------------------------------------------------
 
   /** Jalur pemain: di peta gabungan melewati pintu antar-ruangan. */
@@ -3529,7 +3528,7 @@ export class PharmacyGameEngine {
     if (akhir) this.targetMarker = { col: akhir.col, row: akhir.row, pulse: 0 };
   }
 
-  /** Notifikasi singkat saat pemain memasuki ruangan unit lain. */
+  /** Notifikasi singkat saat pemain memasuki ruang Lab Racik. */
   private perbaruiRuangPemain(): void {
     const peta = this.petaDunia;
     if (!peta) return;
@@ -3597,7 +3596,7 @@ export class PharmacyGameEngine {
     this.drawAtlas(c, kunci, x, y, tileSize, tileSize);
   }
 
-  /** Gambar ruangan unit lain yang terlihat (cache statis per ruangan, dibuat saat pertama terlihat). */
+  /** Gambar ruangan tetangga yang terlihat (cache statis per ruangan, dibuat saat pertama terlihat). */
   private gambarRuangTetangga(ctx: CanvasRenderingContext2D): void {
     const peta = this.petaDunia;
     if (!peta || typeof document === "undefined") return;

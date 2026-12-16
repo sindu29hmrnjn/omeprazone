@@ -37,13 +37,7 @@ import { pembukaRoleDefaultTasks } from "@/lib/i18n/id-pembuka";
 import { useKampanyeStore } from "./kampanye-store";
 
 export type AppScreen = "loading" | "menu" | "setup" | "playing";
-export type LobbySpotlightId =
-  | "susi"
-  | "don"
-  | "towa"
-  | "ciel"
-  | "sooda"
-  | "ezra";
+export type LobbySpotlightId = "susi" | "don" | "towa";
 export type MenuModalId =
   | "none"
   | "how_to_play"

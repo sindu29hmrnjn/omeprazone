@@ -265,8 +265,8 @@ export const ASSET_MANIFEST: readonly AssetDefinition[] = [
   ]),
 
   // 3b. Doc Don — dokter/apoteker senior (pemandu prolog & tutorial)
-  // 3c. Staf bernama lain: Doc Towa (rekan kerja), Suster Ciel & Suster Sooda (perawat), Kurir Ezra
-  ...(["don", "towa", "ciel", "sooda", "ezra"] as const).flatMap((name) =>
+  // 3c. Staf bernama lain: Doc Towa (rekan apoteker di Kasir)
+  ...(["don", "towa"] as const).flatMap((name) =>
     CHIBI_SHEET_KINDS.map(([key, file]) =>
       chibiStrip(
         `npc-${name}-${key}`,
@@ -282,9 +282,6 @@ export const ASSET_MANIFEST: readonly AssetDefinition[] = [
     "sensei",
     "don",
     "towa",
-    "ciel",
-    "sooda",
-    "ezra",
     "kahoca",
     "rime",
     "kaf",

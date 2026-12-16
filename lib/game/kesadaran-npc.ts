@@ -170,9 +170,6 @@ export function gerakkanStafSepanjangJalur(s: StafHidup, dt: number): void {
 export const ID_ASET_KE_TOKOH: Readonly<Record<string, TokohStaf>> = {
   "npc-don": "don",
   "npc-towa": "towa",
-  "npc-ciel": "ciel",
-  "npc-sooda": "sooda",
-  "npc-ezra": "ezra",
 };
 
 /** Staf bernama yang bisa bicara di cutscene. */

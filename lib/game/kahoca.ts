@@ -30,6 +30,19 @@ export const VARIAN_EVENT_KAHOCA: Readonly<Record<string, VarianTeksEvent>> = {
       },
     },
   },
+  phone_ringing_ward: {
+    title: "Kahoca Menelepon soal Insulin Pen",
+    description:
+      "Kahoca menelepon dengan suara riang: \"Halo! Aku penasaran, Insulin Pen yang baru kubuka ini disimpan di kulkas atau cukup di suhu ruang ya?\"",
+    choices: {
+      answer_accurately: {
+        outcomeToast: "Kahoca mencatat cara menyimpan insulinnya sambil berterima kasih riang.",
+      },
+      promise_callback: {
+        outcomeToast: "Kahoca senang menunggu ditelepon balik sebentar lagi.",
+      },
+    },
+  },
   incomplete_rx_signature: {
     title: "Kahoca Bertanya soal Resepnya",
     description:

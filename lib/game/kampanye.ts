@@ -27,13 +27,13 @@ export interface RencanaHari {
 
 /** Roadmap 7 hari. Ringkasan untuk pemain ada di README. */
 export const ROADMAP_KAMPANYE: readonly RencanaHari[] = [
-  { hari: 1, eventKhususId: "kampanye_sambutan", eventTema: ["micro_break_offer", "colleague_needs_help"], tokoh: "don" },
-  { hari: 2, eventKhususId: "kampanye_kiriman_distributor", eventTema: ["stock_out_front", "cold_chain_alarm"], tokoh: "ezra" },
+  { hari: 1, eventKhususId: "kampanye_sambutan", eventTema: ["micro_break_offer", "colleague_needs_help"], tokoh: "towa" },
+  { hari: 2, eventKhususId: "kampanye_kiriman_distributor", eventTema: ["stock_out_front", "cold_chain_alarm"], tokoh: "towa" },
   { hari: 3, eventKhususId: "kampanye_inspeksi_mutu", eventTema: ["lasa_shelf_mixup", "incomplete_rx_signature"], tokoh: "towa" },
-  { hari: 4, eventKhususId: "kampanye_listrik_padam", eventTema: ["slow_his_computer", "cold_chain_alarm"], tokoh: "ciel" },
+  { hari: 4, eventKhususId: "kampanye_listrik_padam", eventTema: ["slow_his_computer", "cold_chain_alarm"], tokoh: "towa" },
   { hari: 5, eventKhususId: "kampanye_rombongan_kontrol", eventTema: ["angry_patient", "colleague_needs_help"], tokoh: "towa" },
-  { hari: 6, eventKhususId: "kampanye_rekan_izin", eventTema: ["colleague_needs_help", "phone_ringing_ward", "micro_break_offer"], tokoh: "sooda" },
-  { hari: 7, eventKhususId: "kampanye_klb_diare", eventTema: ["doctor_stat_order", "phone_ringing_ward", "angry_patient"], tokoh: "don" },
+  { hari: 6, eventKhususId: "kampanye_rekan_izin", eventTema: ["colleague_needs_help", "phone_ringing_ward", "micro_break_offer"], tokoh: "towa" },
+  { hari: 7, eventKhususId: "kampanye_klb_diare", eventTema: ["doctor_stat_order", "phone_ringing_ward", "angry_patient"], tokoh: "towa" },
 ];
 
 /** Aturan satu hari yang diteruskan ke engine. */

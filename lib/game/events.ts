@@ -25,29 +25,28 @@ export type PembicaraEvent = StaffCharacterId | "pasien";
 
 export const PEMBICARA_EVENT: Readonly<Record<string, PembicaraEvent>> = {
   angry_patient: "pasien",
-  stock_out_front: "ezra",
-  doctor_stat_order: "don",
-  phone_ringing_ward: "sooda",
+  stock_out_front: "towa",
+  doctor_stat_order: "towa",
+  // Telepon dari pasien di rumah: potretnya pasien bernama, bukan staf
+  phone_ringing_ward: "pasien",
   slow_his_computer: "towa",
   lasa_shelf_mixup: "towa",
-  colleague_needs_help: "ciel",
-  micro_break_offer: "sooda",
-  cold_chain_alarm: "ciel",
+  colleague_needs_help: "towa",
+  micro_break_offer: "towa",
+  cold_chain_alarm: "towa",
   incomplete_rx_signature: "pasien",
-  // Disuarakan Edmin (rekan kerja Ezra) lewat telepon; potretnya diatur di potret.ts
-  kurir_kiriman_menumpuk: "ezra",
   // Event khusus kampanye 7 hari
-  kampanye_sambutan: "don",
-  kampanye_kiriman_distributor: "ezra",
+  kampanye_sambutan: "towa",
+  kampanye_kiriman_distributor: "towa",
   kampanye_inspeksi_mutu: "towa",
-  kampanye_listrik_padam: "ciel",
+  kampanye_listrik_padam: "towa",
   kampanye_rombongan_kontrol: "towa",
-  kampanye_rekan_izin: "sooda",
-  kampanye_klb_diare: "don",
+  kampanye_rekan_izin: "towa",
+  kampanye_klb_diare: "towa",
 };
 
 /**
- * 10 Event Acak Farmasi Rumah Sakit (melebihi syarat minimal 8 event).
+ * 10 Event Acak Farmasi Rumah Sakit di Kasir & Lab Racik (melebihi syarat minimal 8 event).
  * Seluruh besaran efek stat diambil dari `EVENT_BALANCE.deltas` di `balance.ts`.
  */
 export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
@@ -133,7 +132,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
     badge: "STAT ORDER",
     title: "Dokter IGD Meminta Ceftriaxone 1g STAT!",
     description:
-      "Perawat IGD datang membawa slip STAT Order yang membutuhkan verifikasi alergi beta-lactam dan penyerahan segera.",
+      "Doc Towa membawa slip STAT Order dari IGD yang membutuhkan verifikasi alergi beta-lactam dan penyerahan segera.",
     choices: [
       {
         id: "prioritize_stat",
@@ -171,15 +170,15 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   {
     id: "phone_ringing_ward",
     viaTelepon: true,
-    badge: "CLINICAL CALL",
-    title: "Telepon Klinis dari Inpatient Ward Berdering",
+    badge: "TELEPON PASIEN",
+    title: "Pasien Menelepon soal Insulin Pen",
     description:
-      "Kepala ruang bangsal menanyakan kompatibilitas penyimpanan Insulin Glargine Pen yang baru dibuka.",
+      "Seorang pasien menelepon TELEPON KLINIS, menanyakan cara menyimpan Insulin Glargine Pen yang baru dibuka di rumah.",
     choices: [
       {
         id: "answer_accurately",
         label: "Angkat & jelaskan panduan Cold Chain serta masa simpan in-use",
-        outcomeToast: "Informasi drug information tercatat jelas oleh perawat.",
+        outcomeToast: "Pasien mencatat cara menyimpan insulinnya dengan jelas.",
         delta: {
           stamina: D.smallCost,
           moral: D.mediumGain,
@@ -189,8 +188,8 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
       },
       {
         id: "promise_callback",
-        label: "Catat nomor ekstensi & hubungi balik 5 menit lagi",
-        outcomeToast: "Perawat bersedia menunggu callback singkat.",
+        label: "Catat nomor pasien & telepon balik 5 menit lagi",
+        outcomeToast: "Pasien bersedia menunggu ditelepon balik.",
         delta: {
           kacau: D.chaosSpikeSmall,
         },
@@ -268,7 +267,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
     badge: "TEAMWORK",
     title: "Rekan Meminta Independent Double-Check",
     description:
-      "Rekan di meja sebelah meminta verifikasi cepat perhitungan Unit Dose untuk pasien lansia dengan gangguan fungsi ginjal.",
+      "Doc Towa di loket sebelah meminta verifikasi cepat perhitungan dosis untuk pasien lansia dengan gangguan fungsi ginjal.",
     choices: [
       {
         id: "assist_check",
@@ -297,7 +296,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
     badge: "STAFF WELLNESS",
     title: "Kesempatan Minum Air & Peregangan Singkat",
     description:
-      "Ada jeda beberapa detik di sela pergantian nomor antrean dan rekan menawarkan teh hangat di Pantri.",
+      "Ada jeda beberapa detik di sela pergantian nomor antrean dan Doc Towa menawarkan teh hangat di Pantri.",
     choices: [
       {
         id: "take_tea",
@@ -377,44 +376,6 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
       },
     ],
   },
-  {
-    id: "kurir_kiriman_menumpuk",
-    badge: "KURIR",
-    title: "Kardus Kiriman Menumpuk",
-    description:
-      "Edmin, kurir rekan Ezra, menghela napas di telepon: \"Kardus kiriman untuk Gudang menumpuk di jalur antar ruangan. Bisa dibantu cek penerimaannya sekarang?\"",
-    viaTelepon: true,
-    choices: [
-      {
-        id: "terima_sekarang",
-        label: "Cek dan tanda terima kirimannya sekarang",
-        outcomeToast: "Edmin lega, kiriman langsung tercatat di stok.",
-        delta: {
-          stamina: D.smallCost,
-          moral: D.smallGain,
-          kacau: D.chaosReliefSmall,
-        },
-      },
-      {
-        id: "minta_tata_dulu",
-        label: "Minta Edmin menata kardus di RECEIVING DOCK dulu",
-        outcomeToast: "Kardus tertata rapi, pencatatan stok menyusul.",
-        delta: {
-          tenaga: D.smallCost,
-          kacau: D.chaosReliefSmall,
-        },
-      },
-      {
-        id: "tunda_kiriman",
-        label: "Tunda dulu, fokus ke antrean",
-        outcomeToast: "Kardus makin menumpuk dan Edmin harus kembali lagi nanti.",
-        delta: {
-          moral: D.mediumCost,
-          kacau: D.chaosSpikeMedium,
-        },
-      },
-    ],
-  },
 ];
 
 /**
@@ -427,24 +388,24 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
     badge: "HARI 1",
     title: "Sambutan Hari Pertama",
     description:
-      "Doc Don, dokter senior rumah sakit, mampir ke unitmu di hari pertama. Ia ingin memastikan kamu tahu alur kerja dan siapa yang bisa dihubungi lewat HP kalau butuh bantuan.",
+      "Doc Towa, rekan apoteker di Kasir, menyambutmu di hari pertama. Ia ingin memastikan kamu tahu alur kerja loket dan letak ruang Lab Racik di balik pintu kanan.",
     choices: [
       {
         id: "dengarkan_arahan",
-        label: "Dengarkan arahan singkat dan catat nomor unit penting",
-        outcomeToast: "Kamu jadi tahu siapa yang bisa dihubungi. Semangat bertambah!",
+        label: "Dengarkan arahan singkat dan catat alur kerja loket",
+        outcomeToast: "Kamu jadi paham alur kerja Kasir. Semangat bertambah!",
         delta: { moral: D.mediumGain, stamina: D.smallCost },
       },
       {
         id: "keliling_kenalan",
-        label: "Minta diantar berkenalan dengan rekan di unit lain",
-        outcomeToast: "Rekan-rekan menyambut hangat. Suasana kerja lebih tenang.",
+        label: "Minta diantar melihat ruang Lab Racik dan Pantri",
+        outcomeToast: "Kamu tahu letak meja racik dan Pantri. Suasana kerja lebih tenang.",
         delta: { tenaga: D.smallCost, moral: D.smallGain, kacau: D.chaosReliefSmall },
       },
       {
         id: "langsung_kerja",
         label: "Bilang sudah siap dan langsung kembali melayani",
-        outcomeToast: "Doc Don mengangguk, tapi kamu belum hafal alurnya.",
+        outcomeToast: "Doc Towa mengangguk, tapi kamu belum hafal alurnya.",
         delta: { uang: D.moneySmall, kacau: D.chaosSpikeSmall },
       },
     ],
@@ -454,7 +415,7 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
     badge: "HARI 2",
     title: "Kiriman Distributor Datang",
     description:
-      "Kurir Ezra mengabarkan truk distributor obat sudah di depan. Barang harus dicocokkan dengan faktur, dicek tanggal kedaluwarsa, dan obat rantai dingin segera masuk kulkas.",
+      "Doc Towa mengabarkan truk distributor obat sudah di depan pintu Kasir. Barang harus dicocokkan dengan faktur, dicek tanggal kedaluwarsa, dan obat rantai dingin segera masuk kulkas.",
     choices: [
       {
         id: "cek_faktur_suhu",
@@ -463,8 +424,8 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
         delta: { stamina: D.mediumCost, moral: D.smallGain, kacau: D.chaosReliefMedium },
       },
       {
-        id: "titip_ezra",
-        label: "Minta Ezra menurunkan barang, kamu cek fakturnya nanti",
+        id: "titip_sopir",
+        label: "Minta sopir distributor menurunkan barang, kamu cek fakturnya nanti",
         outcomeToast: "Barang turun cepat, tapi pemeriksaan tertunda.",
         delta: { tenaga: D.smallCost, kacau: D.chaosSpikeSmall },
       },
@@ -508,7 +469,7 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
     badge: "HARI 4",
     title: "Listrik Padam Sebagian",
     description:
-      "Listrik di sayap farmasi padam. Genset menyala, tapi komputer sempat mati dan Suster Ciel khawatir suhu kulkas obat naik.",
+      "Listrik di sayap farmasi padam. Genset menyala, tapi komputer sempat mati dan Doc Towa khawatir suhu kulkas obat naik.",
     choices: [
       {
         id: "cek_kulkas_catat_manual",
@@ -562,11 +523,11 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
     badge: "HARI 6",
     title: "Rekan Izin Sakit",
     description:
-      "Suster Sooda mengabarkan satu apoteker shift hari ini izin sakit. Kamu harus membagi tenaga untuk dua pekerjaan sampai sore.",
+      "Doc Towa mengabarkan satu apoteker shift hari ini izin sakit. Kamu harus membagi tenaga untuk dua pekerjaan sampai sore.",
     choices: [
       {
         id: "atur_prioritas",
-        label: "Susun prioritas tugas dan minta bantuan unit lain lewat HP bila perlu",
+        label: "Susun prioritas tugas dan bagi pekerjaan loket dengan Doc Towa",
         outcomeToast: "Rencana kerja jelas. Kamu siap menghadapi hari padat.",
         delta: { stamina: D.smallCost, moral: D.smallGain, kacau: D.chaosReliefSmall },
       },
@@ -579,7 +540,7 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
       {
         id: "tunda_semua",
         label: "Tunda pekerjaan rekan sampai besok",
-        outcomeToast: "Pekerjaan menumpuk dan unit lain mulai mengeluh.",
+        outcomeToast: "Pekerjaan menumpuk dan pasien mulai mengeluh.",
         delta: { moral: D.smallCost, kacau: D.chaosSpikeMedium },
       },
     ],
@@ -589,7 +550,7 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
     badge: "HARI 7",
     title: "Kejadian Luar Biasa Diare",
     description:
-      "Puluhan siswa sekolah dekat rumah sakit dirawat karena diare. Doc Don meminta farmasi menyiapkan oralit dan zinc dalam jumlah besar secepatnya.",
+      "Puluhan siswa sekolah dekat rumah sakit dirawat karena diare. Doc Towa meneruskan permintaan dokter IGD: siapkan oralit dan zinc dalam jumlah besar secepatnya.",
     choices: [
       {
         id: "siapkan_paket",
@@ -598,15 +559,15 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
         delta: { stamina: D.largeCost, moral: D.largeGain, kacau: D.chaosReliefMedium },
       },
       {
-        id: "minta_stok_gudang",
-        label: "Hubungi gudang untuk menambah stok lebih dulu",
+        id: "pesan_stok_distributor",
+        label: "Pesan tambahan stok ke distributor lebih dulu",
         outcomeToast: "Stok tercukupi, tapi penyiapan sedikit terlambat.",
         delta: { tenaga: D.mediumCost, uang: D.moneySmall, kacau: D.chaosReliefSmall },
       },
       {
         id: "layani_biasa",
         label: "Layani resep seperti biasa sesuai urutan antrean",
-        outcomeToast: "Bangsal kewalahan menunggu obat. Situasi makin kacau.",
+        outcomeToast: "Tim medis kewalahan menunggu obat. Situasi makin kacau.",
         delta: { moral: D.largeCost, kacau: D.chaosSpikeMedium },
       },
     ],

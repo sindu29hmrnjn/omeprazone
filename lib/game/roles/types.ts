@@ -99,12 +99,7 @@ export interface DynamicPatientSpawn {
 
 export interface StaffOrVehiclePlacement {
   id: string;
-  assetId:
-    | "npc-don"
-    | "npc-towa"
-    | "npc-ciel"
-    | "npc-sooda"
-    | "npc-ezra";
+  assetId: "npc-don" | "npc-towa";
   col: number;
   row: number;
   facingRow: number;

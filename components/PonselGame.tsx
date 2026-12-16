@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * HP dalam game: semua fitur bisa dibuka dari satu layar (hubungi unit, catatan, resep aktif,
+ * HP dalam game: semua fitur bisa dibuka dari satu layar (catatan, resep aktif,
  * agenda 7 hari, simpan progres, peringkat, panduan, pengaturan, dan lain-lain).
  * Saat HP terbuka, waktu shift berhenti seperti menu jeda; karakter di kanvas mengangkat HP.
  * Ikon digambar sendiri sebagai piksel 9x9 agar serasi dengan gaya OmepraZone.

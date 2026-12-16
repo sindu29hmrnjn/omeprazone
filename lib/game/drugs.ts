@@ -732,7 +732,7 @@ export const DRUGS: readonly DrugEntry[] = [
     requiresColdChain: false,
     unitDose24h: 3,
     dosageInstruction: {
-      id: "Sediaan injeksi bangsal sesuai frekuensi Rx; bedakan dengan LASA Ceftriaxone 1g",
+      id: "Sediaan injeksi sesuai frekuensi Rx; bedakan dengan LASA Ceftriaxone 1g",
       en: "Inpatient parenteral antibiotic per scheduled frequency; distinguish carefully from Ceftriaxone 1g",
     },
     question: {

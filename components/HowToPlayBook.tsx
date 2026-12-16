@@ -100,7 +100,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
             className="min-h-11 flex-1 text-xs"
           >
             <PixelIcon name="rx" size={16} />
-            <span>5 Tupoksi Unit</span>
+            <span>Tupoksi Kasir</span>
           </PixelButton>
           <PixelButton
             variant={tab === "fitur" ? "primary" : "slate"}
@@ -244,7 +244,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
 
           {resetNotif ? (
             <p className="mt-2 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
-              Cutscene pengenalan diaktifkan ulang untuk semua unit!
+              Cutscene pengenalan diaktifkan ulang!
             </p>
           ) : null}
         </div>

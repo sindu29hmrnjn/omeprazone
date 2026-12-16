@@ -50,7 +50,6 @@ export const idDictionary = {
     muteAria: pembukaMenuControl.muteAria,
     activePharmacistHeader: "Apoteker Penanggung Jawab",
     hospitalRosterHeader: "Tim Medis & Staf Farmasi",
-    departmentsBoardHeader: "Papan 5 Unit Instalasi Farmasi",
     selectedUnitChip: "Unit Aktif: {unit}",
     unitClearedTag: "TUNTAS",
     tutorialNewTag: "PANDUAN AWAL",
@@ -76,27 +75,12 @@ export const idDictionary = {
       don: {
         name: "Doc Don",
         role: "Attending Physician",
-        line: "STAT Order dari bangsal butuh respons sigap — pastikan Unit Dose akurat!",
+        line: "Ikuti prolog dan tutorial bersamaku dulu, lalu kuasai loket Kasir dan Lab Racik.",
       },
       towa: {
         name: "Doc Towa",
         role: "Medical Specialist",
         line: "Angkat Telepon Klinis segera bila ada konfirmasi Prescription (Rx) mendesak.",
-      },
-      ciel: {
-        name: "Nurse Ciel",
-        role: "Inpatient Nurse",
-        line: "Ward Trolley bangsal siap memuat sediaan oral maupun Cold Chain pagi ini.",
-      },
-      sooda: {
-        name: "Nurse Sooda",
-        role: "Clinic Nurse",
-        line: "Jaga Tenaga & Stamina tetap prima — mampir ke Pantri sebelum kelelahan.",
-      },
-      ezra: {
-        name: "Ezra",
-        role: "Pharmacy Courier",
-        line: "Kiriman baru tiba di Receiving Dock! Keluarkan batch sesuai aturan FEFO.",
       },
     },
   },
@@ -254,9 +238,6 @@ export const idDictionary = {
     namaStaf: {
       don: "Doc Don",
       towa: "Doc Towa",
-      ciel: "Suster Ciel",
-      sooda: "Suster Sooda",
-      ezra: "Kurir Ezra",
     },
     patientNames: [
       "Kahoca",
@@ -1595,7 +1576,7 @@ export const idDictionary = {
         ],
       },
       lintas_telepon_dering: {
-        speaker: "ciel",
+        speaker: "towa",
         badge: "TELEPON MASUK",
         title: "Angkat Telepon Berdering!",
         description:

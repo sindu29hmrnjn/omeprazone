@@ -12,14 +12,8 @@ export type PatientCharacterId =
   | "rein";
 
 /** Staf rumah sakit bernama milik pemilik (sprite chibi 176 px, idle + jalan 4 arah). */
-export type StaffCharacterId = "don" | "towa" | "ciel" | "sooda" | "ezra";
-export const STAFF_CHARACTER_IDS: readonly StaffCharacterId[] = [
-  "don",
-  "towa",
-  "ciel",
-  "sooda",
-  "ezra",
-];
+export type StaffCharacterId = "don" | "towa";
+export const STAFF_CHARACTER_IDS: readonly StaffCharacterId[] = ["don", "towa"];
 /** Siapa pun yang berjalan sebagai staf hidup di ruangan (staf bernama). */
 export type TokohStaf = StaffCharacterId;
 /** Semua karakter chibi yang dapat digambar sebagai NPC di kanvas. */
