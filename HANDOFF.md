@@ -5,6 +5,8 @@ Terakhir diperbarui: **2026-12-16** (sudah digabung ke `main`, lihat bagian Pemb
 > **PENTING UNTUK AGENT LAIN (Claude Code):**
 > Seluruh task di bawah ini **SUDAH SELESAI DIKERJAKAN DAN DI-PUSH**. **JANGAN** mengerjakan ulang item-item berikut; silakan langsung fokus ke task terpisah milikmu (**styling font/spacing global** dan **kode keamanan backend / security audit**).
 
+> **Catatan iterasi Dua Ruangan (2026-12-17, branch `dua-ruangan`):** unit Gudang, Rawat Inap, Unit VAS, dan Ruang Packing beserta kurir (Ezra/Edmin), racikan grosir, aplikasi Hubungi Unit, dan cutscene unit-unit itu sudah dihapus. Game kini hanya punya ruang Kasir dan ruang Lab Racik (satu pintu di dinding kanan Kasir); pintu luar pasien pindah ke dinding bawah Kasir. Catatan di bawah ini adalah riwayat dan sebagian sudah tidak berlaku. Acuan terbaru: README dan `docs/rpl/`.
+
 ---
 
 ## Task yang Sudah Selesai & Di-Push

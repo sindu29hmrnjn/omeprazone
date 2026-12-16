@@ -26,7 +26,7 @@ Arsitektur berlapis dengan pemisahan jelas antara engine game (imperatif, per fr
 | Presentasi | 26 komponen React: layar, atur shift 4 langkah dan layar bersiap (`ShiftSetup`), HUD, HP dalam game (`PonselGame`), modal, kontrol sentuh, panel akun dan admin, tirai transisi (`TiraiTransisi`), pembungkus animasi (`MotionHost`) | `components/`, `app/page.tsx`, `app/admin/page.tsx` |
 | State UI | Zustand: layar aktif, pengaturan, snapshot HUD; store kontrol sentuh; store kampanye (progres 7 hari, simpan manual/otomatis) | `lib/store/` |
 | Engine game | loop `requestAnimationFrame`, render kanvas, input, A*, peta gabungan, tembok dan pintu, staf NPC dan kerja berpasangan, suasana ruangan, cahaya, bayangan, audio, event, telepon, HP, Lab Racik, tutorial | `lib/game/engine.ts` dan modul `lib/game/*` |
-| Logika peran | satu pengendali per unit di balik antarmuka `RoleSessionController` | `lib/game/roles/` |
+| Logika peran | pengendali Kasir di balik antarmuka `RoleSessionController`, plus denah ruang pendukung Lab Racik | `lib/game/roles/` |
 | Domain murni | stat, skor, racik, resep, pathfinding, peta gabungan, kampanye, keseimbangan angka | `lib/game/stats.ts`, `scoring.ts`, `racik.ts`, `recipes.ts`, `pathfinding.ts`, `kampanye.ts`, `balance.ts` |
 | Klien API | pemanggil `fetch` ke `/api/*` dari browser | `lib/auth/klien.ts`, `lib/admin/klien.ts`, `lib/game/leaderboard-client.ts` |
 | API server | rute Next.js (runtime Node.js, dinamis) | `app/api/**/route.ts` |
@@ -53,21 +53,20 @@ Kelas pusat yang memiliki kanvas, loop, dan semua subsistem.
 | `syncCanvasResolution()` | menyesuaikan resolusi saat ukuran berubah |
 | `tutorialLanjut()`, `tutorialUlangiPetunjuk()`, `tutorialLewati()` | kendali tutorial |
 | `angkatPonsel()`, `turunkanPonsel()`, `progresPonsel()` | membuka dan menutup HP dalam game (game berhenti selama HP terbuka) |
-| `hubungiUnit(staf)`, `sisaJedaBantuan()` | bantuan staf lewat HP dan sisa jedanya |
 | `debugSnapshot()`, `setE2eTimeScale()`, `e2eAdvance()`, `targetSaatIni()` | kait khusus tes, hanya aktif dengan `E2E_ALLOW=1` |
 
 Opsi `kampanye` (`AturanHariKampanye`) membawa aturan hari kampanye: event khusus dan jamnya, pengali jeda event acak, pengali waktu memilih, dan bobot event bertema. Tanpa opsi ini (shift bebas atau tutorial) tidak ada event khusus.
 
 Metode privat penting: `update(dt)`, `updateRandomEvents`, `updatePhone`, `checkAndHandleGameOver`, `finishShift(earlyReason)`, `tanganiAksiLab`, `prosesPeristiwaResep`.
 
-Engine mengirim snapshot HUD ke Zustand paling cepat tiap 0,15 detik (`hudSyncIntervalSeconds`), sehingga React tidak dirender ulang tiap frame. Kamera dan garis bantu diperbarui di langkah render (`perbaruiKamera`). Lantai, dinding, dan cahaya per ruangan digambar sekali ke kanvas cache, jadi biaya per frame tetap dua `drawImage`. Di peta gabungan, ruangan unit yang dimainkan digambar penuh, sedangkan empat ruangan lain diambil dari cache statis berskala paling besar 2 (`skalaCacheTetanggaMaks`); staf di ruangan tetangga tetap bergerak di atas cache itu. Aset dimuat bertahap: tahap pertama kecil untuk menu, sprite setelah layar pembuka; aset yang gagal dicoba ulang dan sementara diganti gambar cadangan.
+Engine mengirim snapshot HUD ke Zustand paling cepat tiap 0,15 detik (`hudSyncIntervalSeconds`), sehingga React tidak dirender ulang tiap frame. Kamera dan garis bantu diperbarui di langkah render (`perbaruiKamera`). Lantai, dinding, dan cahaya per ruangan digambar sekali ke kanvas cache, jadi biaya per frame tetap dua `drawImage`. Di peta gabungan, ruang Kasir digambar penuh, sedangkan lantai dan dinding ruang Lab Racik diambil dari cache statis berskala paling besar 2 (`skalaCacheTetanggaMaks`). Stasiun dan perabot Lab Racik digabung ke denah engine (`denahDenganRuangPendukung`), jadi sorotan, label, klik, dan animasinya sama dengan stasiun Kasir. Aset dimuat bertahap: tahap pertama kecil untuk menu, sprite setelah layar pembuka; aset yang gagal dicoba ulang dan sementara diganti gambar cadangan.
 
 ### 3.2 `RoleSessionController` (`lib/game/gameplay-types.ts`)
-Antarmuka yang diimplementasikan kelima unit dan dibuat lewat `createRoleSessionController` di `lib/game/roles/index.ts` (pola *Strategy* + *Factory*):
+Antarmuka yang diimplementasikan pengendali Kasir dan dibuat lewat `createRoleSessionController` di `lib/game/roles/index.ts` (pola *Strategy* + *Factory*; kini hanya satu implementasi):
 
 `update(dt, walkable, callbacks, seats?)`, `onStationInteract`, `onNpcClicked`, `handleModalAction`, `getCurrentTaskText`, `getActiveModal`, `getActiveOrderChip`, `getQueuedCount`, `getHighlightedStationIds`, `getCarriedItemBadge`, `getVisualNpcs`, serta opsional `configureTutorial` dan `tutorialSpawnPatient` (hanya Kasir).
 
-Implementasi: `kasir.ts`, `gudang.ts`, `rawat-inap.ts`, `vas.ts`, `packing.ts`.
+Implementasi: `kasir.ts`. Ruang Lab Racik (`lab-racik.ts`) hanya berupa denah (stasiun meja racik dan perpustakaan, perabot) tanpa pengendali sendiri; pesanan racikan berasal dari pengendali Kasir.
 
 ### 3.3 Domain murni
 | Modul | Isi |
@@ -78,20 +77,19 @@ Implementasi: `kasir.ts`, `gudang.ts`, `rawat-inap.ts`, `vas.ts`, `packing.ts`.
 | `recipes.ts` | 8 resep, bahan target, toleransi, bahan jebakan, peringatan |
 | `resep-progress.ts` | resep terbuka dan 8 pencapaian; simpan di `omz_resep_v1` |
 | `pathfinding.ts` | A* di grid 20×11 |
-| `peta-dunia.ts` | denah gabungan lima ruangan (`DENAH_GABUNGAN`), 5 pintu (`PINTU_GABUNGAN`), jalur lintas pintu (`cariJalurDunia`), pemeriksaan akses stasiun menurut tupoksi (`periksaAksesStasiun`) |
-| `kesadaran-npc.ts` | staf hidup (`StafHidup`, `PengaturStaf`): rutinitas kerja, datang ke karakter, menelepon, menitip pesan, membawa keluhan pasien (`perantaraKeluhanPasien`), membawa paket |
+| `peta-dunia.ts` | denah gabungan dua ruangan (`DENAH_GABUNGAN`: Kasir di kolom 0–19, Lab Racik di kolom 20–39), satu pintu antar ruangan (`PINTU_GABUNGAN`), pintu luar pasien di dinding bawah Kasir (`PINTU_LUAR`), jalur lintas pintu (`cariJalurDunia`), dan penggabungan stasiun Lab Racik ke denah engine (`denahDenganRuangPendukung`) |
+| `kesadaran-npc.ts` | staf hidup (`StafHidup`, `PengaturStaf`): rutinitas kerja, datang ke karakter (juga ke Lab Racik), menitip pesan, membawa keluhan pasien saat karakter di Lab Racik (`perantaraKeluhanPasien`) |
 | `cahaya.ts` | warna siklus hari menurut jam shift (`warnaSiklusHari`) dan sumber cahaya per stasiun |
 | `shadows.ts` | bayangan kontak di lantai dan di atas permukaan perabot (`gambarBayanganDiPermukaan`) |
 | `kamera.ts` | ukuran pandang, batas kamera dengan memperhitungkan HUD, target, langkah halus, konversi titik layar ke dunia |
 | `pemandu.ts` | titik garis bantu berjarak sama di sepanjang jalur, tingkat kecerahannya, dan bantuan setengah waktu di Mudah (`bantuanSetengahWaktu`) |
 | `kampanye.ts` | peta 7 hari (`ROADMAP_KAMPANYE`), tingkat efektif per hari (`tingkatEfektif`), pencatatan hari lulus (`catatHasilHari`, hari gagal tidak dicatat), dan penyaring data simpanan (`normalisasiKampanye`) yang dipakai klien dan server |
 | `suasana.ts` | jenis suasana ruangan (`padam`, `layar_gangguan`, `alarm_dingin`, `tegang`, `darurat`, `inspeksi`, `sambutan`), pemetaan event ke suasana (`SUASANA_EVENT`), naik, bertahan, dan memudar |
-| `pasangan-kerja.ts` | pasangan kerja Ezra dan Edmin di Unit VAS (`PASANGAN_KERJA`), syarat Edmin aktif (semua sprite termuat), pemilihan pengantar kiriman (`pilihPengantar`), titik ambil kiriman di Unit VAS |
 | `pintu-ruang.ts` | pintu kayu per sambungan denah yang membuka saat aktor mendekat dan menutup setelah sepi |
 | `tembok-ruang.ts` | sekat ruangan bergaya 3/4 (tebal, tinggi, sisi, bayangan) yang digambar ke cache; daun pintu digambar tiap frame |
-| `potret.ts` | potret bicara tamu (Edmin), potret berekspresi, dan potret per event (`POTRET_EVENT`); Kahoca tidak pernah memakai wajah kesal |
+| `potret.ts` | berkas potret bicara dan dukungan potret berekspresi (`POTRET_BEREKSPRESI`, saat ini kosong); Kahoca tidak pernah memakai wajah kesal |
 | `kahoca.ts` | varian teks ceria untuk event yang dibawakan Kahoca (`VARIAN_EVENT_KAHOCA`); id pilihan dan efek stat tidak berubah |
-| `balance.ts` | semua angka keseimbangan (laju jam, stat awal, event, Lab, skor, kampanye `KAMPANYE_BALANCE`, HP `PONSEL_BALANCE`, karakter dan seragam `SKIN_PER_PERAN`) |
+| `balance.ts` | semua angka keseimbangan (laju jam, stat awal, event, Lab, skor, kampanye `KAMPANYE_BALANCE`, HP `PONSEL_BALANCE`, sprite pemain `spritePemain`, nilai peran lama yang masih diterima server `ROLE_IDS_TERSIMPAN`) |
 | `badges.ts`, `events.ts`, `phone.ts`, `hints.ts`, `drugs.ts`, `tutorial.ts` | lencana, event acak, telepon, petunjuk, data obat, langkah tutorial |
 
 ### 3.4 Layanan akun (`lib/auth/layanan.ts`)
