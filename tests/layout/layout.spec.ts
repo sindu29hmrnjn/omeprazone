@@ -224,6 +224,7 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   // jadi tunggu tombol pilihan pertama tampil sebelum mengukur, agar tidak terukur saat masih memudar.
   const labelPilihan = await page.evaluate(() => (window as unknown as { __omz: { modal: () => { event: { choices: { label: string }[] } } } }).__omz.modal().event.choices[0]!.label);
   await expect(page.getByRole("button", { name: labelPilihan })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('[data-ui="pilihan-event"]')).toHaveCSS("opacity", "1");
   laporkan("event", await periksa(page, "09-event", isMobile));
   const ev = await page.evaluate(() => (window as unknown as { __omz: { modal: () => { event: { choices: { id: string }[] } } } }).__omz.modal().event.choices[0]!.id);
   await page.evaluate((id) => (window as unknown as { __omz: { modalAction: (a: unknown) => void } }).__omz.modalAction({ type: "choose_random_event", choiceId: id }), ev);
@@ -232,6 +233,11 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   laporkan("telepon-berdering", await periksa(page, "10-telepon-berdering", isMobile));
   await page.evaluate(() => (window as unknown as { __omz: { angkatTelepon: () => void; advance: (s: number) => void } }).__omz.angkatTelepon());
   await page.evaluate(() => (window as unknown as { __omz: { advance: (s: number) => void } }).__omz.advance(2));
+  // Sama seperti event: pilihan baru muncul (memudar masuk) setelah kalimat selesai diketik.
+  // Tanpa menunggu, uji kontras bisa mengukur tombol yang masih setengah transparan.
+  const pilihanTelepon = page.locator('[data-ui="pilihan-event"]');
+  await expect(pilihanTelepon).toBeVisible({ timeout: 10_000 });
+  await expect(pilihanTelepon).toHaveCSS("opacity", "1");
   laporkan("telepon", await periksa(page, "11-telepon", isMobile));
 
   // Rekap: selesaikan shift (game over dini dipaksa agar cepat)
@@ -239,6 +245,23 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   await expect(page.getByRole("heading").first()).toBeVisible();
   await page.waitForTimeout(600);
   laporkan("rekap", await periksa(page, "12-rekap", isMobile));
+});
+
+test("toast umpan balik tidak menumpuk baris tugas bawah", async ({ page }) => {
+  // Regresi: di layar ±1024–1300 px chip tupoksi turun ke baris kedua sehingga baris tugas
+  // lebih tinggi dari posisi tetap toast lama (bottom 56 px) dan teks tugas tertutup toast.
+  await bukaMenu(page);
+  await mulaiShift(page);
+  // Meja racik tanpa pesanan memunculkan toast panjang ("Belum ada pesanan racikan…")
+  await page.evaluate(() => (window as unknown as { __omz: { stasiun: (id: string) => boolean } }).__omz.stasiun("labRacik"));
+  const toast = page.locator('[data-ui="toast"]');
+  await expect(toast).toBeVisible();
+  await page.waitForTimeout(600); // tunggu animasi masuk selesai
+  const kotakToast = await toast.boundingBox();
+  const kotakTugas = await page.locator('[data-ui="hud-bawah"]').boundingBox();
+  expect(kotakToast).not.toBeNull();
+  expect(kotakTugas).not.toBeNull();
+  expect(kotakToast!.y + kotakToast!.height).toBeLessThanOrEqual(kotakTugas!.y + 0.5);
 });
 
 test("tutorial", async ({ page, isMobile }) => {

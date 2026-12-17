@@ -400,12 +400,15 @@ export function GameHud({
       </div>
       )}
 
-      {/* TOAST UMPAN BALIK BAWAH KIRI (9-slice tipis panel-ticket-thin) */}
-      <div className="pointer-events-none absolute bottom-14 left-3 z-(--z-toast) flex max-w-md flex-col items-start gap-1">
+      {/* TOAST UMPAN BALIK BAWAH KIRI (9-slice tipis panel-ticket-thin).
+          Selalu di atas baris tugas bawah: `--hud-bawah` diukur HudUkur, jadi saat chip tupoksi
+          turun ke baris kedua (layar ±1024–1300 px) toast ikut naik dan tidak menumpuk teks tugas. */}
+      <div className="pointer-events-none absolute bottom-[max(3.5rem,var(--hud-bawah))] left-3 z-(--z-toast) flex max-w-md flex-col items-start gap-1">
         <AnimatePresence>
           {hud.toastText ? (
             <m.div
               key={hud.toastText}
+              data-ui="toast"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
