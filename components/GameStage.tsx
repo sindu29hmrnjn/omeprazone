@@ -66,6 +66,7 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         ? TUTORIAL_BALANCE.shiftLength
         : selectedShiftLength,
       isTutorial: tutorialMode,
+      levelMateri: tutorialMode ? null : storeSnapshot.levelAktif,
       onTutorialFinished: finishTutorial,
       locale: storeSnapshot.locale,
       unlockedBadges: storeSnapshot.unlockedBadges,

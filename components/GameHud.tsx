@@ -14,7 +14,8 @@ import {
   toggleGameFullscreen,
 } from "@/lib/game/fullscreen";
 import { useGameStore } from "@/lib/store/game-store";
-import { ambilTeks } from "@/lib/teks";
+import { ambilMateri } from "@/lib/data/materi";
+import { ambilTeks, formatTeks } from "@/lib/teks";
 import { GameplayModals } from "./GameplayModals";
 import type { ModalKeyCodeHandler } from "./GameStage";
 import { ShiftRecapModal } from "./ShiftRecapModal";
@@ -90,6 +91,7 @@ export function GameHud({
   const locale = useGameStore((s) => s.locale);
   const selectedRole = useGameStore((s) => s.selectedRole);
   const selectedDifficulty = useGameStore((s) => s.selectedDifficulty);
+  const levelAktif = useGameStore((s) => s.levelAktif);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const hud = useGameStore((s) => s.hud);
   const fullscreen = useSyncExternalStore(
@@ -172,6 +174,26 @@ export function GameHud({
               {formatClock(hud.clockMinutes)}
             </span>
           </div>
+          {/* Level materi yang dimainkan (Pemilihan Materi): selalu tampil, judul materi mulai layar sm */}
+          {levelAktif && !tutorialView ? (
+            <div data-ui="hud-level" className="flex min-w-0 items-center gap-1 leading-tight">
+              <span className="font-pixel-num shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-1 text-xs font-bold whitespace-nowrap text-[var(--px-ink)]">
+                {formatTeks(dict.materi.hudLevel, { level: levelAktif.level })}
+              </span>
+              <span className="hidden min-w-0 flex-col sm:flex">
+                <span
+                  data-ui="hud-judul-materi"
+                  title={ambilMateri(levelAktif.materi).judul}
+                  className="max-w-[8rem] truncate text-xs font-bold text-[var(--px-mint-hi)] md:max-w-[11rem] xl:max-w-[16rem]"
+                >
+                  {ambilMateri(levelAktif.materi).judul}
+                </span>
+                <span className="hidden text-xs text-[var(--px-sterile)] lg:block">
+                  {dict.roles.kasir.name} · {sessionLabel} · {dict.hud.shiftEndsAt}
+                </span>
+              </span>
+            </div>
+          ) : (
           <div className="hidden leading-tight lg:block">
             <div className="text-xs font-bold text-[var(--px-mint-hi)]">
               {tutorialView
@@ -186,6 +208,7 @@ export function GameHud({
               {dict.hud.shiftEndsAt}
             </div>
           </div>
+          )}
         </div>
 
         {/* Klaster Tengah: 4 Bar Vitalitas Segmented + Kas Uang */}

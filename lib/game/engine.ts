@@ -182,6 +182,7 @@ import {
 import { ambilTeks, formatTeks, type Locale } from "@/lib/teks";
 import type { HudSnapshot } from "@/lib/store/game-store";
 import type { AturanHariKampanye } from "./kampanye";
+import type { NomorMateri } from "@/lib/data/materi";
 
 export interface EngineInitOptions {
   canvas: HTMLCanvasElement;
@@ -193,6 +194,11 @@ export interface EngineInitOptions {
   locale: Locale;
   unlockedBadges: readonly string[];
   isTutorial?: boolean;
+  /**
+   * Materi & level yang dimainkan (Pemilihan Materi); null di tutorial. Disimpan untuk fitur
+   * berikutnya (kasus pelanggan & skor per materi); logika melayani pelanggan belum memakainya.
+   */
+  levelMateri?: { materi: NomorMateri; level: number } | null;
   getSfxVolume?: () => number;
   getVisualHintsEnabled?: () => boolean;
   isExternalOverlayOpen?: () => boolean;
@@ -315,6 +321,7 @@ export class PharmacyGameEngine {
   private locale: Locale;
   private unlockedBadges: readonly string[];
   private isTutorial: boolean;
+  private levelMateri: { materi: NomorMateri; level: number } | null;
   private getSfxVolume: () => number;
   private getVisualHintsEnabled: () => boolean;
   private isExternalOverlayOpen: () => boolean;
@@ -503,6 +510,7 @@ export class PharmacyGameEngine {
     this.locale = options.locale;
     this.unlockedBadges = options.unlockedBadges;
     this.isTutorial = options.isTutorial ?? false;
+    this.levelMateri = options.levelMateri ?? null;
     this.getSfxVolume = options.getSfxVolume ?? (() => 85);
     this.getVisualHintsEnabled = options.getVisualHintsEnabled ?? (() => true);
     this.isExternalOverlayOpen = options.isExternalOverlayOpen ?? (() => false);
@@ -1262,6 +1270,8 @@ export class PharmacyGameEngine {
     pemandu: number;
     ruang: string;
     suasana: string;
+    materi: number | null;
+    level: number | null;
   } {
     return {
       x: this.player.x,
@@ -1289,6 +1299,8 @@ export class PharmacyGameEngine {
       pemandu: this.pemandu.titik.length,
       ruang: this.ruangPemain ?? "",
       suasana: this.suasana?.jenis ?? "",
+      materi: this.levelMateri?.materi ?? null,
+      level: this.levelMateri?.level ?? null,
     };
   }
 
