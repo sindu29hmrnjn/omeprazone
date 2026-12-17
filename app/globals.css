@@ -161,6 +161,13 @@ textarea {
   letter-spacing: 0.02em;
 }
 
+/* Huruf biasa (bukan piksel) untuk kotak tanda peringatan P: angka 2, 5, 8 tidak tertukar */
+.font-huruf-biasa {
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0;
+}
+
 /* Silkscreen hanya untuk judul pendek */
 .font-judul {
   font-family: var(--font-pixel-judul), var(--font-pixel-ui), monospace;
