@@ -89,6 +89,22 @@ async function periksa(page: Page, layar: string, mobile: boolean): Promise<Masa
       return false;
     };
 
+    // Kotak yang benar-benar terlihat: dipotong oleh setiap kontainer gulir/overflow di atasnya
+    // (kartu yang sebagian tergulir ke balik bilah judul tidak dihitung menumpuk bilah judul).
+    const kotakTerlihat = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      let left = r.left, top = r.top, right = r.right, bottom = r.bottom;
+      for (let n = el.parentElement; n; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (/(auto|scroll|hidden)/.test(cs.overflowY + cs.overflowX)) {
+          const k = n.getBoundingClientRect();
+          left = Math.max(left, k.left); top = Math.max(top, k.top);
+          right = Math.min(right, k.right); bottom = Math.min(bottom, k.bottom);
+        }
+      }
+      return { left, top, right, bottom };
+    };
+
     // (1a) elemen interaktif tidak tertutup elemen lain (hit-test di titik tengah)
     const interaktif = target.filter((el) => el.matches("button, a[href], input, select, textarea, [role=button]"));
     for (const el of interaktif) {
@@ -109,7 +125,7 @@ async function periksa(page: Page, layar: string, mobile: boolean): Promise<Masa
       for (let j = i + 1; j < interaktif.length; j += 1) {
         const a = interaktif[i]!, b = interaktif[j]!;
         if (a.contains(b) || b.contains(a) || bolehTumpang(a) || bolehTumpang(b) || terpotongGulir(a) || terpotongGulir(b)) continue;
-        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        const ra = kotakTerlihat(a), rb = kotakTerlihat(b);
         const ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
         if (ix > 2 && iy > 2) out.push({ jenis: "beririsan", detail: `${nama(a)} ∩ ${nama(b)} (${Math.round(ix)}x${Math.round(iy)})` });
@@ -276,11 +292,17 @@ test("toast umpan balik tidak menumpuk baris tugas bawah", async ({ page }) => {
   const toast = page.locator('[data-ui="toast"]');
   await expect(toast).toBeVisible();
   await page.waitForTimeout(600); // tunggu animasi masuk selesai
-  const kotakToast = await toast.boundingBox();
-  const kotakTugas = await page.locator('[data-ui="hud-bawah"]').boundingBox();
-  expect(kotakToast).not.toBeNull();
-  expect(kotakTugas).not.toBeNull();
-  expect(kotakToast!.y + kotakToast!.height).toBeLessThanOrEqual(kotakTugas!.y + 0.5);
+  // Toast dan baris tugas diukur dalam satu langkah: baris tugas bisa bertambah tinggi
+  // (pasien datang, teks tugas berganti) dan toast ikut naik pada frame yang sama.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const t = document.querySelector('[data-ui="toast"]')!.getBoundingClientRect();
+        const b = document.querySelector('[data-ui="hud-bawah"]')!.getBoundingClientRect();
+        return t.bottom - b.top;
+      }),
+    )
+    .toBeLessThanOrEqual(0.5);
 });
 
 test("tutorial", async ({ page, isMobile }) => {

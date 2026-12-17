@@ -403,7 +403,8 @@ body {
     --btn: var(--px-slate);
     --btn-hi: var(--px-slate-hi);
     --btn-shad: var(--px-slate-shad);
-    --btn-hover: #4a6fe0;
+    /* sorot: kontras teks --px-paper >= 4,5:1 (4,78:1) */
+    --btn-hover: #4468da;
     color: var(--px-paper);
   }
 

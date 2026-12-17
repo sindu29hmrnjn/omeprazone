@@ -272,7 +272,7 @@ function HalamanSumber({ teks: t }: { teks: TeksBukuSaku }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={formatTeks(t.bukaTautan, { n: s.nomor })}
-                className="break-all text-[var(--px-slate)] underline"
+                className="flex min-h-11 items-center break-all text-[var(--px-slate)] underline"
               >
                 {s.url}
               </a>

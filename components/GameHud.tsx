@@ -183,6 +183,7 @@ export function GameHud({
               <span className="hidden min-w-0 flex-col sm:flex">
                 <span
                   data-ui="hud-judul-materi"
+                  data-ui-allow-overflow
                   title={ambilMateri(levelAktif.materi).judul}
                   className="max-w-[8rem] truncate text-xs font-bold text-[var(--px-mint-hi)] md:max-w-[11rem] xl:max-w-[16rem]"
                 >
