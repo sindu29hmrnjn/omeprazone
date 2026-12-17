@@ -8,6 +8,7 @@ import { syncBackgroundMusic, unlockWebAudio } from "@/lib/game/audio";
 import {
   hasBrowserShortcutModifier,
   isEditableElementFocused,
+  TOMBOL_BUKU_SAKU,
 } from "@/lib/game/input";
 import { useGameStore } from "@/lib/store/game-store";
 import { AnimatedBrowserIcon } from "./AnimatedBrowserIcon";
@@ -186,6 +187,14 @@ export function GameClientApp() {
         state.setActiveModal(
           state.activeModal === "how_to_play" ? "none" : "how_to_play",
         );
+        return;
+      }
+      // R: Buku Saku Golongan Obat (menu & layar materi; saat bermain ditangani engine)
+      if (
+        e.code === TOMBOL_BUKU_SAKU &&
+        (state.activeModal === "none" || state.activeModal === "buku_saku")
+      ) {
+        state.setActiveModal(state.activeModal === "buku_saku" ? "none" : "buku_saku");
         return;
       }
       if (e.code === "Escape" && state.activeModal !== "none") {

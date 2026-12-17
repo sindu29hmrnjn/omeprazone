@@ -8,7 +8,7 @@ import type {
   ActiveGameplayModal,
   GameplayModalAction,
 } from "@/lib/game/gameplay-types";
-import { isConfirmCode, parseDigitCode } from "@/lib/game/input";
+import { isConfirmCode, parseDigitCode, TOMBOL_BUKU_RESEP } from "@/lib/game/input";
 import {
   bahanSedangDitakar,
   batasTakar,
@@ -156,7 +156,7 @@ export function LabRacikModal({
   useEffect(() => {
     kunciRef.current = (code) => {
       const digit = parseDigitCode(code);
-      if (code === "KeyR") {
+      if (code === TOMBOL_BUKU_RESEP) {
         setSakuTerbuka((v) => !v);
         return true;
       }
@@ -336,7 +336,7 @@ export function LabRacikModal({
             <PixelButton
               variant={sakuTerbuka ? "primary" : "secondary"}
               selected={sakuTerbuka}
-              data-ui="tombol-buku-saku-lab"
+              data-ui="tombol-buku-resep-lab"
               aria-pressed={sakuTerbuka}
               onClick={() => setSakuTerbuka((v) => !v)}
               className="min-h-11"

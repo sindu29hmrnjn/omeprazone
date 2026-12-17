@@ -285,11 +285,29 @@ export function GameHud({
 
           
 
-          {hud.adaLabRacik ? (
+          {/* Buku Saku Golongan Obat (R): selalu ada; permainan berhenti selama terbuka */}
+          <PixelButton
+            variant="secondary"
+            sfxCue="panel_open"
+            data-ui="tombol-buku-saku"
+            aria-label={dict.materi.bukuSaku.tombolHud}
+            title={dict.materi.bukuSaku.tombolHud}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              useGameStore.getState().setActiveModal("buku_saku");
+            }}
+            className="text-xs"
+          >
+            <PixelIcon name="book" size={16} />
+            <span className="hidden lg:inline">{dict.materi.bukuSaku.tombolHud}</span>
+          </PixelButton>
+
+          {/* Buku resep racikan (F): hanya saat pemain berada di ruang Lab Racik */}
+          {hud.diLabRacik ? (
             <PixelButton
               variant="secondary"
               sfxCue="panel_open"
-              data-ui="tombol-buku-saku"
+              data-ui="tombol-buku-resep"
               data-baru={hud.resepBaru ? "true" : "false"}
               aria-label={
                 hud.resepBaru
@@ -303,7 +321,7 @@ export function GameHud({
               }}
               className={`hidden text-xs md:inline-flex ${hud.resepBaru ? "px-kilau" : ""}`}
             >
-              <PixelIcon name="book" size={16} />
+              <PixelIcon name="rx" size={16} />
               <span className="hidden xl:inline">{dict.lab.buku.tombolBuka}</span>
             </PixelButton>
           ) : null}

@@ -211,6 +211,23 @@ export function MainMenu() {
             </span>
           </PixelButton>
 
+          <PixelButton
+            variant="secondary"
+            sfxCue="panel_open"
+            align="between"
+            data-ui="tombol-buku-saku-menu"
+            onClick={() => setActiveModal("buku_saku")}
+            className="w-full text-xs sm:text-sm"
+          >
+            <span className="flex items-center gap-2">
+              <PixelIcon name="book" size={20} />
+              <span>{dict.materi.bukuSaku.tombolMenu}</span>
+            </span>
+            <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+              [R]
+            </span>
+          </PixelButton>
+
           <div className="grid grid-cols-2 gap-2">
             <PixelButton
               variant="secondary"

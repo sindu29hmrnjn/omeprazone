@@ -15,6 +15,7 @@ import {
 } from "@/lib/game/leaderboard-client";
 import { hitungLencanaAktif } from "@/lib/game/badges";
 import { useGameStore } from "@/lib/store/game-store";
+import { BukuSakuGolongan } from "./BukuSakuGolongan";
 import { HowToPlayBook } from "./HowToPlayBook";
 import { ambilTeks, formatTeks } from "@/lib/teks";
 import {
@@ -108,6 +109,8 @@ export function MenuModals() {
           onClose={closeModal}
           onStartTutorial={startTutorial}
         />
+      ) : activeModal === "buku_saku" ? (
+        <BukuSakuGolongan key="buku-saku-golongan" onClose={closeModal} />
       ) : activeModal !== "none" ? (
         <m.div
           key="menu-modal-backdrop"

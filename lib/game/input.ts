@@ -50,6 +50,10 @@ export function isConfirmCode(code: string): boolean {
 
 /** Pintasan keyboard PC untuk membuka/menutup HP (tidak bentrok dengan gerak, E, P, Esc, H, M, R). */
 export const TOMBOL_PONSEL = "KeyQ";
+/** Buku Saku Golongan Obat: di seluruh game (menu, layar materi, dan saat bermain). */
+export const TOMBOL_BUKU_SAKU = "KeyR";
+/** Buku resep racikan: hanya di ruang Lab Racik (dan di layar Meja Racik). */
+export const TOMBOL_BUKU_RESEP = "KeyF";
 
 export function isPauseCode(code: string): boolean {
   return code === "Escape" || code === "KeyP";

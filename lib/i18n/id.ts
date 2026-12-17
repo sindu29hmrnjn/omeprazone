@@ -826,7 +826,7 @@ export const idDictionary = {
           },
           {
             label: "Buku resep",
-            isi: "Tekan R (atau tombol buku di HUD) untuk buku resep saku berisi resep yang sudah terbuka lewat pencapaian. Semua resep bisa dibaca lengkap di rak Perpustakaan di ruang Lab Racik, tapi shift tetap berjalan.",
+            isi: "Di ruang Lab Racik, tekan F (atau tombol buku resep di HUD) untuk buku resep saku berisi resep yang sudah terbuka lewat pencapaian. Semua resep bisa dibaca lengkap di rak Perpustakaan di ruang Lab Racik, tapi shift tetap berjalan.",
           },
         ],
         penutup: "Untuk tujuan edukasi, bukan nasihat medis.",
@@ -1001,7 +1001,7 @@ export const idDictionary = {
     taskSerahKasir: "Serahkan racikan {nama} ke {pemesan} di loket",
     rxRacikanLabel: "RACIKAN",
     rxRacikanPetunjuk:
-      "Buat di Lab Racik. Cek takaran di buku resep saku (R) atau di Perpustakaan.",
+      "Buat di Lab Racik. Cek takaran di buku resep saku (F) atau di Perpustakaan.",
     chipRacikan: "RACIKAN",
     badgeRacik: "RACIK!",
     badgeBawa: "RACIKAN",
@@ -1011,7 +1011,7 @@ export const idDictionary = {
       sublLengkap:
         "Perpustakaan: semua resep bisa dibaca lengkap di sini, tapi shift tetap berjalan.",
       sublSaku: "Resep yang sudah terbuka lewat pencapaian.",
-      tombolBuka: "Buku resep (R)",
+      tombolBuka: "Buku resep (F)",
       ariaBaru: "Ada resep baru di buku resep saku",
       tutup: "Tutup buku",
       terkunci: "Terkunci",
@@ -1428,6 +1428,14 @@ export const idDictionary = {
     bukaBukuSaku: "Buka Buku Saku",
     mulaiLevel: "Mulai Level {level}",
     hudLevel: "Level {level}",
+    caraMain: {
+      alurJudul: "Alur Level Materi",
+      alurLangkah: ["Pilih Materi", "Baca Materi", "Mulai Level"],
+      bukuSakuJudul: "Buku Saku Golongan Obat [R]",
+      bukuSakuLangkah: ["Buka [R]", "Pilih Golongan", "Permainan Dijeda"],
+      bukuResepJudul: "Buku Resep Racikan [F]",
+      bukuResepLangkah: ["Masuk Lab Racik", "Tekan [F]", "Lihat Takaran"],
+    },
     bukuSaku: {
       judul: "Buku Saku Golongan Obat",
       tombolMenu: "Buku Saku Golongan Obat",
@@ -1462,7 +1470,8 @@ export const idDictionary = {
       { keys: "Esc · P", action: "Jeda / lanjutkan shift" },
       { keys: "H · M", action: "Buku Cara Main · Bisukan suara" },
       { keys: "Q", action: "Buka / tutup HP" },
-      { keys: "R", action: "Buku resep saku (saat meracik)" },
+      { keys: "R", action: "Buku Saku Golongan Obat (permainan dijeda)" },
+      { keys: "F", action: "Buku resep racikan (di ruang Lab Racik)" },
       { keys: "B", action: "Buku Resep Online" },
       { keys: "Klik · Ketuk", action: "Jalan otomatis (A*) & klik objek" },
     ],

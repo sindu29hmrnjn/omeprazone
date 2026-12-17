@@ -87,6 +87,11 @@ export function GameStage({ assetRegistry }: GameStageProps) {
           s.setHpOpen(false);
           return;
         }
+        // Esc saat Buku Saku terbuka: tutup Buku Saku (bukan membuka Cara Main)
+        if (s.activeModal === "buku_saku") {
+          s.setActiveModal("none");
+          return;
+        }
         s.setActiveModal(
           s.activeModal === "how_to_play" ? "none" : "how_to_play",
         );
@@ -95,6 +100,18 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         useGameStore.getState().toggleHpOpen();
       },
       onToggleMute: () => useGameStore.getState().toggleMute(),
+      onToggleBukuSaku: () => {
+        const s = useGameStore.getState();
+        if (s.activeModal === "buku_saku") {
+          s.setActiveModal("none");
+          return;
+        }
+        // Buka dari permainan, modal pelanggan, atau HP dalam game; HP Buku Resep Online ditutup dulu
+        if (s.activeModal === "none" || s.activeModal === "ponsel") {
+          if (s.hpOpen) s.setHpOpen(false);
+          s.setActiveModal("buku_saku");
+        }
+      },
       onTogglePonsel: (bolehBuka) => {
         const s = useGameStore.getState();
         if (s.activeModal === "ponsel") {
@@ -265,7 +282,7 @@ export function GameStage({ assetRegistry }: GameStageProps) {
   const handleTap = useCallback((x: number, y: number) => {
     engineRef.current?.handlePointerInput(x, y);
   }, []);
-  const adaLabRacik = useGameStore((s) => s.hud.adaLabRacik);
+  const diLabRacik = useGameStore((s) => Boolean(s.hud.diLabRacik));
   const resepBaru = useGameStore((s) => s.hud.resepBaru);
   const handleRecipeBook = useCallback(() => {
     engineRef.current?.dispatchModalAction({ type: "buka_buku_resep" });
@@ -309,7 +326,7 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         onPause={handleTogglePause}
         onHowToPlay={handleHowToPlay}
         onOpenHp={bukaPonselSentuh}
-        onRecipeBook={adaLabRacik ? handleRecipeBook : undefined}
+        onRecipeBook={diLabRacik ? handleRecipeBook : undefined}
         recipeGlow={resepBaru}
       />
 

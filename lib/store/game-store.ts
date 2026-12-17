@@ -84,6 +84,8 @@ export interface HudSnapshot {
   recap: ShiftRecapData | null;
   /** Ruangan ini punya Lab Racik (tombol buku resep saku tampil di HUD). */
   adaLabRacik: boolean;
+  /** Pemain sedang berada di ruang Lab Racik (tombol buku resep racikan hanya tampil di sana). */
+  diLabRacik?: boolean;
   /** Ada resep baru yang belum dilihat di buku resep saku (kilau di tombol). */
   resepBaru: boolean;
   /** Langkah tutorial aktif (null di permainan biasa). */

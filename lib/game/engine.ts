@@ -74,6 +74,8 @@ import {
   GameKeyboardInput,
   isConfirmCode,
   isPauseCode,
+  TOMBOL_BUKU_RESEP,
+  TOMBOL_BUKU_SAKU,
   TOMBOL_PONSEL,
 } from "./input";
 import { jenisSumberCahaya, type JenisSumberCahaya, warnaSiklusHari } from "./cahaya";
@@ -205,6 +207,8 @@ export interface EngineInitOptions {
   onToggleHowToPlay?: () => void;
   onToggleHp?: () => void;
   onToggleMute?: () => boolean;
+  /** Pintasan R: buka / tutup Buku Saku Golongan Obat (overlay; permainan berhenti selama terbuka). */
+  onToggleBukuSaku?: () => void;
   /** Pintasan Q: buka/tutup HP. `bolehBuka` false = hanya boleh menutup. Mengembalikan true bila ditangani. */
   onTogglePonsel?: (bolehBuka: boolean) => boolean;
   onModalKeyCode?: (code: string, event: KeyboardEvent) => boolean;
@@ -328,6 +332,7 @@ export class PharmacyGameEngine {
   private onToggleHowToPlay?: () => void;
   private onToggleHp?: () => void;
   private onToggleMute?: () => boolean;
+  private onToggleBukuSaku?: () => void;
   private onTogglePonsel?: (bolehBuka: boolean) => boolean;
   private onModalKeyCode?: (code: string, event: KeyboardEvent) => boolean;
   private onTutorialFinished?: (completed: boolean) => void;
@@ -518,6 +523,7 @@ export class PharmacyGameEngine {
     this.onToggleHp = options.onToggleHp;
     this.onTogglePonsel = options.onTogglePonsel;
     this.onToggleMute = options.onToggleMute;
+    this.onToggleBukuSaku = options.onToggleBukuSaku;
     this.pengenalan = new PengarahCutscenePengenalan({
       isTutorial: this.isTutorial,
     });
@@ -1846,6 +1852,13 @@ export class PharmacyGameEngine {
       return true;
     }
 
+    // 2a. Pintasan R: Buku Saku Golongan Obat di seluruh permainan (juga saat modal terbuka;
+    // overlay menghentikan update sehingga antrean, pelanggan, gerak, dan hitung mundur berhenti)
+    if (code === TOMBOL_BUKU_SAKU && this.onToggleBukuSaku) {
+      this.onToggleBukuSaku();
+      return true;
+    }
+
     // 2b. Pintasan Q: buka / tutup HP (tidak di tutorial; membuka hanya saat tidak ada jeda/modal)
     if (code === TOMBOL_PONSEL && this.onTogglePonsel && !this.tutorial) {
       const bolehBuka =
@@ -1888,7 +1901,7 @@ export class PharmacyGameEngine {
       if (this.onModalKeyCode?.(code, event)) {
         return true;
       }
-      if (code === "KeyR" && topModal.kind === "buku_resep") {
+      if (code === TOMBOL_BUKU_RESEP && topModal.kind === "buku_resep") {
         this.dispatchModalAction({ type: "close_modal" });
         return true;
       }
@@ -1911,8 +1924,8 @@ export class PharmacyGameEngine {
       return true;
     }
 
-    // 5b. Pintasan R: buku resep saku (hanya di ruangan yang punya Lab Racik)
-    if (code === "KeyR" && this.layout.stations.some((s) => s.kind === "lab")) {
+    // 5b. Pintasan F: buku resep racikan, hanya saat pemain berada di ruang Lab Racik
+    if (code === TOMBOL_BUKU_RESEP && this.ruangPemain === "lab_racik") {
       this.dispatchModalAction({ type: "buka_buku_resep" });
       return true;
     }
@@ -3163,6 +3176,7 @@ export class PharmacyGameEngine {
       paused: this.paused,
       recap: this.recapData,
       adaLabRacik: this.layout.stations.some((s) => s.kind === "lab"),
+      diLabRacik: this.ruangPemain === "lab_racik",
       resepBaru: this.resepBaruBelumDilihat,
       tutorial:
         this.tutorial && !this.tutorialEnded
