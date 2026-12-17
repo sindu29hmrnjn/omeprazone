@@ -15,7 +15,8 @@ Game ini untuk edukasi dan hiburan. Takaran dan resep di dalam game **bukan nasi
 ## 2. Menu utama
 | Tombol | Fungsi |
 |---|---|
-| **MULAI MAIN** | mengisi nama, memilih karakter, mode, kesulitan, dan durasi, lalu mulai shift |
+| **MULAI MAIN** | memilih karakter dan materi, membaca materi, lalu mulai level (bagian 3) |
+| **Buku Saku Golongan Obat** | enam golongan obat, daftar tanda peringatan P No. 1–6, dan sumber materi (juga tombol **R**) |
 | **Cara Main** | buku panduan lengkap di dalam game (juga lewat tombol **H**) |
 | **Papan Peringkat** | 20 skor teratas Kasir per kesulitan dan durasi |
 | **Lencana** | pencapaian yang sudah dan belum didapat |
@@ -24,16 +25,24 @@ Game ini untuk edukasi dan hiburan. Takaran dan resep di dalam game **bukan nasi
 | Ikon suara | bisukan atau nyalakan suara (juga tombol **M**) |
 | Ikon layar penuh | masuk atau keluar layar penuh |
 
-## 3. Memulai shift
-Atur shift terdiri dari tiga langkah. Tekan **Lanjut** untuk maju dan **Kembali** untuk mundur. Tempat kerja selalu **Kasir** dengan jas putih: layani antrean pasien, baca resep, ambil obat yang tepat di rak (awas obat yang namanya mirip), serahkan, dan jawab pertanyaan konseling. Resep racikan dibuat di ruang **Lab Racik** (bagian 6).
+## 3. Memulai level (Pemilihan Materi)
+Alurnya: **MULAI MAIN → Atur Permainan → Materi Terpilih → Mulai Level → bermain di ruang Kasir**. Ada enam materi penggolongan obat, dan setiap materi dimainkan sebagai satu level (Materi 1 = Level 1, dan seterusnya). Tempat kerja selalu **Kasir** dengan jas putih: layani antrean pasien, baca resep, ambil obat yang tepat di rak (awas obat yang namanya mirip), serahkan, dan jawab pertanyaan konseling. Resep racikan dibuat di ruang **Lab Racik** (bagian 6).
 
-1. **Siapa Namamu?**: isi nama (1–20 karakter). Bila ingin sekaligus punya akun, centang **Simpan juga sebagai akun dengan password**, lalu isi username dan password dua kali (aturan sama dengan bagian 7). Bila sudah masuk akun, username dipakai sebagai nama.
-2. **Pilih Karakter**: **Doc Susi** (perempuan) atau **Doc Sensei** (laki-laki).
-3. **Pilih Tingkat Kesulitan**: pilih **Mode main** (**Shift Bebas** atau **7 Hari di Apotek**, lihat bagian 3.1), lalu **Mudah**, **Sedang**, atau **Sulit**, dan durasi **Pendek**, **Sedang**, atau **Penuh**. Layar menampilkan perkiraan menit nyata dan pengali skor.
-4. Tekan **Mulai Shift** (di mode 7 Hari: **Mulai Hari n**). Layar **Bersiap, (nama)!** menampilkan karaktermu, tempat bertugas (Kasir), tiga tugas utama, dan bilah muat sampai tertulis "Siap bertugas!". Setelah itu shift dimulai.
-5. Pada kunjungan pertama, Kasir menawarkan tutorial singkat. Setelah tutorial selesai atau dilewati, tirai menutup layar dengan tulisan "Tutorial selesai!" atau "Tutorial dilewati", lalu membuka ke layar atur shift.
+1. **Atur Permainan**: kolom kiri **Pilih Karakter** (**Doc Susi** perempuan atau **Doc Sensei** laki-laki). Kolom kanan **Pilih Materi** berisi enam kartu: nomor, judul, "Materi N · Level N", label tingkat (**Mudah** hijau, **Sedang** kuning, **Sulit** oranye), dan bintang terbaik atau "Belum dimainkan". Semua materi bisa dipilih bebas; kartu yang dipilih disorot. Ringkasan di bawah menampilkan pilihanmu, misalnya "Materi 3 · Tanda Peringatan P No. 1–6 · Level 3". Tekan **Baca Materi**.
+2. **Materi Terpilih**: baca tujuan, pengertian, tanda khusus (dengan logo), contoh obat, tanda peringatan (di Materi 3 lengkap dengan keenam kotak P No. 1–6), dan kotak **Ingat saat melayani**. Teks panjang bisa digulir. Tombol di bawah: **Ganti Materi** (kembali ke Atur Permainan), **Buka Buku Saku**, dan **Mulai Level N**.
+3. Layar **Bersiap, (nama)!** menampilkan karaktermu, tempat bertugas, tiga tugas utama, dan bilah muat sampai tertulis "Siap bertugas!". Setelah itu level dimulai. Nama diambil dari akun yang sedang masuk; tamu mengisi nama di layar rekap saat mengirim skor.
+4. Semua level memakai tingkat tetap **Mudah** dengan durasi **Penuh** (sekitar 9–10 menit nyata) dan berakhir pukul 17:00. HUD menampilkan **Level N** dan judul materi. Dari menu jeda atau layar rekap, **Ganti Materi** kembali ke Atur Permainan.
+5. Pada kunjungan pertama, Kasir menawarkan tutorial singkat. Setelah tutorial selesai atau dilewati, tirai menutup layar dengan tulisan "Tutorial selesai!" atau "Tutorial dilewati", lalu membuka ke layar Atur Permainan.
 
-### 3.1 Mode 7 Hari di Apotek
+### 3.1 Buku Saku Golongan Obat
+Buku Saku berisi enam golongan (Obat Bebas, Obat Bebas Terbatas, Obat Keras, Obat Wajib Apotek, Psikotropika, Narkotika), **Daftar tanda peringatan** (P No. 1–6 beserta arti dan contohnya), dan **Sumber materi**. Pilih golongan di kolom kiri; kolom kanan menampilkan logo, pengertian, tanda khusus, perlu resep dokter atau tidak, tempat memperoleh, tanda peringatan, contoh obat, dan hal yang perlu dilakukan saat melayani.
+
+- Cara membuka: tombol **Buku Saku Golongan Obat** di menu utama, tombol **Buka Buku Saku** di layar materi, tombol **Buku Saku (R)** di HUD, atau tombol **R** di mana saja.
+- Saat dibuka ketika bermain, jendela berlabel **PERMAINAN DIJEDA** dan permainan benar-benar berhenti: antrean, pelanggan, gerakan, dan hitung mundur pertanyaan. Tutup dengan **Esc**, **R**, atau tombol **Tutup**.
+
+### 3.2 Mode 7 Hari di Apotek (disembunyikan)
+Sejak iterasi Pemilihan Materi, mode **Shift Bebas** dan **7 Hari di Apotek**, termasuk pilihan **Lanjutkan Game / Game Baru**, tidak tampil di menu. Kodenya tetap ada; pengembang bisa memunculkannya lagi dengan mengubah `TAMPILKAN_MODE_LAMA` menjadi `true` di `lib/config.ts`. Keterangan di bawah berlaku bila mode itu dinyalakan.
+
 Kamu bekerja tujuh hari berturut-turut. Tiap hari punya satu kejadian khusus yang pasti datang sekitar jam tertentu, dan makin hari event acak makin rapat serta waktu memilih makin singkat.
 
 | Hari | Kejadian khusus | Sekitar jam |
@@ -64,7 +73,8 @@ Kamu bekerja tujuh hari berturut-turut. Tiap hari punya satu kejadian khusus yan
 | H | buka atau tutup Buku Cara Main |
 | M | bisukan atau nyalakan suara |
 | Q | buka atau tutup HP |
-| R (di Lab Racik) | buka atau tutup buku resep saku |
+| R | buka atau tutup Buku Saku Golongan Obat (di mana saja; saat bermain, permainan dijeda) |
+| F (di ruang Lab Racik) | buka atau tutup buku resep racikan |
 
 ### 4.2 Layar sentuh
 | Kontrol | Fungsi |
@@ -72,7 +82,8 @@ Kamu bekerja tujuh hari berturut-turut. Tiap hari punya satu kejadian khusus yan
 | Joystick (sentuh lalu geser di area joystick) | berjalan; geseran sangat kecil diabaikan |
 | Ketuk stasiun atau pasien | berjalan otomatis ke sana |
 | Tombol **Aksi** | berinteraksi |
-| Tombol **Jeda**, **Cara main**, **Resep** | jeda, buka panduan, buka buku resep |
+| Tombol **Jeda**, **Cara main**, **Resep** | jeda, buka panduan, buka buku resep racikan (tombol **Resep** hanya muncul di ruang Lab Racik) |
+| Tombol **Buku Saku** di HUD | buka Buku Saku Golongan Obat (permainan dijeda) |
 | Tombol **HP** di HUD | buka HP |
 
 Joystick dan tombol bisa dipakai bersamaan dengan dua jari. Ukuran joystick (Kecil, Sedang, Besar), transparansinya, dan posisinya (kiri atau kanan) bisa diatur di pengaturan kontrol sentuh.
@@ -91,7 +102,7 @@ Joystick dan tombol bisa dipakai bersamaan dengan dua jari. Ukuran joystick (Kec
 - **Suasana ruangan** berubah saat event tertentu: listrik padam membuat ruangan gelap dan karaktermu memakai senter (lemari pendingin tetap menyala), alarm lemari pendingin membuat lampu merah berkedip, komputer lambat membuat layar berkedip, dan pasien marah, rombongan pasien, atau KLB membuat tepi layar merona merah. Suasana kembali normal beberapa saat setelah kamu memutuskan.
 - **Kahoca**, salah satu pasien, selalu ceria. Pada event pasien marah, telepon soal insulin pen, atau resep tanpa tanda tangan, Kahoca bertanya dengan penasaran dan senang; pilihan dan akibatnya sama.
 - **HP:** tekan tombol **HP** di HUD atau **Q**. Karaktermu mengangkat HP dan game berhenti selama HP terbuka. Aplikasinya:
-  - **Catatan** (tersimpan di perangkat, paling banyak 600 karakter), **Resep Aktif**, **Buku Racik**, **Agenda 7 Hari**, **Simpan**, **Peringkat**, **Panduan**, **Tutorial**, **Lencana**, **Akun**, **Status**.
+  - **Catatan** (tersimpan di perangkat, paling banyak 600 karakter), **Resep Aktif**, **Buku Racik**, **Agenda 7 Hari** dan **Simpan** (keduanya hanya bila mode 7 Hari dinyalakan, bagian 3.2), **Peringkat**, **Panduan**, **Tutorial**, **Lencana**, **Akun**, **Status**.
   - Bilah bawah: **Pengaturan**, **Jeda**, **Keluar** ke menu. Bagian atas HP menampilkan nama dan **ID pemain** 9 digit yang bisa disalin.
 - Game otomatis **dijeda** saat kamu berpindah tab.
 
@@ -110,12 +121,12 @@ Resep racikan datang dari pasien di loket Kasir (tanda **RACIKAN** di resep). Ja
 
 Hasilnya dinilai 1–3 bintang dari ketepatan takaran, kesalahan, urutan, dan waktu.
 
-Resep baru terbuka dari pencapaian, misalnya 5 pasien tanpa salah dalam satu shift, 10 jawaban konseling benar, atau racikan 3 bintang. Resep yang belum terbuka tampil terkunci tanpa takaran di buku saku.
+Resep baru terbuka dari pencapaian, misalnya 5 pasien tanpa salah dalam satu shift, 10 jawaban konseling benar, atau racikan 3 bintang. Resep yang belum terbuka tampil terkunci tanpa takaran di buku resep saku. Buku resep saku dibuka dengan tombol **F** atau tombol buku resep di HUD, keduanya hanya saat kamu berada di ruang Lab Racik; di meja Lab Racik ada juga tombol buku resep sendiri.
 
 ## 7. Akun (pilihan)
 Tanpa akun, kamu bermain sebagai **tamu**: skor dan progres hanya tersimpan di browser ini.
 
-Dengan akun, skor masuk papan peringkat online, dan progres resep serta progres Mode 7 Hari ikut ke perangkat lain. Akun bisa dibuat dari ikon akun di menu atau langsung di langkah **Siapa Namamu?** saat atur shift.
+Dengan akun, skor masuk papan peringkat online, dan progres resep serta progres Mode 7 Hari ikut ke perangkat lain. Akun dibuat dari ikon akun di menu utama.
 
 - **Daftar**: username 3–20 karakter (huruf kecil, angka, garis bawah) dan password minimal 10 karakter. Email tidak diminta.
 - Password yang terlalu umum, berulang, berurutan, atau memuat username ditolak.

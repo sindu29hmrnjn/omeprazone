@@ -253,6 +253,11 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 | FR-65 | Setiap staf hanya ada satu di seluruh peta. Staf di peta hanya Doc Towa; Doc Don hanya muncul di prolog, tutorial, dan cutscene pengenalan. | `lib/game/kesadaran-npc.ts`, `lib/game/roles/kasir.ts` |
 | FR-66 | Sekat antar ruangan digambar sebagai tembok bergaya 3/4 dengan bayangan. Setiap sambungan denah punya satu pintu kayu yang terbuka saat aktor mendekat (0,22 detik) dan menutup lagi setelah sepi (0,35 detik, jeda 0,45 detik); ubin pintu tetap bisa dilewati. | `lib/game/tembok-ruang.ts`, `lib/game/pintu-ruang.ts` |
 | FR-67 | Rekap shift memakai potret karakter. Pasien Kahoca tidak pernah memakai potret kesal; pada event pasien marah, telepon pasien soal insulin pen, dan resep tanpa tanda tangan, teksnya diganti versi Kahoca yang penasaran dan senang dengan id pilihan dan efek stat yang sama. | `lib/game/potret.ts`, `lib/game/kahoca.ts`, `components/ShiftRecapModal.tsx` |
+| FR-68 | Alur Pemilihan Materi: MULAI MAIN membuka Atur Permainan (kiri Pilih Karakter; kanan enam kartu materi berisi nomor, judul, "Materi N · Level N", label tingkat Mudah hijau / Sedang kuning / Sulit oranye, dan bintang terbaik atau "Belum dimainkan"; ringkasan pilihan; tombol Baca Materi), lalu Materi Terpilih (judul "Materi N: judul", "Level N · tingkat", label baca materi, kolom kiri tujuan/pengertian/tanda khusus berlogo/contoh obat, kolom kanan tanda peringatan dengan grid P No. 1–6 di Materi 3 dan kotak "Ingat saat melayani", tombol Ganti Materi / Buka Buku Saku / Mulai Level N), lalu level di ruang Kasir. Langkah Nama dan Kesulitan dihapus dari alur; level memakai Mudah + Penuh. Mode Shift Bebas dan 7 Hari disembunyikan tanpa menghapus kodenya. | `components/AturPermainan.tsx`, `components/MateriTerpilih.tsx`, `lib/config.ts` (`TAMPILKAN_MODE_LAMA`), `lib/game/balance.ts` (`LEVEL_MATERI_BALANCE`) |
+| FR-69 | Teks 6 materi, 6 golongan Buku Saku, tanda peringatan P No. 1–6, dan 14 sumber berada di satu berkas data bertipe; layar tidak menulis ulang teks materi. Logo golongan (hijau, biru, merah ber-K, palang medali narkotika) dan kotak P digambar sebagai komponen piksel yang dipakai ulang; kotak P memakai huruf biasa. | `lib/data/materi.ts`, `components/ui/TandaObat.tsx` |
+| FR-70 | Buku Saku Golongan Obat (6 golongan, daftar tanda peringatan, sumber materi) dibuka dari menu utama, layar materi, tombol HUD "Buku Saku (R)", atau tombol R di seluruh game. Saat bermain berlabel "PERMAINAN DIJEDA" dan engine berhenti total; Esc, R, atau Tutup menutupnya. | `components/BukuSakuGolongan.tsx`, `lib/game/engine.ts`, `components/GameStage.tsx` |
+| FR-71 | Buku resep racikan dibuka dengan F atau tombol HUD hanya saat pemain berada di ruang Lab Racik (di Meja Racik juga lewat tombolnya sendiri). | `lib/game/engine.ts`, `components/GameHud.tsx`, `components/LabRacikModal.tsx` |
+| FR-72 | HUD menampilkan "Level N" dan judul materi; materi dan level tersimpan di state game dan diteruskan ke engine untuk fitur kasus pelanggan dan skor berikutnya. | `components/GameHud.tsx`, `lib/store/game-store.ts` (`levelAktif`), `lib/game/engine.ts` (`levelMateri`) |
 
 ### 3.3 Kebutuhan non-fungsional
 
@@ -332,10 +337,15 @@ Rancangan lengkap dan ERD ada di [03-SDD.md](03-SDD.md) dan [04-diagram.md](04-d
 | FR-05, FR-56 s.d. FR-59 | `ShiftSetup.tsx`, `balance.ts` | e2e "loading → menu → shift berjalan tanpa error console" (melewati ketiga langkah dan layar bersiap); layout `npm run test:layout` |
 | FR-60 | `kampanye.ts`, `engine.ts` | unit `kampanye.test.ts` (10: kenaikan kesulitan, jeda event, roadmap, hari lulus dan gagal, normalisasi, event khusus tepat jam, shift bebas) |
 | FR-61 | `kampanye-store.ts`, `lib/auth/rute.ts`, `0005_kampanye.sql` | unit `kampanye-store.test.ts` (5), security `api.test.ts` (6 tes `/api/kampanye`), `rls.test.ts` (3 tes `campaign_saves`) |
-| FR-62 | `PonselGame.tsx`, `engine.ts` | unit `kampanye.test.ts` ("animasi HP"), e2e "HP: aplikasi Status terbuka di mode kampanye tanpa error" |
+| FR-62 | `PonselGame.tsx`, `engine.ts` | unit `kampanye.test.ts` ("animasi HP"), e2e "HP: aplikasi Status terbuka di level materi tanpa error" |
 | FR-64 | `suasana.ts` | unit `suasana.test.ts` (7) |
 | FR-65 | `kesadaran-npc.ts` | unit `kesadaran-npc.test.ts` (13) |
 | FR-66 | `pintu-ruang.ts`, `tembok-ruang.ts` | unit `pintu-ruang.test.ts` (5) |
 | FR-67 | `potret.ts`, `kahoca.ts` | unit `potret.test.ts` (3), `kahoca.test.ts` (4) |
+| FR-68 | `AturPermainan.tsx`, `MateriTerpilih.tsx` | e2e `materi.spec.ts` "keenam materi bisa dipilih, dibaca, lalu dimulai sebagai level yang sesuai"; layout "atur permainan, materi, buku saku" |
+| FR-69 | `lib/data/materi.ts`, `TandaObat.tsx` | unit `materi.test.ts` (12) |
+| FR-70 | `BukuSakuGolongan.tsx`, `engine.ts` | e2e `materi.spec.ts` "Buku Saku: menu, layar materi, dan saat bermain"; layout `07b-buku-saku-dijeda` |
+| FR-71 | `engine.ts`, `GameHud.tsx`, `LabRacikModal.tsx` | e2e `lab-racik.spec.ts` (tombol F / tombol buku resep); uji manual di browser |
+| FR-72 | `GameHud.tsx`, `game-store.ts`, `engine.ts` | e2e `materi.spec.ts` (state `materi`/`level` dan HUD "Level N") |
 
 Hasil setiap tes ada di [05-STD.md](05-STD.md).
