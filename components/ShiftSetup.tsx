@@ -508,7 +508,7 @@ export function ShiftSetup() {
   );
 }
 
-type TeksSetup = ReturnType<typeof ambilTeks>["setup"];
+export type TeksSetup = ReturnType<typeof ambilTeks>["setup"];
 
 /** Langkah 1: nama pemain wajib; password opsional untuk sekalian membuat akun. */
 function LangkahNama({
@@ -627,8 +627,11 @@ function LangkahNama({
   );
 }
 
-/** Layar "Bersiap" sebelum masuk stage: karakter berseragam, daftar tugas, dan bilah muat. */
-function LayarBersiap({
+/**
+ * Layar "Bersiap" sebelum masuk stage: karakter berseragam, daftar tugas, dan bilah muat.
+ * Dipakai juga oleh alur Pemilihan Materi (`AturPermainan`).
+ */
+export function LayarBersiap({
   namaPemain,
   spriteId,
   unit,

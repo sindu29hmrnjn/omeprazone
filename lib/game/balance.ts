@@ -319,6 +319,17 @@ export const petunjukStasiun: Record<DifficultyId, boolean> = {
  *   tanpa penalti salah obat, kesabaran pasien & batas waktu counseling dibekukan.
  * - Stat dikembalikan ke nilai awal saat tutorial berakhir & skor tidak pernah dikirim.
  */
+/**
+ * Level materi (Pemilihan Materi): langkah Kesulitan dihapus dari alur, tetapi mesin masih
+ * membutuhkan tingkat & durasi. Dipakai kombinasi paling santai yang ada: Mudah + Penuh
+ * (jam paling lambat, bantuan petunjuk setengah waktu aktif). Shift tetap berakhir 17:00.
+ */
+export const LEVEL_MATERI_BALANCE = {
+  role: "kasir" as RoleId,
+  difficulty: "mudah" as DifficultyId,
+  shiftLength: "penuh" as ShiftLengthId,
+} as const;
+
 export const TUTORIAL_BALANCE = {
   role: "kasir" as RoleId,
   difficulty: "mudah" as DifficultyId,

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { memo, Suspense, useEffect, useRef, useState } from "react";
+import { TAMPILKAN_MODE_LAMA } from "@/lib/config";
 import type { AssetRegistry } from "@/lib/game/assets";
 import { syncBackgroundMusic, unlockWebAudio } from "@/lib/game/audio";
 import {
@@ -51,6 +52,14 @@ const MenuModals = dynamic(
   denganUlang(() => import("./MenuModals").then((x) => x.MenuModals)),
   { ssr: false },
 );
+const AturPermainan = dynamic(
+  denganUlang(() => import("./AturPermainan").then((x) => x.AturPermainan)),
+  {
+    ssr: false,
+    loading: () => <TandaMemuat />,
+  },
+);
+// Alur lama (atur shift 3 langkah + kampanye) disembunyikan, kodenya tetap ada.
 const ShiftSetup = dynamic(
   denganUlang(() => import("./ShiftSetup").then((x) => x.ShiftSetup)),
   {
@@ -252,7 +261,7 @@ export function GameClientApp() {
         )}
         {perluMotion ? (
           <MotionHost>
-            {screen === "setup" && <ShiftSetup />}
+            {screen === "setup" && (TAMPILKAN_MODE_LAMA ? <ShiftSetup /> : <AturPermainan />)}
             {screen === "playing" && (
               <GameStage assetRegistry={assetRegistry} />
             )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GAME_TITLE } from "@/lib/config";
+import { GAME_TITLE, TAMPILKAN_MODE_LAMA } from "@/lib/config";
 import { ROLE_IDS } from "@/lib/game/balance";
 import { hitungLencanaAktif } from "@/lib/game/badges";
 import { hariBerjalan } from "@/lib/game/kampanye";
@@ -136,8 +136,9 @@ export function MainMenu() {
           aria-label={pembukaMenuControl.menuUtamaAria}
           className="px-panel-clinical px-masuk-kanan flex w-full max-w-[320px] flex-col gap-2 p-3 text-left"
         >
-          {/* Aksi utama: tamu langsung main (atau masuk akun); akun memilih Lanjutkan Game / Game Baru */}
-          {statusAkun === "masuk" ? (
+          {/* Aksi utama: MULAI MAIN → Atur Permainan (karakter & materi). Pilihan lama
+              Lanjutkan Game / Game Baru (kampanye 7 Hari) hanya tampil bila mode lama dinyalakan. */}
+          {TAMPILKAN_MODE_LAMA && statusAkun === "masuk" ? (
             <PilihanSimpanan onMulai={requestStartPlay} />
           ) : (
             <>
@@ -154,17 +155,19 @@ export function MainMenu() {
                 </span>
                 <PixelIcon name="arrow-right" size={20} />
               </PixelButton>
-              <PixelButton
-                variant="slate"
-                sfxCue="panel_open"
-                align="left"
-                data-ui="tombol-punya-akun"
-                onClick={() => setActiveModal("akun")}
-                className="w-full text-xs sm:text-sm"
-              >
-                <PixelIcon name="lock" size={20} />
-                <span>{dict.menu.sudahPunyaAkun}</span>
-              </PixelButton>
+              {statusAkun !== "masuk" ? (
+                <PixelButton
+                  variant="slate"
+                  sfxCue="panel_open"
+                  align="left"
+                  data-ui="tombol-punya-akun"
+                  onClick={() => setActiveModal("akun")}
+                  className="w-full text-xs sm:text-sm"
+                >
+                  <PixelIcon name="lock" size={20} />
+                  <span>{dict.menu.sudahPunyaAkun}</span>
+                </PixelButton>
+              ) : null}
             </>
           )}
 

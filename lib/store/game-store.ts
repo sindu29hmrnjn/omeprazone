@@ -1,10 +1,12 @@
 "use client";
 
 import { create } from "zustand";
+import type { NomorMateri } from "@/lib/data/materi";
 import type { BadgeId } from "@/lib/game/badges";
 import {
   type CharacterId,
   type DifficultyId,
+  LEVEL_MATERI_BALANCE,
   ROLE_IDS,
   type RoleId,
   SHIFT_CLOCK_BALANCE,
@@ -37,6 +39,12 @@ import { pembukaRoleDefaultTasks } from "@/lib/i18n/id-pembuka";
 import { useKampanyeStore } from "./kampanye-store";
 
 export type AppScreen = "loading" | "menu" | "setup" | "playing";
+
+/** Materi & level sesi bermain yang sedang berjalan (dipakai kasus pelanggan & skor berikutnya). */
+export interface LevelAktif {
+  materi: NomorMateri;
+  level: number;
+}
 export type LobbySpotlightId = "susi" | "don" | "towa";
 export type MenuModalId =
   | "none"
@@ -46,6 +54,8 @@ export type MenuModalId =
   | "settings"
   | "tutorial_offer"
   | "akun"
+  /** Buku Saku Golongan Obat (menu, layar materi, atau saat bermain: permainan dijeda). */
+  | "buku_saku"
   /** HP dalam game: bukan modal menu biasa, digambar oleh `PonselGame` di atas panggung. */
   | "ponsel";
 
@@ -141,6 +151,10 @@ export interface GameUiState {
   selectedRole: RoleId;
   selectedDifficulty: DifficultyId;
   selectedShiftLength: ShiftLengthId;
+  /** Materi yang dipilih di layar Atur Permainan (Materi N = Level N). */
+  selectedMateri: NomorMateri;
+  /** Materi & level sesi yang sedang dimainkan; null di tutorial. */
+  levelAktif: LevelAktif | null;
   sessionRunId: number;
 
   localBestScores: Partial<Record<RoleId, number>>;
@@ -193,6 +207,12 @@ export interface GameUiState {
   setSelectedRole: (role: RoleId) => void;
   setSelectedDifficulty: (difficulty: DifficultyId) => void;
   setSelectedShiftLength: (shiftLength: ShiftLengthId) => void;
+  setSelectedMateri: (materi: NomorMateri) => void;
+  /**
+   * Mulai level dari materi terpilih: Kasir, tingkat & durasi tetap (LEVEL_MATERI_BALANCE),
+   * mode kampanye dimatikan, lalu masuk stage.
+   */
+  mulaiLevel: (level: number) => void;
   startShiftSession: () => void;
   /** Tombol MULAI MAIN: tawarkan tutorial bila belum pernah dimainkan/dilewati. */
   requestStartPlay: () => void;
@@ -270,6 +290,8 @@ export const useGameStore = create<GameUiState>((set, get) => ({
   selectedRole: "kasir",
   selectedDifficulty: "sedang",
   selectedShiftLength: "pendek",
+  selectedMateri: 1,
+  levelAktif: null,
   sessionRunId: 0,
 
   localBestScores: {},
@@ -510,6 +532,18 @@ export const useGameStore = create<GameUiState>((set, get) => ({
   setSelectedRole: (selectedRole) => set({ selectedRole }),
   setSelectedDifficulty: (selectedDifficulty) => set({ selectedDifficulty }),
   setSelectedShiftLength: (selectedShiftLength) => set({ selectedShiftLength }),
+  setSelectedMateri: (selectedMateri) => set({ selectedMateri }),
+
+  mulaiLevel: (level) => {
+    useKampanyeStore.getState().setModeMain("bebas");
+    set((state) => ({
+      selectedRole: LEVEL_MATERI_BALANCE.role,
+      selectedDifficulty: LEVEL_MATERI_BALANCE.difficulty,
+      selectedShiftLength: LEVEL_MATERI_BALANCE.shiftLength,
+      levelAktif: { materi: state.selectedMateri, level },
+    }));
+    get().startShiftSession();
+  },
 
   startShiftSession: () => {
     // Dipanggil dari klik pemain (gestur) → aman meminta layar penuh
@@ -538,6 +572,7 @@ export const useGameStore = create<GameUiState>((set, get) => ({
       hpOpen: false,
       ponselKembali: false,
       tutorialMode: true,
+      levelAktif: null,
       sessionRunId: state.sessionRunId + 1,
       hud: createDefaultHud("kasir"),
     }));
