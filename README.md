@@ -5,7 +5,7 @@
 
 > **Pernyataan Edukasi**: Seluruh nama sediaan obat, aturan pakai (*Signa*), skenario *Look-Alike Sound-Alike (LASA)*, dan kuis *Patient Counseling* di dalam aplikasi ini disusun semata-mata untuk tujuan edukasi & simulasi permainan, bukan pedoman klinis maupun nasihat medis.
 
-Game web simulasi pelayanan instalasi farmasi rumah sakit 2D *top-down pixel-art* (`08:00–17:00` waktu game) yang dapat dimainkan di PC maupun perangkat seluler (*landscape*).
+Game web simulasi pelayanan instalasi farmasi rumah sakit 2D *top-down pixel-art* (`08:00–17:00` waktu game) yang dapat dimainkan di PC maupun perangkat seluler (*landscape*). Permainan berlangsung di dua ruangan: **Kasir** (ruang utama) dan **Lab Racik** (ruang pendukung di sebelahnya).
 
 ---
 
@@ -20,9 +20,9 @@ Dokumen lengkap ada di folder [`docs/rpl/`](docs/rpl/). Semua isi diambil dari k
 | 1 | [Model pengembangan](docs/rpl/01-model-pengembangan.md) | Iterative & Incremental: 5 fase awal, fase perbaikan A–G dan tiga iterasi lanjutan (peta gabungan dan NPC, perbaikan lanjutan, Mode 7 Hari dan HP), alasan memilih model ini dan bukan Waterfall, Scrum, atau Prototyping |
 | 2 | [SRS](docs/rpl/02-SRS.md) (ISO/IEC/IEEE 29148) | 4 jenis pengguna (tamu, pemain, admin, pemilik), 68 kebutuhan fungsional (FR-01 s.d. FR-67, ditambah FR-28a), 20 kebutuhan non-fungsional yang dipetakan ke ISO/IEC 25010, matriks keterlacakan ke tes |
 | 3 | [SDD](docs/rpl/03-SDD.md) (IEEE 1016) | arsitektur berlapis, API engine, modul domain, desain data dan RLS, cookie, tabel API dan kode status, desain keamanan, desain antarmuka |
-| 4 | [Diagram](docs/rpl/04-diagram.md) | 25 diagram: ERD, Use Case, Activity, Sequence, State Machine, Flowchart (termasuk akses stasiun unit lain, cara staf NPC menghubungi karakter, dan kurir lintas ruangan), Class, Component, Deployment, User Flow, DFD level 0 dan 1 |
+| 4 | [Diagram](docs/rpl/04-diagram.md) | 25 diagram: ERD, Use Case, Activity, Sequence, State Machine, Flowchart (termasuk masuk ruang Lab Racik dan cara staf NPC menghubungi karakter), Class, Component, Deployment, User Flow, DFD level 0 dan 1 |
 | 5 | [STD](docs/rpl/05-STD.md) (ISO/IEC/IEEE 29119) | rencana uji, 74 kasus black box, white box (cakupan kode dan uji jalur dasar), unit, integrasi, E2E, keamanan, kinerja, bot, laporan insiden, evaluasi ISO/IEC 25010 |
-| 6 | [Panduan Pengguna](docs/rpl/06-panduan-pengguna.md) | cara membuka game, menu, langkah atur shift (nama, karakter, tempat, kesulitan), Mode 7 Hari dan simpan progres, HP dalam game, kontrol keyboard dan sentuh, peta gabungan, rekan kerja NPC, bantuan Mudah, Lab Racik dan racikan grosir, akun dan hapus akun, mode admin, masalah umum |
+| 6 | [Panduan Pengguna](docs/rpl/06-panduan-pengguna.md) | cara membuka game, menu, Pemilihan Materi (Atur Permainan, Materi Terpilih, Mulai Level), Buku Saku Golongan Obat, Mode 7 Hari (disembunyikan) dan simpan progres, HP dalam game, kontrol keyboard dan sentuh, peta gabungan, rekan kerja NPC, bantuan Mudah, ruang Lab Racik, akun dan hapus akun, mode admin, masalah umum |
 | 7 | [Wireframe dan Mockup](docs/rpl/07-wireframe-mockup.md) | 8 layar dalam versi low-fi dan piksel berwarna di Figma (dibuat sebelum peta gabungan; layar baru seperti langkah atur shift, HP, dan kampanye belum digambar) |
 
 **Wireframe dan mockup (Figma):** [OmepraZone - Wireframe & Mockup](https://www.figma.com/design/YW8wMzk0rNxUUY33CWeWwq)
@@ -72,11 +72,11 @@ Proyek ini dikembangkan menggunakan pendekatan **Iterative & Incremental Phased 
 
 1. **Fase 1 — Fondasi Engine & Art Direction**: Perancangan *game loop* terpisah (*decoupled*) dengan `requestAnimationFrame` + *clamped delta-time*, pra-pemuatan aset 2-tahap, *pathfinding* `A*`, dan sistem UI 9-slice terpadu.
 2. **Fase 2 — Mekanik Inti (*Kasir / Outpatient Dispensing*)**: Implementasi penuh antrean pasien dengan mesin status duduk 8-fase, pembacaan *Rx*, rak obat 3×3 + *Cold Chain*, jebakan **LASA**, dan *Patient Counseling*.
-3. **Fase 3 — Ekspansi Modular 4 Unit Lain**: Pembangunan unit *Gudang*, *Rawat Inap*, *Unit VAS*, dan *Ruang Packing* yang memakai ulang engine, sistem stat, event acak, dan rumus skor yang sama (**Data-Driven Design** lewat `balance.ts`, `drugs.ts`, dan `events.ts`).
+3. **Fase 3 — Ekspansi Modular 4 Unit Lain**: Pembangunan unit *Gudang*, *Rawat Inap*, *Unit VAS*, dan *Ruang Packing* yang memakai ulang engine, sistem stat, event acak, dan rumus skor yang sama (**Data-Driven Design** lewat `balance.ts`, `drugs.ts`, dan `events.ts`). Pada iterasi **Dua Ruangan** keempat unit ini dihapus lagi; game kini berfokus pada Kasir dan ruang Lab Racik.
 4. **Fase 4 — Persistensi & Keamanan Papan Peringkat**: Integrasi PostgreSQL Supabase dengan validasi batas kewajaran skor di server, token sesi bertanda tangan **HMAC-SHA256**, dan pembatas laju berbasis database.
 5. **Fase 5 — Polish, Audio, Kontrol Ganda, & Rilis Produksi**: Dukungan penuh keyboard PC + sentuh mobile, sintesis Web Audio, optimasi kompresi PNG, dan deploy Vercel + custom domain.
 
-Setelah rilis, pengembangan dilanjutkan dengan perbaikan bertahap (Fase A–G): kontrol ponsel, Lab Racik, akun username dan password, mode admin, kamera dan garis bantu, serta perbaikan tata letak. Penjelasan lengkap dan alasannya ada di [Model pengembangan](docs/rpl/01-model-pengembangan.md).
+Setelah rilis, pengembangan dilanjutkan dengan perbaikan bertahap (Fase A–G): kontrol ponsel, Lab Racik, akun username dan password, mode admin, kamera dan garis bantu, serta perbaikan tata letak. Iterasi terbaru (**Dua Ruangan**) menyederhanakan peta menjadi Kasir + Lab Racik. Penjelasan lengkap dan alasannya ada di [Model pengembangan](docs/rpl/01-model-pengembangan.md).
 
 ---
 
@@ -117,6 +117,7 @@ erDiagram
 ```
 
 - **Indeks Komposit**: `(role, difficulty, shift_length, score DESC)` untuk pengambilan Top 20 tercepat per kategori shift.
+- **Kolom `role`**: skema tidak berubah. Game sekarang selalu mengirim `kasir`; server dan admin tetap menerima empat nilai lama agar skor lama tetap sah.
 
 ERD di atas hanya tabel skor awal. Sejak migrasi `0002` sampai `0005`, database juga punya `profiles`, `player_progress`, `auth_rate_limits`, `admin_users`, `admin_audit_log`, dan `campaign_saves` (simpanan Mode 7 Hari), serta kolom `scores.user_id` dan `scores.shift_nonce`. ERD lengkapnya ada di [Diagram](docs/rpl/04-diagram.md).
 
@@ -124,24 +125,30 @@ ERD di atas hanya tabel skor awal. Sejak migrasi `0002` sampai `0005`, database 
 
 ## 4. Fitur Utama
 
-- **5 Unit Pelayanan Farmasi Playable (`08:00–17:00` Waktu Game)**:
-  1. **Kasir (*Outpatient Dispensing*)**: Antrean pasien & kursi tunggu, pembacaan *Prescription (Rx)*, rak obat 3×3 (*Drug Shelf* & *Cold Chain 2–8°C*) dengan jebakan obat nama/kemasan mirip (**LASA**), penyerahan obat, serta kuis *Patient Counseling* 3 opsi berbatas waktu.
-  2. **Gudang (*Medical Store & FEFO*)**: Penerimaan kiriman stok di *Receiving Dock*, seleksi batch berdasarkan prinsip **FEFO (*First Expired, First Out*)**, pemantauan *Buffer Stock PC*, dan pengantaran ke *Unit Dispatch*.
-  3. **Rawat Inap (*Inpatient & Unit Dose*)**: Penanganan slip order bangsal & **STAT Order**, konsultasi dosis via *Telepon Klinis*, pengambilan *Unit Dose* 24 jam, dan pengisian *Ward Trolley*.
-  4. **Unit VAS (*Drive-Thru & Mail Rx*)**: Verifikasi kecocokan identitas pengambil di *Drive-Thru* serta penapisan keamanan suhu untuk mencegah pengiriman sediaan *Cold Chain* lewat paket pos reguler.
-  5. **Ruang Packing (*Pre-Packing & PPE*)**: Prosedur wajib *Handwash & PPE* (otomatis di-reset setiap kali masuk ruang *Pantri*), pengambilan stok curah, penghitungan tablet, dan penyerahan ke *Ready Tray*.
-- **Atur shift 4 langkah lalu layar bersiap**: (1) isi nama, dengan pilihan sekaligus membuat akun berpassword; (2) pilih karakter Doc Susi (perempuan) atau Doc Sensei (laki-laki); (3) pilih tempat bekerja, yang menentukan seragam: jas putih di Kasir dan Rawat Inap, seragam VAS di Gudang, Unit VAS, dan Packing; (4) pilih mode (Shift Bebas atau 7 Hari di Apotek), tingkat kesulitan, dan durasi. Setelah itu layar **Bersiap** menampilkan karakter berseragam, unit tempat bertugas, tiga tugas utama unit itu, dan bilah muat sebelum shift dimulai.
+- **Dua ruangan (`08:00–17:00` Waktu Game)**:
+  1. **Kasir (pelayanan resep rawat jalan)**, ruang utama: antrean pasien & kursi tunggu, **LOKET 1/2**, **CEK RESEP**, rak obat 3×3 (**RAK OBAT** & **KULKAS OBAT 2–8°C**) dengan jebakan obat nama/kemasan mirip (**LASA**), penyerahan obat, kuis konseling pasien 3 pilihan berbatas waktu, **TELEPON**, dan **RUANG ISTIRAHAT**. Pasien datang dan pulang lewat pintu luar di dinding bawah Kasir.
+  2. **Lab Racik**, ruang pendukung di sebelah kanan Kasir (satu pintu di dinding kanan Kasir): meja **LAB RACIK** untuk membuat racikan pesanan pasien Kasir, dan rak **PERPUSTAKAAN** berisi buku resep lengkap.
+- **Pemilihan Materi penggolongan obat**: **MULAI MAIN → Atur Permainan → Materi Terpilih → Mulai Level → bermain di ruang Kasir**. Ada 6 materi, dan setiap materi dimainkan sebagai satu level (Materi 1 = Level 1, dan seterusnya):
+  1. Tanda Khusus Golongan Obat (Mudah)
+  2. Obat Tanpa Resep (Mudah)
+  3. Tanda Peringatan P No. 1–6 (Sedang)
+  4. Obat Keras dan Obat Wajib Apotek (Sedang)
+  5. Gabungan Tanda dan Peringatan (Sulit)
+  6. Resep, Psikotropika, dan Narkotika (Sulit)
+
+  Layar **Atur Permainan** berisi Pilih Karakter (Doc Susi atau Doc Sensei) dan Pilih Materi (6 kartu dengan label tingkat dan bintang terbaik atau "Belum dimainkan"). Layar **Materi Terpilih** menampilkan tujuan, pengertian, tanda khusus berlogo, contoh obat, tanda peringatan, dan "Ingat saat melayani" sebelum tombol **Mulai Level N**. Nama diambil dari akun yang masuk (tamu mengisi nama di rekap). Semua level memakai tingkat tetap Mudah dan durasi Penuh (`LEVEL_MATERI_BALANCE`), dan HUD menampilkan **Level N** beserta judul materi. Teks materi ada di satu berkas data `lib/data/materi.ts`; kasus pelanggan dan skor per materi dikerjakan terpisah.
+- **Bahasa Indonesia sehari-hari**: nama tempat, judul jendela, lencana, golongan obat, bahan racikan, dan teks kejadian memakai bahasa Indonesia (misalnya *Drug Shelf* menjadi **RAK OBAT**, *Pantri* menjadi **RUANG ISTIRAHAT**, *Dispensing 1* menjadi **LOKET 1**, kode resep *Rx-101* menjadi **Resep 101**). Nama obat tetap nama aslinya; istilah farmasi penting tetap disebut dalam kurung, misalnya obat mirip (LASA).
+- **Buku Saku Golongan Obat**: enam golongan (bebas, bebas terbatas, keras, OWA, psikotropika, narkotika) dengan logo piksel, daftar tanda peringatan P No. 1–6, dan 14 sumber materi. Dibuka dari menu utama, layar materi, tombol HUD **Buku Saku (R)**, atau tombol `R`. Saat bermain, permainan benar-benar dijeda selama Buku Saku terbuka.
 - **Manajemen 5 Indikator & Game Over Dini**: `Tenaga`, `Stamina`, `Moral`, `Uang`, dan `Kacau` (*Game Over* dini aktif bila `Tenaga = 0`, `Moral = 0`, atau `Kacau = 100`).
-- **Racikan grosir di Ruang Packing**: pesanan racikan di Packing lebih sering dan resepnya lebih sulit daripada Kasir, dan bisa berupa batch grosir ×2/×3. Semua takaran dikali kelipatannya, sementara toleransinya tetap, jadi batch besar menuntut takaran lebih teliti; waktu ideal dan kesabaran pesanan ikut ditambah, serta ada bonus uang untuk hasil minimal 2★. Takaran tetap satuan "bagian" permainan, bukan dosis klinis.
-- **Staf NPC yang bekerja dan sadar**: Doc Towa, Doc Don, Suster Ciel & Sooda, dan Kurir Ezra bekerja sesuai tupoksi di ruangannya (melayani pasien, ambil stok, antar paket). Saat butuh karaktermu mereka datang lewat cutscene, menelepon dari ruangan tupoksinya, atau menitip pesan ke rekan yang sedang senggang. Di peta gabungan, staf ruangan tetangga juga terlihat bekerja.
+- **Staf NPC yang bekerja dan sadar**: Doc Towa bekerja di Kasir sesuai tupoksinya (melayani pasien di loket 2 saat antrean ramai, mengambil stok). Saat butuh karaktermu ia datang lewat cutscene, termasuk menyusul ke ruang Lab Racik; keluhan pasien saat kamu di Lab Racik juga dibawakan Doc Towa. Doc Don menjadi pemandu prolog dan tutorial.
 - **24 Data Obat Nyata (12 Pasangan LASA)** di `lib/game/drugs.ts` & **10 Event Random Rumah Sakit** di `lib/game/events.ts` (ditambah event khusus kampanye).
-- **8 Lencana Pencapaian**, **Rincian Skor & Bintang (0–3)**, **Tutorial Interaktif**, **Buku Panduan Cara Main**, serta **Papan Peringkat Top 20**.
-- **Lab Racik**: meracik obat dalam 4 tahap (ambil, takar, aduk, kemas) dengan 8 resep yang terbuka bertahap dan dinilai 1–3 bintang.
-- **Peta gabungan, kamera, dan garis bantu**: semua ruangan terhubung lewat pintu dalam satu peta, dengan notifikasi saat masuk ruangan di luar tupoksi unitmu. Kamera mengikuti karakter, titik cahaya menunjukkan jalan ke tujuan, dan HUD ponsel dirapatkan jadi satu baris di layar di bawah 1024 px.
+- **7 Lencana Pencapaian**, **Rincian Skor & Bintang (0–3)**, **Tutorial Interaktif**, **Buku Panduan Cara Main**, serta **Papan Peringkat Top 20**.
+- **Lab Racik**: resep racikan datang dari pasien di loket Kasir; karakter membuatnya di ruang Lab Racik dalam 4 tahap (ambil, takar, aduk, kemas) dengan 8 resep yang terbuka bertahap dan dinilai 1–3 bintang, lalu menyerahkannya ke pasien di loket.
+- **Peta gabungan, kamera, dan garis bantu**: Kasir dan Lab Racik terhubung lewat satu pintu dalam satu peta, dengan notifikasi saat masuk ruang Lab Racik. Kamera mengikuti karakter, titik cahaya menunjukkan jalan ke tujuan, dan HUD ponsel dirapatkan jadi satu baris di layar di bawah 1024 px.
 - **Akun pemain** (username + password, tanpa email): daftar, masuk, ganti password, dan hapus akun sendiri (butuh password + ketik `HAPUS`; skor di papan peringkat ikut terhapus). Skor global dihitung ulang server dari rincian dan log aksi shift sebelum disimpan. Tamu tetap bisa bermain dengan papan peringkat lokal.
 - **Mode admin** di `/admin`: blokir dan buka blokir akun, ganti username, reset password sementara, hapus skor, ekspor CSV skor, dan log aksi admin. Hanya untuk akun yang terdaftar di tabel `admin_users`.
-- **Kontrol PC & Mobile**: Gerak `W/A/S/D` atau `Panah`, interaksi `E`/`Spasi`/`Enter`, navigasi modal `1–9`/`Panah`, jeda `Esc`/`P`, buku panduan `H`, suara `M`, buka/tutup HP `Q`, buku resep `R` saat meracik, serta ketuk layar sentuh di mode *landscape*.
-- **Mode 7 Hari di Apotek (kampanye)**: pilih mode **7 Hari di Apotek** di langkah Pilih Tingkat Kesulitan. Kamu bekerja 7 hari berturut-turut. Tiap hari punya satu event khusus yang pasti terjadi di jam tertentu, event acak datang makin rapat, dan waktu memilih jawaban makin singkat. Tingkat kesulitan di lobi menjadi titik awal: mulai hari ke-5, kesulitan naik satu tingkat (Mudah menjadi Sedang, Sedang menjadi Sulit; Sulit tetap Sulit tapi event makin padat). Hari yang gagal (game over dini) diulang; hari yang selesai membuka hari berikutnya. Skor papan peringkat dicatat dengan kesulitan yang benar-benar dihadapi hari itu.
+- **Kontrol PC & Mobile**: Gerak `W/A/S/D` atau `Panah`, interaksi `E`/`Spasi`/`Enter`, navigasi modal `1–9`/`Panah`, jeda `Esc`/`P`, buku panduan `H`, suara `M`, buka/tutup HP `Q`, Buku Saku Golongan Obat `R`, buku resep racikan `F` (hanya di ruang Lab Racik), serta ketuk layar sentuh di mode *landscape*.
+- **Mode 7 Hari di Apotek (kampanye), disembunyikan**: sejak iterasi Pemilihan Materi, mode Shift Bebas dan 7 Hari (termasuk pilihan Lanjutkan Game / Game Baru dan Simpan progres kampanye) tidak tampil di menu. Kodenya tetap ada dan bisa dimunculkan lagi dengan `TAMPILKAN_MODE_LAMA = true` di `lib/config.ts`. Bila dinyalakan: pilih mode **7 Hari di Apotek** di langkah Pilih Tingkat Kesulitan. Kamu bekerja 7 hari berturut-turut. Tiap hari punya satu event khusus yang pasti terjadi di jam tertentu, event acak datang makin rapat, dan waktu memilih jawaban makin singkat. Tingkat kesulitan di lobi menjadi titik awal: mulai hari ke-5, kesulitan naik satu tingkat (Mudah menjadi Sedang, Sedang menjadi Sulit; Sulit tetap Sulit tapi event makin padat). Hari yang gagal (game over dini) diulang; hari yang selesai membuka hari berikutnya. Skor papan peringkat dicatat dengan kesulitan yang benar-benar dihadapi hari itu.
 
   | Hari | Tema dan event khusus | Kesulitan (mulai Mudah / Sedang / Sulit) |
   |---|---|---|
@@ -159,20 +166,16 @@ ERD di atas hanya tabel skor awal. Sejak migrasi `0002` sampai `0005`, database 
   - **Komputer lambat**: layar komputer berkedip jingga tidak teratur.
   - **Pasien marah dan rombongan pasien**: rona waspada merah tipis di tepi layar. **KLB diare**: rona waspada lebih kuat.
   - **Inspeksi mutu**: ruangan lebih terang dan dingin. **Hari pertama**: cahaya hangat.
-- **Staf tidak pernah kembar dan tidak menghilang**: satu staf hanya ada di satu tempat. Kiriman untuk Gudang dibawa kurir Unit VAS (Edmin, atau Ezra bila Edmin tidak ada) yang benar-benar mengambil paket di rak Unit VAS, berjalan lewat pintu antar ruangan, menaruhnya di RECEIVING DOCK, lalu pulang ke mejanya. Kiriman baru bisa diperiksa setelah paketnya benar-benar ada di dock. Kiriman pagi sudah ada di dock saat shift dimulai.
-- **Kerja berpasangan Ezra dan Edmin**: Edmin adalah rekan kerja Ezra di Unit VAS. Edmin yang berjalan mengantar kiriman ke RECEIVING DOCK Gudang, sementara Ezra tetap bekerja di Unit VAS. Keduanya selalu hanya ada satu di seluruh peta. Bila sprite Edmin (`edmin-idle.webp` dan `edmin-walk-*.webp` di `public/assets/characters/`) gagal dimuat, Ezra sendiri yang mengantar.
 - **Simpan progres kampanye**: khusus pemain yang sudah masuk akun. Setelah satu hari selesai, progres bisa disimpan manual (tombol di rekap hari atau di HP) atau otomatis bila **Simpan Otomatis** dinyalakan. Saat masuk lagi di perangkat lain, progres diambil dari server. Tamu tetap bisa memainkan kampanye, tetapi progresnya hilang saat halaman ditutup.
 - **HP dalam game**: tombol HP di HUD atau tombol `Q` membuat karakter mengangkat HP (game berhenti sementara selama HP terbuka). Semua fitur ada di satu layar ikon:
-  - **Hubungi Unit**: telepon staf unit lain untuk bantuan (Doc Towa menurunkan Kacau, Kurir Ezra menambah stamina dan tenaga, Suster Ciel menurunkan Kacau dan menambah stamina, Suster Sooda menambah moral dan tenaga, Doc Don menambah moral dan menurunkan Kacau). Ada jeda 75 detik sebelum bisa menelepon lagi.
   - **Catatan**: catatan bebas yang tersimpan di perangkat.
-  - **Resep Aktif**: resep atau pesanan yang sedang dikerjakan, dan **Buku Racik** bila unit punya meja racik.
-  - **Agenda 7 Hari**: peta 7 hari kampanye, kesulitan tiap hari, jam event khusus, dan bintang yang sudah didapat.
-  - **Simpan**: simpan manual dan saklar simpan otomatis.
+  - **Resep Aktif**: resep atau pesanan yang sedang dikerjakan, dan **Buku Racik**.
+  - **Agenda 7 Hari**: peta 7 hari kampanye, kesulitan tiap hari, jam event khusus, dan bintang yang sudah didapat (hanya tampil bila mode lama dinyalakan).
+  - **Simpan**: simpan manual dan saklar simpan otomatis kampanye (hanya tampil bila mode lama dinyalakan).
   - **Peringkat**, **Panduan**, **Tutorial**, **Lencana**, **Akun**, dan **Status** (indikator shift saat ini).
   - Bilah bawah: **Pengaturan**, **Jeda**, **Keluar** ke menu, dan **Tutup**. Profil di atas menampilkan nama dan **ID pemain** (9 digit) yang bisa disalin.
-- **Ruangan bertembok dan berpintu**: sekat antar ruangan digambar sebagai tembok bergaya 3/4 dengan bayangan, dan pintu kayu terbuka sendiri saat karakter atau staf mendekat lalu menutup kembali.
-- **Potret bicara berekspresi**: potret Edmin dan Doc Susi berseragam VAS punya wajah kesal untuk event tertentu (misalnya kiriman menumpuk), dan rekap shift menampilkan potret karaktermu dengan wajah kesal saat game over dini.
-- **Kahoca selalu ceria**: pasien Kahoca tidak pernah marah atau sedih. Pada event pasien marah dan resep tanpa tanda tangan, teksnya diganti versi Kahoca yang penasaran dan senang, sedangkan efek pilihannya sama.
+- **Ruangan bertembok dan berpintu**: sekat antara Kasir dan Lab Racik digambar sebagai tembok bergaya 3/4 dengan bayangan, dan pintu kayu terbuka sendiri saat karakter atau staf mendekat lalu menutup kembali.
+- **Kahoca selalu ceria**: pasien Kahoca tidak pernah marah atau sedih. Pada event pasien marah, telepon soal insulin pen, dan resep tanpa tanda tangan, teksnya diganti versi Kahoca yang penasaran dan senang, sedangkan efek pilihannya sama.
 - **Aset ringan**: sprite dan potret dikompres dengan palet warna terbatas, total sekitar 2.000 KB (batas uji 3.600 KB).
 
 ---
@@ -329,10 +332,11 @@ app/
   api/scores/  api/progress/           # skor (token shift HMAC) dan progres resep
   api/auth/  api/admin/                # akun dan mode admin
   api/kampanye/                        # muat dan simpan progres Mode 7 Hari (akun)
-components/                            # UI React: menu, atur shift, HUD, HP, Lab Racik, Akun, Admin, kontrol sentuh, dll.
+components/                            # UI React: menu, Atur Permainan, Materi Terpilih, Buku Saku, HUD, HP, Lab Racik, Akun, Admin, kontrol sentuh, dll.
 lib/
-  game/        # engine kanvas, kamera, garis bantu, A*, stat, skor, racik, resep, kampanye, suasana, tembok & pintu, kerja berpasangan, potret, input, audio, data obat & event
-  game/roles/  # aturan tiap unit: kasir, gudang, rawat inap, VAS, packing
+  data/        # materi.ts: data materi penggolongan obat, golongan Buku Saku, tanda P No. 1–6, sumber
+  game/        # engine kanvas, kamera, garis bantu, A*, stat, skor, racik, resep, kampanye, suasana, tembok & pintu, potret, input, audio, data obat & event
+  game/roles/  # denah & aturan ruangan: kasir (utama) dan lab-racik (ruang pendukung)
   auth/        # aturan username/password, sesi cookie, rute akun, penyedia Supabase & memori
   admin/       # rute dan token mode admin
   skor/        # rute skor dan token shift

@@ -42,8 +42,9 @@ async function bukaLabDenganPesanan(page: Page): Promise<string> {
 }
 
 async function bukaSaku(page: Page, isMobile: boolean) {
-  if (isMobile) await page.locator('[data-ui="tombol-buku-saku-lab"]').click();
-  else await page.keyboard.press("KeyR");
+  // Panel resep di Meja Racik: tombol (sentuh) atau F (keyboard). R kini membuka Buku Saku Golongan Obat.
+  if (isMobile) await page.locator('[data-ui="tombol-buku-resep-lab"]').click();
+  else await page.keyboard.press("KeyF");
   await expect(page.locator('[data-ui="panel-saku"]')).toBeVisible();
 }
 

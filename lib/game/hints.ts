@@ -92,8 +92,7 @@ function randomBetween(min: number, max: number): number {
 function computeStationVisualTopOverhang(kind: RoomStation["kind"]): number {
   if (kind === "fridge") return 28;
   if (kind === "shelf") return 22;
-  if (kind === "trolley") return 18;
-  if (kind === "counter" || kind === "window" || kind === "pantry") return 10;
+  if (kind === "counter" || kind === "pantry") return 10;
   return 8;
 }
 

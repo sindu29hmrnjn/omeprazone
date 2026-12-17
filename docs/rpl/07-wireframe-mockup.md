@@ -1,6 +1,8 @@
 # 07. Wireframe dan Mockup
 
-> **Catatan:** tampilan bisa berubah. Layar 01–08 di Figma disusun dari kode commit `51922f7` (13 Desember 2026). Layar 09–18 ditambahkan pada 15 Desember 2026 dari kode commit `cdcb38c` di bagian **OMZ Mockup · Fitur baru (14–15 Des)**, di bawah mockup lama pada halaman Mockup. Isinya: atur shift empat langkah (Nama, Karakter, Tempat Kerja, Kesulitan) dengan layar Bersiap, Mode 7 Hari beserta rekap hari dan simpan progres, HP dalam game, suasana listrik padam dengan senter, seragam per tempat kerja, tembok miring dan pintu, Ezra dan Edmin, serta potret berekspresi. Layar 03 lama tetap ada dan diberi tanda versi lama. Layar baru hanya ada di halaman Mockup, belum ada versi wireframe abu-abunya. Yang belum ada di Figma: peta gabungan, staf NPC yang bekerja, tirai transisi tutorial, hapus akun, tombol admin baru (Ganti nama, Reset password, Unduh CSV), HUD ponsel satu baris berikon dari commit `2c8c67c` (layar 08 masih versi dua baris), serta fitur yang masuk main setelah 15 Desember 2026: cutscene pengenalan dua tahap, Buku Resep di HP yang terbuka bertahap, petunjuk racik obat per langkah, pilihan Lanjutkan Game atau Game Baru setelah masuk akun, panel bantuan saat game macet, dan menu Status di HP. Tampilan teks isi juga sudah berganti ke font sans-serif bawaan sistem dengan jarak kelipatan 4 px, sedangkan Figma masih memakai Pixelify Sans untuk semua teks. Acuan tampilan terbaru tetap kode dan uji tata letak (`tests/layout/layout.spec.ts`).
+> **Catatan:** tampilan bisa berubah. Layar 01–08 di Figma disusun dari kode commit `51922f7` (13 Desember 2026). Layar 09–18 ditambahkan pada 15 Desember 2026 dari kode commit `cdcb38c` di bagian **OMZ Mockup · Fitur baru (14–15 Des)**, di bawah mockup lama pada halaman Mockup. Isinya: atur shift empat langkah (Nama, Karakter, Tempat Kerja, Kesulitan) dengan layar Bersiap, Mode 7 Hari beserta rekap hari dan simpan progres, HP dalam game, suasana listrik padam dengan senter, seragam per tempat kerja, tembok miring dan pintu, Ezra dan Edmin, serta potret berekspresi. Layar 03 lama tetap ada dan diberi tanda versi lama. Layar baru hanya ada di halaman Mockup, belum ada versi wireframe abu-abunya. Yang belum ada di Figma: peta gabungan, staf NPC yang bekerja, tirai transisi tutorial, hapus akun, tombol admin baru (Ganti nama, Reset password, Unduh CSV), HUD ponsel satu baris berikon dari commit `2c8c67c` (layar 08 masih versi dua baris), serta fitur yang masuk main setelah 15 Desember 2026: cutscene pengenalan dua tahap, Buku Resep di HP yang terbuka bertahap, petunjuk racik obat per langkah, pilihan Lanjutkan Game atau Game Baru setelah masuk akun, panel bantuan saat game macet, dan menu Status di HP. Tampilan teks isi juga sudah berganti ke font sans-serif bawaan sistem dengan jarak kelipatan 4 px. Sejak iterasi Pemilihan Materi (17 Desember 2026), tombol, angka HUD, kotak isian, dan tulisan di kanvas peta juga memakai huruf bawaan sistem agar mudah dibaca; Pixelify Sans tidak dimuat lagi, dan huruf piksel Silkscreen hanya dipakai untuk judul besar (logo menu, layar muat, judul Atur Permainan). Figma masih memakai Pixelify Sans untuk semua teks. Acuan tampilan terbaru tetap kode dan uji tata letak (`tests/layout/layout.spec.ts`).
+
+> **Iterasi Dua Ruangan (17 Desember 2026):** game kini hanya punya ruang Kasir dan ruang Lab Racik. Beberapa layar Figma di bawah menggambarkan fitur yang sudah dihapus atau berubah dan belum digambar ulang: layar 11 (pilih tempat kerja) dihapus karena tempat kerja selalu Kasir, atur shift kini tiga langkah (Nama, Karakter, Kesulitan), aplikasi Hubungi Unit di layar 15 dihapus, seragam VAS di layar 17 tidak dipakai lagi, dan adegan Ezra dan Edmin di layar 18 dihapus. Acuan tampilan tetap kode.
 
 **File Figma:** [OmepraZone - Wireframe & Mockup](https://www.figma.com/design/YW8wMzk0rNxUUY33CWeWwq)
 
@@ -9,7 +11,7 @@ Wireframe dan mockup dibuat di Figma karena gambar desain tidak bisa ditulis lan
 | Halaman Figma | Isi |
 |---|---|
 | **Wireframe (low-fi)** | kotak abu-abu yang menunjukkan tata letak dan isi tiap layar, tanpa warna atau gaya |
-| **Mockup (piksel pastel)** | tampilan berwarna dengan token warna `--px-*` dari `app/globals.css` dan font Pixelify Sans serta Silkscreen seperti `app/layout.tsx` |
+| **Mockup (piksel pastel)** | tampilan berwarna dengan token warna `--px-*` dari `app/globals.css` dan font Pixelify Sans serta Silkscreen (di kode kini hanya Silkscreen untuk judul besar, teks lain huruf bawaan sistem; lihat `app/layout.tsx`) |
 
 Ukuran bingkai 960×540, sama dengan ukuran logis kanvas game (`lib/game/balance.ts`), kecuali layar ponsel 844×390. Teks label diambil dari `lib/i18n/id.ts`; angka dan nama pemain hanya contoh.
 
@@ -24,16 +26,16 @@ Ukuran bingkai 960×540, sama dengan ukuran logis kanvas game (`lib/game/balance
 | 06 | Akun: daftar | username, password, meter kekuatan, tombol daftar | `components/AkunPanel.tsx` |
 | 07 | Panel admin | daftar akun dan skor, blokir, buka blokir, hapus skor, kunci mode admin | `components/AdminPanel.tsx` |
 | 08 | Bermain di ponsel (844×390) | HUD, joystick, tombol Jeda, Cara main, Resep, Aksi | `components/GameHud.tsx`, `TouchControls.tsx` |
-| 09 | Atur shift 1: Nama | nama wajib, password opsional, penanda empat langkah | `components/ShiftSetup.tsx` |
+| 09 | Atur shift 1: Nama | nama wajib, password opsional, penanda empat langkah (kode sekarang: tiga langkah) | `components/ShiftSetup.tsx` |
 | 10 | Atur shift 2: Karakter | Perempuan (Doc Susi) atau Laki-laki (Doc Sensei) | `components/ShiftSetup.tsx` |
-| 11 | Atur shift 3: Tempat Kerja | Loket Kasir, Rawat Inap, Gudang, Unit VAS, Packing, dengan seragam masing-masing | `components/ShiftSetup.tsx`, `lib/game/balance.ts` |
-| 12 | Atur shift 4: Kesulitan dan Mode 7 Hari | Mudah, Sedang, Sulit, panjang shift, pilihan Mode 7 Hari | `components/ShiftSetup.tsx` |
+| 11 | Atur shift 3: Tempat Kerja (sudah dihapus) | pilihan tempat kerja beserta seragamnya; kini tempat kerja selalu Kasir | `components/ShiftSetup.tsx`, `lib/game/balance.ts` |
+| 12 | Atur shift 4: Kesulitan dan Mode 7 Hari (kode sekarang: langkah 3) | Mudah, Sedang, Sulit, panjang shift, pilihan Mode 7 Hari | `components/ShiftSetup.tsx` |
 | 13 | Layar Bersiap | potret karakter, unit tugas, tiga tugas, bilah muat | `components/ShiftSetup.tsx` (bagian `LayarBersiap`) |
 | 14 | Rekap hari (Mode 7 Hari) | lulus atau gagal, skor hari, simpan progres, lanjut ke hari berikutnya | `components/ShiftRecapModal.tsx` |
-| 15 | HP dalam game (tombol Q) | beranda HP dengan 12 aplikasi, aplikasi Hubungi Unit | `components/PonselGame.tsx` |
+| 15 | HP dalam game (tombol Q) | beranda HP dengan aplikasi; aplikasi Hubungi Unit sudah dihapus | `components/PonselGame.tsx` |
 | 16 | Suasana listrik padam | ruangan gelap, sorot senter di sekitar pemain, lemari pendingin tetap menyala | `lib/game/suasana.ts` |
-| 17 | Seragam, tembok miring, pintu | tembok 3/4 dengan bayangan, pintu kayu buka tutup, seragam Doc dan VAS | `lib/game/tembok-ruang.ts`, `lib/game/pintu-ruang.ts` |
-| 18 | Ezra dan Edmin, potret ekspresi | adegan Kardus Kiriman Menumpuk, potret biasa dan kesal | `components/EventCutscene.tsx`, `lib/game/pasangan-kerja.ts`, `lib/game/potret.ts` |
+| 17 | Seragam, tembok miring, pintu | tembok 3/4 dengan bayangan, pintu kayu buka tutup, seragam Doc (seragam VAS tidak dipakai lagi) | `lib/game/tembok-ruang.ts`, `lib/game/pintu-ruang.ts` |
+| 18 | Ezra dan Edmin, potret ekspresi (sudah dihapus) | adegan Kardus Kiriman Menumpuk, potret biasa dan kesal | `components/EventCutscene.tsx`, `lib/game/potret.ts` |
 
 ## Siapa yang bisa membuka file Figma
 File ini ada di draf akun Figma pemilik proyek. Pengaturan berbagi belum diubah, jadi saat ini hanya pemilik akun dan orang yang diundang yang bisa membukanya. Pemilik bisa mengubahnya lewat tombol **Share** di Figma.

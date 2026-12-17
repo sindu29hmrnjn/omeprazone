@@ -8,7 +8,7 @@ import type {
   ActiveGameplayModal,
   GameplayModalAction,
 } from "@/lib/game/gameplay-types";
-import { isConfirmCode, parseDigitCode } from "@/lib/game/input";
+import { isConfirmCode, parseDigitCode, TOMBOL_BUKU_RESEP } from "@/lib/game/input";
 import {
   bahanSedangDitakar,
   batasTakar,
@@ -18,7 +18,6 @@ import {
   reduksiRacik,
   type StateRacik,
   type TahapRacik,
-  targetBahan,
 } from "@/lib/game/racik";
 import {
   ambilResep,
@@ -101,13 +100,13 @@ export function LabRacikModal({
   const difficulty = useGameStore((s) => s.selectedDifficulty);
   const toggleHpOpen = useGameStore((s) => s.toggleHpOpen);
   const [state, kirim] = useReducer(reduksiRacik, modal.resepId, (id) =>
-    buatStateRacik(id, Math.random, modal.kali),
+    buatStateRacik(id, Math.random),
   );
   const [sakuTerbuka, setSakuTerbuka] = useState(false);
   const resep = ambilResep(state.resepId);
   const resepDibuka = modal.resepTerbuka.includes(state.resepId);
   const ditakar = bahanSedangDitakar(state);
-  const targetDitakar = ditakar ? targetBahan(ditakar, state.kali) : 0;
+  const targetDitakar = ditakar ? ditakar.target : 0;
 
   const intervalAduk = useRef<number | null>(null);
   const hentikanAduk = useCallback(() => {
@@ -157,7 +156,7 @@ export function LabRacikModal({
   useEffect(() => {
     kunciRef.current = (code) => {
       const digit = parseDigitCode(code);
-      if (code === "KeyR") {
+      if (code === TOMBOL_BUKU_RESEP) {
         setSakuTerbuka((v) => !v);
         return true;
       }
@@ -312,14 +311,6 @@ export function LabRacikModal({
             <div className="min-w-0">
               <h2 className="truncate text-sm font-bold">
                 {t.judulLab}: {resep.nama}
-                {state.kali > 1 ? (
-                  <span
-                    data-ui="label-grosir"
-                    className="ml-1 border border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-1 text-xs text-[var(--px-ink)]"
-                  >
-                    {formatTeks(t.grosirLabel, { kali: state.kali })}
-                  </span>
-                ) : null}
               </h2>
               <p className="truncate text-xs text-[#DDD3EC]">
                 {formatTeks(t.untuk, {
@@ -345,7 +336,7 @@ export function LabRacikModal({
             <PixelButton
               variant={sakuTerbuka ? "primary" : "secondary"}
               selected={sakuTerbuka}
-              data-ui="tombol-buku-saku-lab"
+              data-ui="tombol-buku-resep-lab"
               aria-pressed={sakuTerbuka}
               onClick={() => setSakuTerbuka((v) => !v)}
               className="min-h-11"
@@ -427,24 +418,12 @@ export function LabRacikModal({
               {progresTahap ? (
                 <span
                   data-ui="progres-tahap"
-                  className="font-pixel-num shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]"
+                  className="font-angka shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]"
                 >
                   {progresTahap}
                 </span>
               ) : null}
             </div>
-
-            {state.kali > 1 && state.tahap === "takar" && ditakar ? (
-              <p
-                data-ui="petunjuk-grosir"
-                className="border-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]"
-              >
-                {formatTeks(t.grosirPetunjuk, {
-                  kali: state.kali,
-                  toleransi: ditakar.toleransi,
-                })}
-              </p>
-            ) : null}
 
             {pesan ? (
               <p
@@ -505,7 +484,7 @@ export function LabRacikModal({
                     </span>
                     <span
                       data-ui="takaran-terkini"
-                      className="font-pixel-num text-base font-bold text-[var(--px-slate)]"
+                      className="font-angka text-base font-bold text-[var(--px-slate)]"
                     >
                       {formatTeks(t.takaranTerkini, {
                         nilai: nilaiSekarang,
@@ -633,7 +612,7 @@ export function LabRacikModal({
                       })}
                     </span>
                   </p>
-                  <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-paper)] px-2 py-1 text-xs font-bold">
+                  <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-paper)] px-2 py-1 text-xs font-bold">
                     {Math.round(state.homogen * 100)}% / 100%
                   </span>
                 </div>
@@ -888,13 +867,13 @@ function TahapAmbil({
                 }
                 size={16}
               />
-              <span className="font-pixel-num text-xs">{i + 1}.</span>
+              <span className="font-angka text-xs">{i + 1}.</span>
               <span className="min-w-0 flex-1 text-xs leading-tight [overflow-wrap:anywhere]">
                 {namaBahan(bahan)}
               </span>
               {dibutuhkan && !sudah ? (
                 <span
-                  className={`font-pixel-num shrink-0 border border-[var(--px-ink)] px-1 text-xs font-bold ${
+                  className={`font-angka shrink-0 border border-[var(--px-ink)] px-1 text-xs font-bold ${
                     giliranSekarang
                       ? "px-sorot bg-[var(--px-gold-hi)] text-[var(--px-ink)]"
                       : "bg-[var(--px-sterile)] text-[var(--px-ink)]"

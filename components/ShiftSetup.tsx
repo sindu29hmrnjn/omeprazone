@@ -9,9 +9,7 @@ import {
   DIFFICULTY_SCORE_MULTIPLIER,
   getEstimatedShiftRealMinutes,
   JENIS_KELAMIN_KARAKTER,
-  ROLE_IDS,
   SHIFT_LENGTH_IDS,
-  SKIN_PER_PERAN,
   spritePemain,
 } from "@/lib/game/balance";
 import {
@@ -40,18 +38,17 @@ import {
   PixelButton,
   PixelIcon,
   PixelSegmentedBar,
-  RoleAssetSprite,
 } from "./ui/PixelUI";
 
-type LangkahSetup = 0 | 1 | 2 | 3;
-const JUMLAH_LANGKAH = 4;
+type LangkahSetup = 0 | 1 | 2;
+const JUMLAH_LANGKAH = 3;
 /** Lama minimum layar "Bersiap" (ms) agar daftar tugas sempat terbaca; dipersingkat saat uji e2e. */
 const DURASI_BERSIAP_MS = { normal: 1600, e2e: 150 } as const;
 
 /**
  * Alur sebelum shift: (1) isi nama (opsional buat akun dengan password) → (2) pilih karakter
- * perempuan/laki-laki → (3) pilih tempat bekerja → (4) pilih kesulitan & durasi (serta mode
- * 7 hari) → layar "Bersiap" dengan daftar tugas & bilah muat → stage.
+ * perempuan/laki-laki → (3) pilih kesulitan & durasi (serta mode 7 hari) → layar "Bersiap"
+ * dengan daftar tugas & bilah muat → stage. Tempat kerja selalu Kasir (jas putih).
  */
 export function ShiftSetup() {
   const locale = useGameStore((s) => s.locale);
@@ -63,7 +60,6 @@ export function ShiftSetup() {
   const selectedShiftLength = useGameStore((s) => s.selectedShiftLength);
 
   const setSelectedCharacter = useGameStore((s) => s.setSelectedCharacter);
-  const setSelectedRole = useGameStore((s) => s.setSelectedRole);
   const setSelectedDifficulty = useGameStore((s) => s.setSelectedDifficulty);
   const setSelectedShiftLength = useGameStore((s) => s.setSelectedShiftLength);
   const startShiftSession = useGameStore((s) => s.startShiftSession);
@@ -123,7 +119,7 @@ export function ShiftSetup() {
     return (
       <LayarBersiap
         namaPemain={sanitizeClientPlayerName(namaPemain) || infoKarakter.name}
-        spriteId={spritePemain(selectedCharacter, selectedRole)}
+        spriteId={spritePemain(selectedCharacter)}
         unit={activeRoleInfo.name}
         tugas={ds.tugasPeran[selectedRole]}
         teks={ds}
@@ -217,12 +213,12 @@ export function ShiftSetup() {
                       : "bg-[var(--px-slate)] text-[var(--px-paper)]"
                 }`}
               >
-                <span className="font-pixel-num">{i + 1}</span>
+                <span className="font-angka">{i + 1}</span>
                 <span className="max-sm:hidden">{nama}</span>
               </li>
             ))}
           </ol>
-          <span className="font-pixel-num text-xs font-bold text-[var(--px-ink)]">08:00–17:00</span>
+          <span className="font-angka text-xs font-bold text-[var(--px-ink)]">08:00–17:00</span>
         </header>
 
         {langkah === 0 ? (
@@ -282,65 +278,6 @@ export function ShiftSetup() {
         ) : null}
 
         {langkah === 2 ? (
-          <section data-ui="langkah-tempat" className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="flex items-center gap-2 text-base font-bold text-[var(--px-ink)] sm:text-lg">
-                  <PixelIcon name="rx" size={20} />
-                  <span>{ds.pilihTempatJudul}</span>
-                </h2>
-                <p className="text-sm text-[var(--px-ink-muted)]">{ds.pilihTempatHint}</p>
-              </div>
-              <span className="border-2 border-[var(--px-ink)] bg-[var(--px-slate)] px-2 py-1 text-xs font-bold text-[var(--px-paper)]">
-                {selectedRole === "kasir" ? ds.phaseNoticeKasir : ds.phaseNoticeSimple}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-              {ROLE_IDS.map((roleId) => {
-                const info = dict.roles[roleId];
-                return (
-                  <PixelButton
-                    key={roleId}
-                    variant="secondary"
-                    selected={selectedRole === roleId}
-                    onClick={() => setSelectedRole(roleId)}
-                    data-peran={roleId}
-                    className="h-full"
-                  >
-                    <span className="flex w-full flex-col items-center gap-1 py-1">
-                      <CharacterSpritePreview
-                        spriteId={spritePemain(selectedCharacter, roleId)}
-                        sizePx={72}
-                        motion={selectedRole === roleId ? "walk-down" : "idle"}
-                      />
-                      <span className="flex items-center gap-1 text-sm font-bold">
-                        <RoleAssetSprite role={roleId} />
-                        <span className="break-words whitespace-normal">{info.name}</span>
-                      </span>
-                      <span className="text-xs font-bold text-[var(--px-wood)]">
-                        {ds.seragam[SKIN_PER_PERAN[roleId]]}
-                      </span>
-                    </span>
-                  </PixelButton>
-                );
-              })}
-            </div>
-            <div className="px-inset flex items-start gap-2 p-2">
-              <RoleAssetSprite role={selectedRole} className="mt-1" />
-              <div className="min-w-0 flex-1">
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[var(--px-ink)]">{activeRoleInfo.name}</span>
-                  <span className="border border-[var(--px-ink)] bg-[var(--px-mint)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
-                    {activeRoleInfo.badge}
-                  </span>
-                </div>
-                <p className="text-sm leading-relaxed text-[var(--px-ink-muted)]">{activeRoleInfo.desc}</p>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {langkah === 3 ? (
           <section data-ui="langkah-kesulitan" className="flex flex-col gap-2">
             <h2 className="flex items-center gap-2 text-base font-bold text-[var(--px-ink)] sm:text-lg">
               <PixelIcon name="kacau" size={20} />
@@ -450,7 +387,7 @@ export function ShiftSetup() {
                       >
                         <span className="flex flex-col items-start leading-tight">
                           <span>{info.name}</span>
-                          <span className="font-pixel-num text-xs text-[var(--px-wood)]">
+                          <span className="font-angka text-xs text-[var(--px-wood)]">
                             ×{mult}
                           </span>
                         </span>
@@ -486,7 +423,7 @@ export function ShiftSetup() {
                       >
                         <span className="flex flex-col items-start leading-tight">
                           <span>{info.name}</span>
-                          <span className="font-pixel-num text-xs text-[var(--px-slate)]">
+                          <span className="font-angka text-xs text-[var(--px-slate)]">
                             ~{estMin}m
                           </span>
                         </span>
@@ -511,13 +448,13 @@ export function ShiftSetup() {
               </span>
               <span className="flex items-center justify-between gap-1">
                 <span className="text-[var(--px-sterile-shad)]">{ds.difficultyLabel}:</span>
-                <span className="font-pixel-num font-bold text-[var(--px-gold)]">
+                <span className="font-angka font-bold text-[var(--px-gold)]">
                   {dict.difficulties[tingkatShift].name} (×{activeMult})
                 </span>
               </span>
               <span className="flex items-center justify-between gap-1">
                 <span className="text-[var(--px-sterile-shad)]">{ds.ringkasanEstimasi}:</span>
-                <span className="font-pixel-num font-bold text-[var(--px-paper)]">
+                <span className="font-angka font-bold text-[var(--px-paper)]">
                   {modeKampanye && hariKini
                     ? formatTeks(k.hariDari, { n: hariKini })
                     : formatTeks(ds.estimatedRealTime, { minutes: activeEstMin })}
@@ -571,7 +508,7 @@ export function ShiftSetup() {
   );
 }
 
-type TeksSetup = ReturnType<typeof ambilTeks>["setup"];
+export type TeksSetup = ReturnType<typeof ambilTeks>["setup"];
 
 /** Langkah 1: nama pemain wajib; password opsional untuk sekalian membuat akun. */
 function LangkahNama({
@@ -690,8 +627,11 @@ function LangkahNama({
   );
 }
 
-/** Layar "Bersiap" sebelum masuk stage: karakter berseragam, daftar tugas, dan bilah muat. */
-function LayarBersiap({
+/**
+ * Layar "Bersiap" sebelum masuk stage: karakter berseragam, daftar tugas, dan bilah muat.
+ * Dipakai juga oleh alur Pemilihan Materi (`AturPermainan`).
+ */
+export function LayarBersiap({
   namaPemain,
   spriteId,
   unit,
@@ -773,7 +713,7 @@ function LayarBersiap({
           <ol className="space-y-1 text-sm text-[var(--px-ink)]">
             {tugas.map((t, i) => (
               <li key={t} className="flex items-start gap-2">
-                <span className="font-pixel-num shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] px-1 text-xs font-bold">
+                <span className="font-angka shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] px-1 text-xs font-bold">
                   {i + 1}
                 </span>
                 <span>{t}</span>
@@ -785,7 +725,7 @@ function LayarBersiap({
           <PixelSegmentedBar value={progres} max={100} segments={20} fillHex="var(--px-mint)" hiHex="var(--px-mint-hi)" heightPx={12} />
           <div className="mt-1 flex justify-between text-xs font-bold text-[var(--px-paper)]">
             <span>{siap ? teks.bersiapSiap : teks.bersiapMemuat}</span>
-            <span className="font-pixel-num">{progres}%</span>
+            <span className="font-angka">{progres}%</span>
           </div>
         </div>
       </m.div>

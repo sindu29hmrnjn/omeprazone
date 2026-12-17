@@ -7,7 +7,6 @@ import {
   useState,
 } from "react";
 import { playUiSfx, type UiSfxCue } from "@/lib/game/audio";
-import type { RoleId } from "@/lib/game/balance";
 import { useGameStore } from "@/lib/store/game-store";
 
 export type PixelIconName =
@@ -162,80 +161,6 @@ export function HospitalCrestSprite({
         backgroundRepeat: "no-repeat",
         backgroundSize: `${sheetPx}px ${sheetPx}px`,
         backgroundPosition: `-${sx}px -${sy}px`,
-      }}
-    />
-  );
-}
-
-/**
- * Sprite item khas tiap unit instalasi farmasi (`Rx`, Kardus FEFO, Troli Bangsal, Mobil Drive-Thru, APD).
- */
-export function RoleAssetSprite({
-  role,
-  className = "",
-}: {
-  role: RoleId;
-  className?: string;
-}) {
-  if (role === "kasir") {
-    return (
-      <span
-        aria-hidden="true"
-        className={`pixel-art inline-block h-8 w-8 shrink-0 bg-no-repeat ${className}`}
-        style={{
-          backgroundImage: 'url("/assets/items/prescription-slip.png")',
-          backgroundSize: "32px 32px",
-        }}
-      />
-    );
-  }
-  if (role === "gudang") {
-    return (
-      <span
-        aria-hidden="true"
-        className={`pixel-art inline-block h-8 w-8 shrink-0 bg-no-repeat ${className}`}
-        style={{
-          backgroundImage: 'url("/assets/items/parcel-box.png")',
-          backgroundSize: "64px 32px",
-          backgroundPosition: "0px 0px",
-        }}
-      />
-    );
-  }
-  if (role === "rawat_inap") {
-    return (
-      <span
-        aria-hidden="true"
-        className={`pixel-art inline-block h-8 w-8 shrink-0 bg-no-repeat ${className}`}
-        style={{
-          backgroundImage: 'url("/assets/items/pharmacy-trolley.png")',
-          backgroundSize: "64px 32px",
-          backgroundPosition: "-32px 0px",
-        }}
-      />
-    );
-  }
-  if (role === "vas") {
-    return (
-      <span
-        aria-hidden="true"
-        className={`pixel-art inline-block h-8 w-10 shrink-0 bg-no-repeat ${className}`}
-        style={{
-          backgroundImage: 'url("/assets/npc/drive-thru-car.png")',
-          backgroundSize: "128px 32px",
-          backgroundPosition: "0px 0px",
-        }}
-      />
-    );
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className={`pixel-art inline-block h-8 w-8 shrink-0 bg-no-repeat ${className}`}
-      style={{
-        backgroundImage: 'url("/assets/items/ppe-kit.png")',
-        backgroundSize: "128px 32px",
-        backgroundPosition: "-32px 0px",
       }}
     />
   );
@@ -398,7 +323,7 @@ export function PixelVolumeControl({
         aria-label={decreaseLabel}
         disabled={clamped <= 0}
         onClick={() => commit(clamped - 10)}
-        className="font-pixel-num px-2 text-sm"
+        className="font-angka px-2 text-sm"
       >
         <span>-</span>
       </PixelButton>
@@ -437,7 +362,7 @@ export function PixelVolumeControl({
         aria-label={increaseLabel}
         disabled={clamped >= 100}
         onClick={() => commit(clamped + 10)}
-        className="font-pixel-num px-2 text-sm"
+        className="font-angka px-2 text-sm"
       >
         <span>+</span>
       </PixelButton>

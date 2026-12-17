@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * HP dalam game: semua fitur bisa dibuka dari satu layar (hubungi unit, catatan, resep aktif,
+ * HP dalam game: semua fitur bisa dibuka dari satu layar (catatan, resep aktif,
  * agenda 7 hari, simpan progres, peringkat, panduan, pengaturan, dan lain-lain).
  * Saat HP terbuka, waktu shift berhenti seperti menu jeda; karakter di kanvas mengangkat HP.
  * Ikon digambar sendiri sebagai piksel 9x9 agar serasi dengan gaya OmepraZone.
@@ -13,10 +13,8 @@ import {
   KAMPANYE_BALANCE,
   PONSEL_BALANCE,
   SHIFT_CLOCK_BALANCE,
-  STAFF_CHARACTER_IDS,
-  type StaffCharacterId,
 } from "@/lib/game/balance";
-import type { HasilBantuanUnit } from "@/lib/game/engine";
+import { TAMPILKAN_MODE_LAMA } from "@/lib/config";
 import { aturanHari, hariBerjalan, type NomorHari, totalBintang, totalSkor } from "@/lib/game/kampanye";
 import { playUiSfx } from "@/lib/game/audio";
 import { ambilTeks, formatTeks } from "@/lib/teks";
@@ -26,7 +24,6 @@ import { useKampanyeStore } from "@/lib/store/kampanye-store";
 const KUNCI_CATATAN = "fc_catatan_ponsel_v1";
 
 type Aplikasi =
-  | "kontak"
   | "catatan"
   | "resep"
   | "bukuResep"
@@ -42,13 +39,11 @@ type Aplikasi =
   | "jeda"
   | "keluar";
 
-type Tampilan = "beranda" | "kontak" | "catatan" | "resep" | "agenda" | "simpan" | "status" | "konfirmasi_tutorial" | "konfirmasi_keluar";
+type Tampilan = "beranda" | "catatan" | "resep" | "agenda" | "simpan" | "status" | "konfirmasi_tutorial" | "konfirmasi_keluar";
 
 export interface PonselGameProps {
   onAngkat: () => void;
   onTurunkan: () => void;
-  hubungiUnit: (staf: StaffCharacterId) => HasilBantuanUnit;
-  sisaJedaBantuan: () => Record<StaffCharacterId, number>;
   onBukaBukuResep: () => void;
   onJeda: () => void;
   onKeluar: () => void;
@@ -67,7 +62,6 @@ const WARNA: Record<string, string> = {
 };
 
 const PETA_IKON: Record<Aplikasi, readonly string[]> = {
-  kontak: [".........", ".kk......", ".kwk.....", ".kwk.....", "..kwk....", "...kwk.kk", "....kwkwk", ".....kwwk", "......kk."],
   catatan: [".kkkkkkk.", ".kwwwwwk.", ".kwkkkwk.", ".kwwwwwk.", ".kwkkkwk.", ".kwwwwwk.", ".kwkkwwk.", ".kwwwwwk.", ".kkkkkkk."],
   resep: [".kkkkkk..", ".kwwwwwk.", ".kwkkwwk.", ".kwkwkwk.", ".kwkkwwk.", ".kwkwkwk.", ".kwkwwkk.", ".kwwwwwk.", ".kkkkkkk."],
   bukuResep: [".........", ".kkkkkkk.", ".krrrrrk.", ".krwwwrk.", ".krrrrrk.", ".krrrrrk.", ".krrrrrk.", ".kwwwwwk.", ".kkkkkkk."],
@@ -85,7 +79,6 @@ const PETA_IKON: Record<Aplikasi, readonly string[]> = {
 };
 
 const LATAR_APL: Record<Aplikasi, string> = {
-  kontak: "#c6f3b8",
   catatan: "#fff0a0",
   resep: "#dcefff",
   bukuResep: "#ffd3ec",
@@ -210,7 +203,6 @@ export function PonselGame(props: PonselGameProps) {
   const bukaAplikasi = (a: Aplikasi) => {
     playUiSfx("panel_open", sfxVolume);
     switch (a) {
-      case "kontak":
       case "catatan":
       case "resep":
       case "agenda":
@@ -251,12 +243,11 @@ export function PonselGame(props: PonselGameProps) {
   };
 
   const daftarApl: readonly Aplikasi[] = [
-    "kontak",
     "catatan",
     "resep",
     ...(hud.adaLabRacik ? (["bukuResep"] as const) : []),
-    "agenda",
-    "simpan",
+    // Agenda 7 Hari & Simpan hanya untuk mode kampanye, yang disembunyikan bersama mode lama
+    ...(TAMPILKAN_MODE_LAMA ? (["agenda", "simpan"] as const) : []),
     "peringkat",
     "panduan",
     "tutorial",
@@ -303,7 +294,7 @@ export function PonselGame(props: PonselGameProps) {
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[0.9rem] border-2 border-[var(--px-ink)] bg-gradient-to-b from-[var(--px-latar-atas)] to-[var(--px-sterile)] text-[var(--px-ink)]">
           {/* Baris status */}
           <div className="flex shrink-0 items-center justify-between bg-[var(--px-ink)] px-3 py-1 text-[11px] font-bold text-[var(--px-paper)]">
-            <span className="font-pixel-num">{formatJam(hud.clockMinutes)}</span>
+            <span className="font-angka">{formatJam(hud.clockMinutes)}</span>
             <span>{cuaca}</span>
             <span className="flex items-end gap-1" aria-label={t.sinyal}>
               {[3, 5, 7, 9].map((h) => (
@@ -382,7 +373,6 @@ export function PonselGame(props: PonselGameProps) {
                     >
                       ‹ {t.kembali}
                     </button>
-                    {tampilan === "kontak" && <AplKontak {...props} />}
                     {tampilan === "catatan" && <AplCatatan />}
                     {tampilan === "resep" && (
                       <AplResep
@@ -464,56 +454,6 @@ function useTeks() {
 
 function Kartu({ children }: { children: React.ReactNode }) {
   return <div className="rounded-lg border-2 border-[var(--px-ink)] bg-[var(--px-paper)] p-2 text-xs">{children}</div>;
-}
-
-function AplKontak({ hubungiUnit, sisaJedaBantuan }: PonselGameProps) {
-  const d = useTeks();
-  const t = d.ponsel.kontak;
-  const [jeda, setJeda] = useState(() => sisaJedaBantuan());
-  const [pesan, setPesan] = useState<string | null>(null);
-
-  return (
-    <>
-      <h3 className="text-sm font-bold">{t.judul}</h3>
-      <p className="text-[11px] text-[var(--px-ink-muted)]">{t.ringkas}</p>
-      {pesan ? (
-        <p role="status" className="rounded border-2 border-[var(--px-mint-shad)] bg-[var(--px-mint-hi)] px-2 py-1 text-[11px] font-bold">
-          {pesan}
-        </p>
-      ) : null}
-      <ul className="flex flex-col gap-1">
-        {STAFF_CHARACTER_IDS.map((staf) => {
-          const sisa = jeda[staf];
-          return (
-            <li key={staf}>
-              <Kartu>
-                <div className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold">{d.gameplay.namaStaf[staf]}</p>
-                    <p className="text-[10px] text-[var(--px-ink-muted)]">{t.unit[staf]}</p>
-                    <p className="text-[10px]">{t.bantuan[staf]}</p>
-                  </div>
-                  <button
-                    type="button"
-                    data-staf={staf}
-                    disabled={sisa > 0}
-                    onClick={() => {
-                      const h = hubungiUnit(staf);
-                      if (h.ok) setPesan(h.pesan);
-                      setJeda(sisaJedaBantuan());
-                    }}
-                    className="shrink-0 rounded border-2 border-[var(--px-ink)] bg-[var(--px-mint)] px-2 py-1 text-[11px] font-bold disabled:bg-[var(--px-sterile-shad)] disabled:opacity-70"
-                  >
-                    {sisa > 0 ? formatTeks(t.jeda, { detik: sisa }) : t.panggil}
-                  </button>
-                </div>
-              </Kartu>
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
 }
 
 function AplCatatan() {

@@ -100,7 +100,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
             className="min-h-11 flex-1 text-xs"
           >
             <PixelIcon name="rx" size={16} />
-            <span>5 Tupoksi Unit</span>
+            <span>Tupoksi Kasir</span>
           </PixelButton>
           <PixelButton
             variant={tab === "fitur" ? "primary" : "slate"}
@@ -126,6 +126,11 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {tab === "unit" ? (
             <div className="grid gap-2 sm:grid-cols-2">
+              <KartuLangkah
+                judul={dict.materi.caraMain.alurJudul}
+                langkah={dict.materi.caraMain.alurLangkah}
+                ikon={["book", "rx", "play"]}
+              />
               {ROLE_IDS.map((role) => (
                 <div
                   key={role}
@@ -152,6 +157,16 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
 
           {tab === "fitur" ? (
             <div className="grid gap-2 sm:grid-cols-2">
+              <KartuLangkah
+                judul={dict.materi.caraMain.bukuSakuJudul}
+                langkah={dict.materi.caraMain.bukuSakuLangkah}
+                ikon={["book", "pill", "pause"]}
+              />
+              <KartuLangkah
+                judul={dict.materi.caraMain.bukuResepJudul}
+                langkah={dict.materi.caraMain.bukuResepLangkah}
+                ikon={["arrow-right", "book", "check"]}
+              />
               {[
                 {
                   title: "HP Buku Resep [B]",
@@ -179,7 +194,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
                   ],
                 },
                 {
-                  title: "Pantri & Telepon",
+                  title: "Ruang Istirahat & Telepon",
                   steps: [
                     { icon: "coffee" as const, label: "Kopi +5m" },
                     { icon: "meal" as const, label: "Makan +15m" },
@@ -215,7 +230,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
                     key={r.keys}
                     className="px-inset flex items-center justify-between gap-2 px-2 py-1 text-xs"
                   >
-                    <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-sterile)] px-1 py-1 font-bold">
+                    <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-sterile)] px-1 py-1 font-bold">
                       {r.keys}
                     </span>
                     <span className="font-bold text-[var(--px-ink-muted)]">
@@ -244,7 +259,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
 
           {resetNotif ? (
             <p className="mt-2 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
-              Cutscene pengenalan diaktifkan ulang untuk semua unit!
+              Cutscene pengenalan diaktifkan ulang!
             </p>
           ) : null}
         </div>
@@ -272,5 +287,33 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
         </div>
       </div>
     </m.div>
+  );
+}
+
+/** Kartu alur berbasis ikon (label 1–3 kata), sama gayanya dengan kartu Cara Main lain. */
+function KartuLangkah({
+  judul,
+  langkah,
+  ikon,
+}: {
+  judul: string;
+  langkah: readonly string[];
+  ikon: readonly PixelIconName[];
+}) {
+  return (
+    <div className="px-inset space-y-1 p-2">
+      <div className="text-xs font-bold text-[var(--px-slate-shad)]">{judul}</div>
+      <div className="flex flex-wrap items-center gap-1">
+        {langkah.map((l, i) => (
+          <span key={l} className="flex items-center gap-1">
+            {i > 0 ? <PixelIcon name="arrow-right" size={16} /> : null}
+            <span className="inline-flex items-center gap-1 border border-[var(--px-ink)] bg-[var(--px-paper)] px-1 py-1 text-xs font-bold">
+              <PixelIcon name={ikon[i] ?? "check"} size={16} />
+              <span>{l}</span>
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -181,7 +181,7 @@ export function TutorialPanel({
               talking={false}
               className="border-2 border-[var(--px-ink)] bg-[var(--px-mint)]"
             />
-            <span className="font-pixel-num shrink-0 border border-[var(--px-ink)] bg-[var(--px-gold)] px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
+            <span className="font-angka shrink-0 border border-[var(--px-ink)] bg-[var(--px-gold)] px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
               {langkahLabel}
             </span>
             <span className="min-w-0 text-xs leading-snug font-bold text-[var(--px-paper)]">
@@ -236,7 +236,7 @@ export function TutorialPanel({
                 <span className="border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)] shadow-[2px_2px_0_var(--px-ink)]">
                   {t.pemanduNama}
                 </span>
-                <span className="font-pixel-num border-2 border-[var(--px-ink)] bg-[var(--px-paper)] px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
+                <span className="font-angka border-2 border-[var(--px-ink)] bg-[var(--px-paper)] px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
                   {langkahLabel}
                 </span>
               </div>

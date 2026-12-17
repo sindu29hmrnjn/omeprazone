@@ -1,65 +1,74 @@
 /**
- * Peta gabungan (Fase G): kelima ruangan disusun menjadi satu denah rumah sakit yang
- * bisa dijelajahi, dihubungkan pintu. Modul murni (tanpa DOM) agar bisa diuji unit.
+ * Peta gabungan: dua ruangan yang bisa dijelajahi, dihubungkan satu pintu. Kasir adalah ruang
+ * utama tempat pemain bertugas; Lab Racik adalah ruang pendukung di sebelah kanannya. Modul murni
+ * (tanpa DOM) agar bisa diuji unit.
  *
- * Koordinat: ruangan unit yang sedang dimainkan selalu berada di tile (0,0) seperti
- * sebelumnya, sehingga logika peran tidak berubah. Ruangan lain diletakkan relatif
- * terhadapnya (boleh negatif).
+ * Koordinat: ruang Kasir selalu berada di tile (0,0), sehingga logika peran tidak berubah. Lab
+ * Racik diletakkan relatif terhadapnya.
  */
-import { CANVAS_BALANCE, type RoleId } from "./balance";
+import { CANVAS_BALANCE } from "./balance";
 import { findPathAStar, isWalkableTile, type GridPoint } from "./pathfinding";
 import { buildWalkableMatrix, getRoleRoomLayout } from "./roles";
-import type { RoleRoomLayout, RoomStation } from "./roles/types";
+import { LAB_RACIK_ROOM_LAYOUT } from "./roles/lab-racik";
+import type { RoleRoomLayout, RoomStation, RuangId } from "./roles/types";
 
-/** Denah: posisi tile kiri-atas tiap ruangan di rumah sakit (satu ruangan = 20×11 tile). */
-export const DENAH_GABUNGAN: Readonly<Record<RoleId, GridPoint>> = {
-  gudang: { col: 0, row: 0 },
-  kasir: { col: 20, row: 0 },
-  rawat_inap: { col: 40, row: 0 },
-  packing: { col: 0, row: 11 },
-  vas: { col: 20, row: 11 },
+export type { RuangId } from "./roles/types";
+
+/** Ruangan tempat pemain bertugas. */
+export const RUANG_UTAMA = "kasir" satisfies RuangId;
+
+/** Denah: posisi tile kiri-atas tiap ruangan (satu ruangan = 20×11 tile). */
+export const DENAH_GABUNGAN: Readonly<Partial<Record<RuangId, GridPoint>>> = {
+  kasir: { col: 0, row: 0 },
+  lab_racik: { col: 20, row: 0 },
 };
+
+/** Ruangan yang ada di denah, urut kiri ke kanan. */
+export const RUANG_DENAH: readonly RuangId[] = ["kasir", "lab_racik"];
+
+/**
+ * Ruang pendukung: stasiun dan perabotnya digabung ke denah ruang utama (koordinat digeser),
+ * sehingga dipakai, disorot, dan ditunjuk panah pemandu seperti stasiun Kasir sendiri.
+ */
+export const RUANG_PENDUKUNG: readonly RuangId[] = ["lab_racik"];
+
+export function asalRuang(role: RuangId): GridPoint {
+  return DENAH_GABUNGAN[role] ?? { col: 0, row: 0 };
+}
+
+export function layoutRuang(role: RuangId): RoleRoomLayout {
+  return role === "lab_racik" ? LAB_RACIK_ROOM_LAYOUT : getRoleRoomLayout(role);
+}
 
 export interface PintuPenghubung {
   /** `datar`: a di kiri b (posisi = baris). `tegak`: a di atas b (posisi = kolom). */
-  a: RoleId;
-  b: RoleId;
+  a: RuangId;
+  b: RuangId;
   arah: "datar" | "tegak";
   posisi: readonly number[];
 }
 
 /** Pintu dipilih di tile yang bisa dilalui di kedua sisi (diuji di tes unit). */
 export const PINTU_GABUNGAN: readonly PintuPenghubung[] = [
-  { a: "gudang", b: "kasir", arah: "datar", posisi: [4, 5] },
-  { a: "kasir", b: "rawat_inap", arah: "datar", posisi: [3, 4] },
-  { a: "packing", b: "vas", arah: "datar", posisi: [4, 5] },
-  { a: "gudang", b: "packing", arah: "tegak", posisi: [11] },
-  { a: "kasir", b: "vas", arah: "tegak", posisi: [12, 13] },
+  { a: "kasir", b: "lab_racik", arah: "datar", posisi: [3, 4] },
 ];
 
 /**
- * Pintu masuk gedung dari luar: di dinding selatan Unit VAS, dekat jalur drive-thru.
- * Pasien Kasir datang dari luar lewat pintu ini, menyeberang jalur drive-thru, lalu naik ke
- * ruang tunggu Kasir. Pemain tidak bisa keluar lewat pintu ini (hanya rute pasien yang membukanya).
+ * Pintu masuk gedung dari luar: di dinding selatan Kasir, tepat di bawah ruang tunggu.
+ * Pasien Kasir datang dari luar lewat pintu ini lalu duduk di ruang tunggu, dan pulang lewat pintu
+ * yang sama. Pemain tidak bisa keluar lewat pintu ini (hanya rute pasien yang membukanya).
  */
-export const PINTU_LUAR = {
-  role: "vas" as RoleId,
+export const PINTU_LUAR: {
+  role: RuangId;
   /** Kolom celah pintu di dinding selatan (2 tile, dua daun). */
-  posisi: [9, 10] as readonly number[],
-  /**
-   * Tile lokal ruangan pintu yang dihindari rute pasien: mobil drive-thru dan sisinya, serta
-   * tile tepat di kiri meja drive-thru (pasien memutar lewat depan kursi merah).
-   */
-  hindari: [
-    { col: 12, row: 8 },
-    { col: 13, row: 8 },
-    { col: 14, row: 8 },
-    { col: 12, row: 9 },
-    { col: 13, row: 9 },
-    { col: 14, row: 9 },
-    { col: 10, row: 7 },
-  ] as readonly GridPoint[],
-} as const;
+  posisi: readonly number[];
+  /** Tile lokal ruangan pintu yang dihindari rute pasien. */
+  hindari: readonly GridPoint[];
+} = {
+  role: "kasir",
+  posisi: [12, 13],
+  hindari: [],
+};
 
 /**
  * Rute pasien dari luar gedung ke `tujuan` (koordinat ruangan aktif): mulai dua tile di luar
@@ -85,7 +94,7 @@ export function ruteDariLuarGedung(
   for (const t of hindariTambahan) set(t.col, t.row, false);
   const col = kolomPintu + r.ox;
   const barisPintu = r.oy + gridRows - 1;
-  set(col, barisPintu, true);
+  for (const k of PINTU_LUAR.posisi) set(k + r.ox, barisPintu, true);
   const dalam = findPathAStar(
     walk,
     { col: col - peta.col0, row: barisPintu - peta.row0 },
@@ -102,7 +111,7 @@ export function ruteDariLuarGedung(
 }
 
 export interface RuangDunia {
-  role: RoleId;
+  role: RuangId;
   layout: RoleRoomLayout;
   /** Geser tile relatif terhadap ruangan aktif. */
   ox: number;
@@ -111,7 +120,7 @@ export interface RuangDunia {
 }
 
 export interface PetaDunia {
-  aktif: RoleId;
+  aktif: RuangId;
   ruang: readonly RuangDunia[];
   /** Batas dunia dalam tile (koordinat ruangan aktif). */
   col0: number;
@@ -125,7 +134,7 @@ export interface PetaDunia {
 export type SisiRuang = "kiri" | "kanan" | "atas" | "bawah";
 
 /** Tile pintu di sisi ruangan `role` (koordinat lokal ruangan itu). */
-export function tilePintuRuang(role: RoleId): Array<GridPoint & { sisi: SisiRuang }> {
+export function tilePintuRuang(role: RuangId): Array<GridPoint & { sisi: SisiRuang }> {
   const { gridCols, gridRows } = CANVAS_BALANCE;
   const hasil: Array<GridPoint & { sisi: SisiRuang }> = [];
   for (const p of PINTU_GABUNGAN) {
@@ -146,24 +155,26 @@ export function tilePintuRuang(role: RoleId): Array<GridPoint & { sisi: SisiRuan
 }
 
 /** Apakah sisi ruangan berbatasan langsung dengan ruangan lain di denah. */
-export function adaTetangga(role: RoleId, sisi: SisiRuang): boolean {
+export function adaTetangga(role: RuangId, sisi: SisiRuang): boolean {
   const { gridCols, gridRows } = CANVAS_BALANCE;
-  const asal = DENAH_GABUNGAN[role];
+  const asal = asalRuang(role);
   const dcol = sisi === "kiri" ? -gridCols : sisi === "kanan" ? gridCols : 0;
   const drow = sisi === "atas" ? -gridRows : sisi === "bawah" ? gridRows : 0;
-  return Object.values(DENAH_GABUNGAN).some(
-    (p) => p.col === asal.col + dcol && p.row === asal.row + drow,
-  );
+  return RUANG_DENAH.some((r) => {
+    const p = asalRuang(r);
+    return p.col === asal.col + dcol && p.row === asal.row + drow;
+  });
 }
 
-export function bangunPetaDunia(aktif: RoleId): PetaDunia {
+/** Peta gabungan dengan Kasir sebagai ruangan aktif di tile (0,0). */
+export function bangunPetaDunia(aktif: RuangId = RUANG_UTAMA): PetaDunia {
   const { gridCols, gridRows } = CANVAS_BALANCE;
-  const pusat = DENAH_GABUNGAN[aktif];
-  const ruang: RuangDunia[] = (Object.keys(DENAH_GABUNGAN) as RoleId[]).map((role) => ({
+  const pusat = asalRuang(aktif);
+  const ruang: RuangDunia[] = RUANG_DENAH.map((role) => ({
     role,
-    layout: getRoleRoomLayout(role),
-    ox: DENAH_GABUNGAN[role].col - pusat.col,
-    oy: DENAH_GABUNGAN[role].row - pusat.row,
+    layout: layoutRuang(role),
+    ox: asalRuang(role).col - pusat.col,
+    oy: asalRuang(role).row - pusat.row,
     aktif: role === aktif,
   }));
   const col0 = Math.min(...ruang.map((r) => r.ox));
@@ -223,27 +234,29 @@ export function geserStasiun(st: RoomStation, r: RuangDunia): RoomStation {
   };
 }
 
-export type HasilAkses =
-  | { boleh: true; stasiunSendiri: RoomStation }
-  | { boleh: false; pemilik: RoleId };
+/** Ruang pendukung yang stasiun & perabotnya digabung ke denah ruang aktif. */
+export function adalahRuangPendukung(r: Pick<RuangDunia, "role" | "aktif">): boolean {
+  return !r.aktif && RUANG_PENDUKUNG.includes(r.role);
+}
 
 /**
- * Aturan pemilik game: stasiun di ruangan unit lain hanya bisa dipakai bila sesuai tupoksi
- * unit yang sedang dimainkan (unit ini punya stasiun sejenis) DAN memang ada yang perlu
- * diambil untuk tugas saat ini. Pantri (makan/minum), perpustakaan, dan Lab Racik termasuk
- * kebutuhan tetap bila unit ini memilikinya. Selain itu ditolak dengan notifikasi.
+ * Denah ruang aktif ditambah stasiun & perabot ruang pendukung (koordinat digeser ke ruang aktif).
+ * Dinding, lantai, dan bayangan ruang pendukung tetap digambar dari denahnya sendiri.
  */
-export function periksaAksesStasiun(
-  st: RoomStation,
-  pemilik: RoleId,
-  layoutAktif: RoleRoomLayout,
-  targetAktif: readonly string[],
-): HasilAkses {
-  const sendiri = layoutAktif.stations.find((s) => s.labelKey === st.labelKey);
-  if (!sendiri) return { boleh: false, pemilik };
-  if (sendiri.labelKey === "pantry" || sendiri.kind === "library" || sendiri.kind === "lab") {
-    return { boleh: true, stasiunSendiri: sendiri };
-  }
-  if (targetAktif.includes(sendiri.id)) return { boleh: true, stasiunSendiri: sendiri };
-  return { boleh: false, pemilik };
+export function denahDenganRuangPendukung(layout: RoleRoomLayout, peta: PetaDunia): RoleRoomLayout {
+  const pendukung = peta.ruang.filter(adalahRuangPendukung);
+  if (pendukung.length === 0) return layout;
+  return {
+    ...layout,
+    stations: [
+      ...layout.stations,
+      ...pendukung.flatMap((r) => r.layout.stations.map((st) => geserStasiun(st, r))),
+    ],
+    props: [
+      ...layout.props,
+      ...pendukung.flatMap((r) =>
+        r.layout.props.map((p) => ({ ...p, col: p.col + r.ox, row: p.row + r.oy })),
+      ),
+    ],
+  };
 }

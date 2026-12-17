@@ -83,7 +83,7 @@ export function KartuResep({
                         {i + 1}. {namaBahan(b.id)}
                       </span>
                     </span>
-                    <span className="font-pixel-num text-xs font-bold text-[var(--px-slate)]">
+                    <span className="font-angka text-xs font-bold text-[var(--px-slate)]">
                       {formatTeks(t.buku.target, {
                         nilai: b.target,
                         toleransi: b.toleransi,
@@ -241,7 +241,7 @@ export function BukuResepModal({
           >
             <PixelIcon name="arrow-left" size={20} />
           </PixelButton>
-          <span className="font-pixel-num text-sm font-bold text-[var(--px-paper)]">
+          <span className="font-angka text-sm font-bold text-[var(--px-paper)]">
             {formatTeks(t.buku.halaman, { n: halaman + 1, total })}
           </span>
           <PixelButton

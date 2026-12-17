@@ -40,7 +40,7 @@ export const idDictionary = {
     badges: "Lencana",
     settings: "Pengaturan",
     bestScorePrefix: "Skor Terbaik",
-    pharmacistBadge: "Clinical Pharmacist",
+    pharmacistBadge: "Apoteker",
     patientsPreviewLabel: "Pasien Rumah Sakit",
     shiftScheduleTag: "SHIFT 08:00–17:00",
     totalBestLabel: "Total Skor",
@@ -50,7 +50,6 @@ export const idDictionary = {
     muteAria: pembukaMenuControl.muteAria,
     activePharmacistHeader: "Apoteker Penanggung Jawab",
     hospitalRosterHeader: "Tim Medis & Staf Farmasi",
-    departmentsBoardHeader: "Papan 5 Unit Instalasi Farmasi",
     selectedUnitChip: "Unit Aktif: {unit}",
     unitClearedTag: "TUNTAS",
     tutorialNewTag: "PANDUAN AWAL",
@@ -70,38 +69,23 @@ export const idDictionary = {
     rosterQuotes: {
       susi: {
         name: "Doc Susi",
-        role: "Clinical Pharmacist",
+        role: "Apoteker",
         line: "Cek ulang label LASA dan kekuatan sediaan sebelum diserahkan ke pasien.",
       },
       don: {
         name: "Doc Don",
-        role: "Attending Physician",
-        line: "STAT Order dari bangsal butuh respons sigap — pastikan Unit Dose akurat!",
+        role: "Dokter Penanggung Jawab",
+        line: "Ikuti prolog dan tutorial bersamaku dulu, lalu kuasai loket Kasir dan Lab Racik.",
       },
       towa: {
         name: "Doc Towa",
-        role: "Medical Specialist",
-        line: "Angkat Telepon Klinis segera bila ada konfirmasi Prescription (Rx) mendesak.",
-      },
-      ciel: {
-        name: "Nurse Ciel",
-        role: "Inpatient Nurse",
-        line: "Ward Trolley bangsal siap memuat sediaan oral maupun Cold Chain pagi ini.",
-      },
-      sooda: {
-        name: "Nurse Sooda",
-        role: "Clinic Nurse",
-        line: "Jaga Tenaga & Stamina tetap prima — mampir ke Pantri sebelum kelelahan.",
-      },
-      ezra: {
-        name: "Ezra",
-        role: "Pharmacy Courier",
-        line: "Kiriman baru tiba di Receiving Dock! Keluarkan batch sesuai aturan FEFO.",
+        role: "Dokter Spesialis",
+        line: "Angkat telepon segera bila ada konfirmasi resep yang mendesak.",
       },
     },
   },
   setup: {
-    langkah: ["Nama", "Karakter", "Tempat Kerja", "Kesulitan"],
+    langkah: ["Nama", "Karakter", "Kesulitan"],
     langkahLabel: "Langkah {n} dari {total}",
     lanjut: "Lanjut",
     kembali: "Kembali",
@@ -119,20 +103,13 @@ export const idDictionary = {
     pilihKarakterJudul: "Pilih Karakter",
     pilihKarakterHint: "Siapa apoteker yang bertugas hari ini?",
     jenisKelamin: { P: "Perempuan", L: "Laki-laki" },
-    pilihTempatJudul: "Pilih Tempat Bekerja",
-    pilihTempatHint:
-      "Seragam mengikuti tempat kerja: jas putih di Kasir & Rawat Inap, seragam VAS di Gudang, Unit VAS, dan Ruang Packing.",
-    seragam: { doc: "Jas putih", vas: "Seragam VAS" },
     pilihKesulitanJudul: "Pilih Tingkat Kesulitan",
-    chooseRoleTitle: "Pilih Tempat Bekerja",
     difficultyLabel: "Tingkat Kesulitan",
     durationLabel: "Durasi Shift (08:00–17:00)",
     estimatedRealTime: "~{minutes} menit nyata",
     scoreMultiplier: "Skor ×{multiplier}",
     startShiftButton: "Mulai Shift",
     preparingSprites: "Menyiapkan sprite…",
-    phaseNoticeKasir: "Mode Lengkap",
-    phaseNoticeSimple: "Mode Ringkas Playable",
     ringkasanUnit: "Tempat",
     ringkasanKarakter: "Karakter",
     ringkasanEstimasi: "Estimasi",
@@ -147,70 +124,26 @@ export const idDictionary = {
         "Ambil obat yang tepat di rak, awas obat mirip (LASA)",
         "Serahkan obat dan jawab pertanyaan pasien",
       ],
-      gudang: [
-        "Terima kardus kiriman di Receiving Dock",
-        "Pilih batch dengan kedaluwarsa terdekat (FEFO)",
-        "Antar troli ke Unit Dispatch",
-      ],
-      rawat_inap: [
-        "Terima order dari perawat dan dokter, dahulukan STAT Order",
-        "Ambil obat Unit Dose di rak",
-        "Susun obat ke Ward Trolley",
-      ],
-      vas: [
-        "Siapkan obat untuk antrean Drive-Thru",
-        "Cocokkan nama pasien di jendela Drive-Thru",
-        "Kirim Mail Rx dan jaga obat Cold Chain",
-      ],
-      packing: [
-        "Cuci tangan dan pakai PPE di Handwash Station",
-        "Hitung tablet dengan tepat di Packing Table",
-        "Kirim kemasan ke Ready Tray",
-      ],
     },
   },
   characters: {
     susi: {
       name: "Doc Susi",
-      title: "Clinical Pharmacist",
-      bio: "Teliti melakukan Prescription (Rx) Screening, akurat dalam Medication Dispensing, dan ramah saat Patient Counseling.",
+      title: "Apoteker",
+      bio: "Teliti memeriksa resep, akurat menyerahkan obat, dan ramah saat memberi konseling kepada pasien.",
     },
     sensei: {
       name: "Doc Sensei",
-      title: "Clinical Pharmacist",
+      title: "Apoteker",
       bio: "Tenang di jam sibuk, cekatan menyiapkan obat, dan sabar menjelaskan aturan pakai kepada pasien.",
     },
   },
   roles: {
     kasir: {
       name: "Kasir",
-      badge: "Outpatient Dispensing",
-      desc: "Layani antrean pasien, baca Prescription (Rx), ambil sediaan tepat di rak (awas LASA trap), serahkan obat, dan jawab Patient Counseling.",
+      badge: "Pelayanan Resep Rawat Jalan",
+      desc: "Layani antrean pasien, baca resep, ambil obat yang tepat di rak (awas obat yang mirip/LASA), serahkan obat, dan jawab pertanyaan konseling pasien.",
       defaultTask: pembukaRoleDefaultTasks.kasir,
-    },
-    gudang: {
-      name: "Gudang",
-      badge: "Medical Store & FEFO",
-      desc: "Terima kiriman kardus di Receiving Dock, pilih batch sesuai FEFO di Drug Shelf, dan antarkan troli ke Unit Dispatch.",
-      defaultTask: pembukaRoleDefaultTasks.gudang,
-    },
-    rawat_inap: {
-      name: "Rawat Inap",
-      badge: "Inpatient & Unit Dose",
-      desc: "Terima order perawat/dokter termasuk STAT Order, ambil obat Unit Dose di rak, dan susun ke Ward Trolley.",
-      defaultTask: pembukaRoleDefaultTasks.rawat_inap,
-    },
-    vas: {
-      name: "Unit VAS",
-      badge: "Drive-Thru & Mail Rx",
-      desc: "Siapkan obat, verifikasi nama pasien di jendela Drive-Thru, dan cegah pengiriman Cold Chain lewat pos reguler.",
-      defaultTask: pembukaRoleDefaultTasks.vas,
-    },
-    packing: {
-      name: "Ruang Packing",
-      badge: "Pre-Packing & PPE",
-      desc: "Kenakan PPE bersih di Handwash Station, ambil stok obat, hitung jumlah tablet secara tepat di Packing Table, dan kirim ke Ready Tray.",
-      defaultTask: pembukaRoleDefaultTasks.packing,
     },
   },
   difficulties: {
@@ -224,7 +157,7 @@ export const idDictionary = {
     },
     sulit: {
       name: "Sulit",
-      desc: "Jam sibuk penuh tekanan, STAT Order dan interupsi datang bersamaan.",
+      desc: "Jam sibuk penuh tekanan, pesanan mendesak dan gangguan datang bersamaan.",
     },
   },
   shiftLengths: {
@@ -266,7 +199,7 @@ export const idDictionary = {
       "Otomatis dijeda saat berpindah tab atau menekan tombol Jeda (Esc / P).",
     returnToMenu: "Keluar ke Menu",
     restartShift: "Ulangi Shift",
-    changeRoleButton: "Ganti Unit / Pengaturan Shift",
+    changeRoleButton: "Ganti Materi",
     openHowToPlayButton: "Buku Cara Main (H)",
     openSettingsButton: "Pengaturan (Suara & Petunjuk)",
     interactKeyBadge: "[E]",
@@ -278,25 +211,13 @@ export const idDictionary = {
       "Klik/sentuh stasiun berkilau atau pasien untuk melayani (A*) · WASD juga didukung",
   },
   stations: {
-    pantry: "PANTRI",
-    shelf: "DRUG SHELF",
-    counter1: "DISPENSING 1",
-    counter2: "DISPENSING 2",
-    screening: "RX SCREENING",
-    fridge: "COLD CHAIN 2-8°C",
-    phone: "TELEPON KLINIS",
-    waiting: "RUANG TUNGGU",
-    dock: "RECEIVING DOCK",
-    bulk: "BULK STOCK",
-    exitDoor: "UNIT DISPATCH",
-    computer: "BUFFER STOCK PC",
-    wardTrolley: "WARD TROLLEY",
-    nurseDesk: "INPATIENT DESK",
-    driveThru: "DRIVE-THRU",
-    postDesk: "MAIL RX DESK",
-    sinkPpe: "HANDWASH & PPE",
-    packTable: "PACKING TABLE",
-    readyTray: "READY TRAY",
+    pantry: "RUANG ISTIRAHAT",
+    shelf: "RAK OBAT",
+    counter1: "LOKET 1",
+    counter2: "LOKET 2",
+    screening: "CEK RESEP",
+    fridge: "KULKAS OBAT 2-8°C",
+    phone: "TELEPON",
     labRacik: "LAB RACIK",
     perpustakaan: "PERPUSTAKAAN",
     missingAssetPlaceholder: "ASET: {id}",
@@ -317,9 +238,6 @@ export const idDictionary = {
     namaStaf: {
       don: "Doc Don",
       towa: "Doc Towa",
-      ciel: "Suster Ciel",
-      sooda: "Suster Sooda",
-      ezra: "Kurir Ezra",
     },
     patientNames: [
       "Kahoca",
@@ -333,43 +251,43 @@ export const idDictionary = {
       "Rein",
     ],
     wardNames: [
-      "Inpatient Ward 2A (Internal Medicine)",
-      "Inpatient Ward 3B (Cardiology)",
-      "Pediatric Ward 1C",
-      "ICU / Emergency STAT",
+      "Bangsal Rawat Inap 2A (Penyakit Dalam)",
+      "Bangsal Rawat Inap 3B (Jantung)",
+      "Bangsal Anak 1C",
+      "ICU / IGD (Darurat)",
     ],
     courierBadge: "KIRIMAN!",
     unitNames: [
-      "Outpatient Dispensary",
-      "Inpatient Ward 2A",
-      "Emergency Pharmacy",
-      "Polyclinic Respiratory",
+      "Apotek Rawat Jalan",
+      "Bangsal Rawat Inap 2A",
+      "Apotek IGD",
+      "Poli Paru",
     ],
     // Teks tugas & toast Kasir
     taskClickCounterForRx:
-      "Klik loket DISPENSING 1 atau pasien terdepan ({patient}) untuk membaca Prescription (Rx)",
+      "Klik LOKET 1 atau pasien terdepan ({patient}) untuk membaca resep",
     taskPickDrugShelf:
-      "Ambil {drug} di DRUG SHELF (hati-hati jebakan obat LASA!)",
+      "Ambil {drug} di RAK OBAT (hati-hati obat yang mirip/LASA!)",
     taskPickDrugColdChain:
-      "Ambil {drug} di kulkas COLD CHAIN 2-8°C (sediaan suhu dingin!)",
+      "Ambil {drug} di KULKAS OBAT 2-8°C (obat yang harus disimpan dingin!)",
     taskDeliverToCounter:
-      "Kembali ke DISPENSING 1 untuk menyerahkan {drug} kepada {patient}",
+      "Kembali ke LOKET 1 untuk menyerahkan {drug} kepada {patient}",
     taskAnswerCounseling:
-      "Jawab pertanyaan Patient Counseling dari {patient} sebelum waktu habis!",
+      "Jawab pertanyaan konseling dari {patient} sebelum waktu habis!",
     toastNoPatientYet:
       "Belum ada pasien di loket — tunggu sebentar hingga pasien tiba.",
     toastNeedColdChain:
-      "{drug} adalah sediaan Cold Chain! Ambil dari kulkas COLD CHAIN 2-8°C di kanan atas.",
+      "{drug} harus disimpan dingin! Ambil dari KULKAS OBAT 2-8°C di kanan atas.",
     toastNeedRegularShelf:
-      "{drug} disimpan pada suhu ruang! Ambil dari DRUG SHELF utama.",
-    toastRxAccepted: "Rx {code} diterima — segera ambil {drug}.",
+      "{drug} disimpan pada suhu ruang! Ambil dari RAK OBAT utama.",
+    toastRxAccepted: "{code} diterima — segera ambil {drug}.",
     toastDrugPicked: "{drug} berhasil diambil! Kembali ke loket untuk dispensing.",
     toastLasaTrapError:
-      "JEBAKAN LASA! Kamu memilih {picked}, padahal Rx meminta {target}!",
+      "AWAS OBAT MIRIP (LASA)! Kamu memilih {picked}, padahal resep meminta {target}!",
     toastWrongDrugError:
-      "Salah obat! {picked} tidak sesuai dengan Rx ({target}).",
+      "Salah obat! {picked} tidak sesuai dengan resep ({target}).",
     toastCounselingCorrect:
-      "Patient Counseling tepat! {patient} sangat terbantu (+Moral, +Uang).",
+      "Konseling tepat! {patient} sangat terbantu (+Moral, +Uang).",
     toastCounselingWrong:
       "Jawaban kurang tepat! Ingat: {correctHint}",
     toastCounselingTimeout:
@@ -379,38 +297,37 @@ export const idDictionary = {
     toastPatientWalkoutKahoca:
       "{patient} pamit sambil tersenyum, \"Aku penasaran obatku, nanti aku balik lagi ya!\" Antrean terlalu lama.",
     toastLoket2Dibuka:
-      "Antrean ramai: Doc Towa membuka loket DISPENSING 2 untuk membantu.",
-    npcPotretTamu: "Pesan dari {nama} · rekan kerja Ezra",
+      "Antrean ramai: Doc Towa membuka LOKET 2 untuk membantu.",
     toastLoket2Selesai: "Doc Towa selesai melayani {patient} di loket 2.",
     badgeLoket2: "LOKET 2",
     toastNeedRxFirst:
-      "Ambil Prescription (Rx) pasien di loket DISPENSING terlebih dahulu!",
+      "Ambil resep pasien di LOKET terlebih dahulu!",
 
     // Modal Prescription (Rx)
-    rxModalBadge: "PRESCRIPTION (RX) SLIP",
+    rxModalBadge: "LEMBAR RESEP",
     rxModalTitle: "Periksa Resep Pasien",
     rxPatientLabel: "Nama Pasien",
     rxDrugLabel: "Sediaan Obat & Kekuatan",
     rxClassLabel: "Golongan Terapi",
     rxDosageLabel: "Aturan Pakai (Signa)",
     rxStorageLabel: "Lokasi Penyimpanan",
-    rxStorageCold: "COLD CHAIN 2-8°C (Kulkas Medis)",
-    rxStorageShelf: "DRUG SHELF (Rak Suhu Ruang)",
+    rxStorageCold: "KULKAS OBAT 2-8°C (disimpan dingin)",
+    rxStorageShelf: "RAK OBAT (suhu ruang)",
     rxQueueWaiting: "{count} pasien sedang mengantre",
-    rxAcceptButton: "Terima Rx & Ambil Obat",
+    rxAcceptButton: "Terima Resep & Ambil Obat",
 
     // Modal Rak Obat 3x3
-    shelfModalBadge: "MEDICATION PICKING · WASPADA LASA",
-    shelfModalColdBadge: "COLD CHAIN STORAGE (2–8°C)",
+    shelfModalBadge: "AMBIL OBAT · AWAS OBAT MIRIP (LASA)",
+    shelfModalColdBadge: "KULKAS OBAT (2–8°C)",
     shelfModalTitle: "Pilih Obat yang Tepat dari Rak",
     shelfTargetHint: "Resep meminta: {drug} ({dosage})",
 
     // Modal Counseling 3 Opsi
-    counselingModalBadge: "PATIENT COUNSELING",
+    counselingModalBadge: "KONSELING PASIEN",
     counselingTimerLabel: "Sisa waktu: {seconds} dtk",
 
     // Modal Pantri
-    pantryModalBadge: "RUANG ISTIRAHAT & PANTRI",
+    pantryModalBadge: "RUANG ISTIRAHAT",
     pantryModalTitle: "Pulihkan Tenaga & Stamina",
     pantryModalDesc:
       "Jam shift tetap berjalan selama istirahat. Pilih durasi pemulihan sesuai kepadatan antrean:",
@@ -424,7 +341,7 @@ export const idDictionary = {
       "Waktu tinggal setengah! Ikuti jalur cahaya ke tujuan berikutnya.",
     bantuanAmbilDiSini: "Ambil di sini",
     bantuanAntarKeSini: "Antar ke sini",
-    toastPantryRested: "Selesai istirahat di Pantri — Tenaga & Stamina pulih!",
+    toastPantryRested: "Selesai istirahat — Tenaga & Stamina pulih!",
 
     // Modal Random Event
     eventModalTimer: "Keputusan dalam {seconds} dtk",
@@ -439,130 +356,28 @@ export const idDictionary = {
       melayani: "melayani pasien",
       stok: "mengambil stok",
       catat: "mencatat",
-      antar: "mengantar paket",
     },
-
-    // Fase 3: Gudang, Rawat Inap, VAS, Packing
-    toastNoActiveOrderYet:
-      "Belum ada permintaan aktif — tunggu sebentar hingga order berikutnya masuk.",
-    toastOrderExpired:
-      "Permintaan {code} ({target}) terlambat diproses dan memicu komplain unit!",
-    toastOrderExpiredKahoca:
-      "Permintaan {code} untuk {target} terlambat diproses. {target} riang bertanya kapan siap, tapi unit tetap mencatat keterlambatannya.",
-    gudangTaskReceiveDock:
-      "Kurir Ezra tiba! Periksa kiriman kardus obat di RECEIVING DOCK ({code})",
-    gudangTaskPickFefo:
-      "Pilih batch valid sesuai FEFO di {storage} untuk {unit} ({drug})",
-    gudangTaskDeliverExit:
-      "Dorong troli indent {code} ({drug}) ke pintu UNIT DISPATCH",
-    gudangTaskTungguKurir:
-      "Kurir sedang membawa kiriman {code} dari Unit VAS ke RECEIVING DOCK. Tunggu sebentar.",
-    gudangTaskKirimanTiba:
-      "Kiriman sudah ditaruh kurir di RECEIVING DOCK. Periksa kardus obatnya ({code})",
-    gudangToastKirimanBelumTiba:
-      "Kiriman belum sampai di RECEIVING DOCK. Kurir masih dalam perjalanan dari Unit VAS.",
-    gudangToastDockReceived:
-      "Kiriman stok diterima di Receiving Dock! Lanjut pilih batch FEFO di rak penyimpanan.",
-    gudangToastComputerStatus:
-      "Buffer Stock PC: {count} indent aktif — prioritas saat ini {code} ({drug}) untuk {unit}.",
-    gudangFefoBadge: "MEDICAL STORE · PRINSIP FEFO",
-    gudangFefoTitle: "Pilih Batch Obat untuk Indent {unit}",
-    gudangFefoHint:
-      "Pilih batch yang BELUM EXPIRED dengan tanggal kedaluwarsa PALING DEKAT (First Expired, First Out).",
-    gudangErrorExpired:
-      "BAHAYA! Batch {batch} sudah EXPIRED! Jangan pernah keluarkan obat kedaluwarsa.",
-    gudangErrorNotEarliest:
-      "Kurang tepat! Ada batch aktif lain yang masa kedaluwarsanya lebih dekat (aturan FEFO).",
-    gudangToastDispatched:
-      "Troli indent {code} berhasil dikirim tepat FEFO! (+Uang, -Kacau)",
-
-    inpatientTaskCheckOrder:
-      "Ambil slip order dari perawat/dokter di {station} ({ward})",
-    inpatientTaskPhoneConsult:
-      "Jawab konsultasi dosis telepon dari {ward} di TELEPON KLINIS ({code})!",
-    inpatientTaskPickDrug:
-      "Ambil sediaan Unit Dose {drug} di {storage} untuk {ward}",
-    inpatientTaskLoadTrolley:
-      "Masukkan {drug} ({doses} dosis/24 jam) ke WARD TROLLEY",
-    inpatientModalBadge: "INPATIENT PHARMACY · UNIT DOSE",
-    inpatientStatTag: "STAT ORDER — PRIORITAS TINGGI",
-    inpatientRoutineTag: "WARD TROLLEY ORDER",
-    inpatientDosesLabel: "Kebutuhan Unit Dose (24 Jam): {doses} unit sediaan",
-    inpatientAcceptButton: "Siapkan Sediaan Bangsal",
-    inpatientToastOrderAccepted:
-      "Order {code} diterima — siapkan {doses} unit {drug} untuk {ward}.",
-    inpatientToastDelivered:
-      "Laci Unit Dose untuk {ward} siap di Ward Trolley! (+Uang, +Moral)",
-
-    vasTaskPickOrderDrug:
-      "Ambil {drug} di {storage} untuk pesanan {channel} ({patient})",
-    vasTaskVerifyDriveThru:
-      "Menuju jendela DRIVE-THRU untuk verifikasi identitas & penyerahan ke {patient}",
-    vasTaskVerifyMail:
-      "Menuju meja MAIL RX DESK untuk pengecekan kelayakan kirim pos ({drug})",
-    vasModalDriveThruBadge: "VAS · JENDELA DRIVE-THRU",
-    vasModalMailBadge: "VAS · VERIFIKASI PAKET MAIL RX",
-    vasOrderPatientLabel: "Data Pesanan Terdaftar",
-    vasSpeakerLabel: "Pernyataan Penerima / Status Paket",
-    vasApproveDriveThruBtn: "Identitas Cocok — Serahkan Obat Drive-Thru",
-    vasRejectDriveThruBtn: "Identitas Tidak Sesuai — Minta Konfirmasi / Surat Kuasa",
-    vasApproveMailBtn: "Aman Suhu Ruang — Segel & Kirim Paket Pos",
-    vasRejectMailBtn: "Tahan Paket! Sediaan Cold Chain Wajib Cold Box / Drive-Thru",
-    vasSpeakerMatch:
-      "\"Selamat siang, saya mengambil obat Drive-Thru atas nama {name}, nomor antrean sesuai aplikasi.\"",
-    vasSpeakerMismatch:
-      "\"Halo, saya mau ambil obat atas nama {wrongName}, tapi tidak membawa KTP maupun surat kuasa pasien.\"",
-    vasMailColdChainNote:
-      "Pemeriksaan fisik: {drug} membutuhkan suhu penyimpanan Cold Chain (2–8°C). Paket pos reguler tidak memiliki pendingin.",
-    vasMailRegularNote:
-      "Pemeriksaan fisik: {drug} stabil pada suhu ruang terkendali, alamat & label pasien lengkap.",
-    vasErrorWrongDecision:
-      "Keputusan verifikasi keliru! Periksa kembali kecocokan identitas atau syarat suhu Cold Chain.",
-    vasToastSuccess: "Layanan VAS ({code}) selesai dengan aman dan tepat!",
-
-    packingTaskSanitize:
-      "Cuci tangan & pakai PPE di stasiun HANDWASH & PPE sebelum mengemas obat!",
-    packingTaskPickBulk:
-      "Ambil stok curah {drug} dari {storage} untuk pesanan kemas {code}",
-    packingTaskCountTablets:
-      "Hitung tepat {count} unit {drug} di PACKING TABLE lalu segel kemasan",
-    packingTaskDeliverTray:
-      "Antarkan baki kemasan {code} ({drug}) ke stasiun READY TRAY",
-    packingToastPpeReady:
-      "Handwash & 4 tahap PPE (Head Cap, Mask, Apron, Gloves) lengkap!",
-    packingToastPpeReset:
-      "Masuk Pantri melepaskan PPE — jangan lupa Handwash & PPE ulang sebelum mengemas!",
-    packingModalBadge: "PRE-PACKING · TABLET COUNTING",
-    packingTargetLabel: "Target Kuantitas Resep",
-    packingCurrentLabel: "Jumlah di Baki Hitung",
-    packingUnitWord: "unit",
-    packingResetBtn: "Kosongkan (0)",
-    packingSealBtn: "Verifikasi Label & Segel Kemasan",
-    packingErrorMismatch:
-      "Jumlah belum tepat! Terhitung {current} unit, sedangkan label meminta tepat {target} unit.",
-    packingToastDelivered:
-      "Kemasan {code} tersegel rapi di Ready Tray! (+Uang, -Kacau)",
   },
   recap: {
     shiftCompleteBadge: "SHIFT SELESAI · 17:00",
     earlyGameOverBadge: "GAME OVER DINI",
     titleSuccess: "Kerja Hebat di Instalasi Farmasi, Doc Susi!",
     titleGameOverTenaga: "Shift Terhenti: Tenaga Habis (Kelelahan)!",
-    titleGameOverMoral: "Shift Terhenti: Moral Habis (Burnout)!",
+    titleGameOverMoral: "Shift Terhenti: Moral Habis (Kelelahan)!",
     titleGameOverKacau: "Shift Terhenti: Farmasi Terlalu Kacau (100/100)!",
     subtitleSummary: "Unit {role} · Kesulitan {difficulty} · Durasi {length}",
     personalBestTag: "REKOR SKOR LOKAL BARU!",
     metricsTitle: "Ringkasan Kinerja Pelayanan",
-    servedLabel: "Pasien / Order Dilayani",
-    mistakesLabel: "Medication / Counseling Error",
-    counselingLabel: "Counseling Tepat",
+    servedLabel: "Pasien / Pesanan Dilayani",
+    mistakesLabel: "Salah Obat / Salah Jawab",
+    counselingLabel: "Konseling Tepat",
     accuracyLabel: "Akurasi Pelayanan",
-    walkoutsLabel: "Pasien / Order Batal Tunggu",
+    walkoutsLabel: "Pasien / Pesanan Batal Menunggu",
     finalStatsTitle: "Stat Akhir Shift",
     scoreBreakdownTitle: "Rincian Perhitungan Skor",
     scoreServedRow: "Poin Pelayanan",
-    scoreCounselingRow: "Bonus Patient Counseling",
-    scoreAccuracyRow: "Bonus Zero Error",
+    scoreCounselingRow: "Bonus Konseling Pasien",
+    scoreAccuracyRow: "Bonus Tanpa Kesalahan",
     scoreRemainingStatsRow: "Bonus Sisa Vitalitas & Ketertiban",
     scoreMoneyRow: "Konversi Uang Pelayanan",
     scorePenaltyRow: "Penalti Kesalahan",
@@ -583,7 +398,7 @@ export const idDictionary = {
       "Skor berhasil tercatat di Papan Peringkat Lokal perangkat ini!",
     viewLeaderboardBtn: "Lihat Papan Peringkat",
     playAgainBtn: "Main Shift Lagi",
-    changeUnitBtn: "Ganti Unit / Kesulitan",
+    changeUnitBtn: "Ganti Materi",
     backToMenuBtn: "Menu Utama",
   },
   howToPlay: {
@@ -592,20 +407,20 @@ export const idDictionary = {
     controlsItem:
       "Kontrol Sentuh & Mouse/Keyboard: Sentuh atau klik lantai/stasiun berbingkai emas untuk menggerakkan Doc Susi otomatis (pathfinding A*). Di desktop, tombol WASD / Panah serta E / Spasi untuk interaksi juga didukung.",
     statsItem:
-      "5 Indikator & Pantri: Jaga Tenaga, Stamina, Moral, Uang, dan Kacau sepanjang shift 08:00–17:00. Bila Tenaga = 0, Moral = 0, atau Kacau = 100, terjadi Game Over dini! Kunjungi PANTRI untuk memulihkan Tenaga & Stamina.",
+      "5 Indikator & Ruang Istirahat: Jaga Tenaga, Stamina, Moral, Uang, dan Kacau sepanjang shift 08:00–17:00. Bila Tenaga = 0, Moral = 0, atau Kacau = 100, terjadi Game Over dini! Kunjungi RUANG ISTIRAHAT untuk memulihkan Tenaga & Stamina.",
     lasaItem:
-      "Medication Safety (LASA, Cold Chain, FEFO, PPE): Waspadai obat Look-Alike Sound-Alike (mis. Amlodipine 5mg vs Amiloride 5mg), ambil sediaan suhu 2–8°C di kulkas Cold Chain, keluarkan batch valid terdekat sesuai FEFO di Gudang, dan wajib Handwash & PPE di Ruang Packing.",
+      "Keamanan Obat (obat mirip, obat dingin, racikan): Waspadai obat LASA, yaitu obat yang nama atau kemasannya mirip (mis. Amlodipine 5mg vs Amiloride 5mg), ambil obat bersuhu 2–8°C di KULKAS OBAT, dan racik obat racikan dengan takaran tepat di Lab Racik.",
     counselingItem:
-      "Patient Counseling & Skor: Jawab pertanyaan pilihan ganda pasien atau telepon klinis sebelum waktu habis untuk menambah Moral, Uang, bintang skor, dan membuka 8 Lencana pencapaian.",
+      "Konseling Pasien & Skor: Jawab pertanyaan pilihan ganda pasien atau penelepon sebelum waktu habis untuk menambah Moral, Uang, bintang skor, dan membuka 8 Lencana pencapaian.",
     scoringTipTitle: "Tips Meraih Bintang 3 & Lencana",
     scoringTipBody:
-      "Hindari Medication Error untuk mendapat Bonus Zero Error (+180), cegah pasien batal menunggu, dan sesuaikan tingkat kesulitan (Mudah ×0.8, Sedang ×1.0, Sulit ×1.5) untuk pengali skor tertinggi.",
+      "Hindari salah obat untuk mendapat Bonus Tanpa Kesalahan (+180), cegah pasien batal menunggu, dan sesuaikan tingkat kesulitan (Mudah ×0.8, Sedang ×1.0, Sulit ×1.5) untuk pengali skor tertinggi.",
   },
   leaderboard: {
     title: "Papan Peringkat",
-    subtitle: "Top 20 Skor Berdasarkan Unit, Kesulitan, & Durasi Shift",
+    subtitle: "Top 20 Skor Kasir Berdasarkan Kesulitan & Durasi Shift",
     emptyState:
-      "Belum ada skor tercatat untuk kombinasi unit, kesulitan, dan durasi shift ini.",
+      "Belum ada skor tercatat untuk kombinasi kesulitan dan durasi shift ini.",
     loadingState: "Memuat data papan peringkat...",
     onlineModeBadge: "Online (Supabase)",
     localModeBadge: "Mode Lokal (Perangkat)",
@@ -625,43 +440,38 @@ export const idDictionary = {
     previewList: [
       {
         id: "zero_mistake",
-        title: "Zero Medication Error",
+        title: "Tanpa Salah Obat",
         desc: "Selesaikan satu shift penuh (min. 3 layanan) tanpa kesalahan sedikit pun.",
       },
       {
         id: "counselor_ace",
-        title: "Clinical Counselor",
-        desc: "Jawab 5 pertanyaan Patient Counseling secara benar berturut-turut dalam satu shift.",
+        title: "Jago Konseling",
+        desc: "Jawab 5 pertanyaan konseling pasien dengan benar berturut-turut dalam satu shift.",
       },
       {
         id: "hard_survivor",
-        title: "Peak-Hour Survivor",
+        title: "Tangguh di Jam Sibuk",
         desc: "Tuntaskan shift pada tingkat kesulitan Sulit tanpa Game Over dini.",
       },
       {
         id: "lasa_hawk",
-        title: "LASA Guardian",
-        desc: "Layani minimal 3 pasien tanpa sekalipun terjebak obat Look-Alike Sound-Alike.",
+        title: "Penjaga Obat Mirip",
+        desc: "Layani minimal 3 pasien tanpa sekalipun salah ambil obat yang mirip (LASA).",
       },
       {
         id: "calm_ward",
-        title: "Controlled Queue",
+        title: "Antrean Terkendali",
         desc: "Akhiri shift dengan meter Kacau di bawah 20.",
       },
       {
         id: "high_morale",
-        title: "Patient Care Star",
+        title: "Bintang Pelayanan",
         desc: "Akhiri shift dengan Moral minimal 90.",
       },
       {
         id: "speed_counter",
-        title: "Fast Dispensing",
-        desc: "Layani minimal 5 pasien/order dalam satu shift tanpa satu pun batal menunggu.",
-      },
-      {
-        id: "all_rounder",
-        title: "Hospital All-Rounder",
-        desc: "Selesaikan minimal satu shift di kelima unit farmasi.",
+        title: "Pelayanan Cepat",
+        desc: "Layani minimal 5 pasien/pesanan dalam satu shift tanpa satu pun batal menunggu.",
       },
     ],
   },
@@ -734,7 +544,7 @@ export const idDictionary = {
       },
       hudTenaga: {
         judul: "Meter TENAGA",
-        isi: "Turun sepanjang shift dan saat berjalan. Pulihkan di PANTRI sebelum menyentuh 0.",
+        isi: "Turun sepanjang shift dan saat berjalan. Pulihkan di RUANG ISTIRAHAT sebelum menyentuh 0.",
         tujuan: "",
       },
       hudStamina: {
@@ -764,23 +574,23 @@ export const idDictionary = {
       },
       pasienDatang: {
         judul: "Buka Resep",
-        isi: "Hampiri loket DISPENSING 1 yang menyala, lalu tekan [E] atau klik loket.",
-        tujuan: "Buka resep di DISPENSING 1 [E].",
+        isi: "Hampiri LOKET 1 yang menyala, lalu tekan [E] atau klik loket.",
+        tujuan: "Buka resep di LOKET 1 [E].",
       },
       bacaResep: {
-        judul: "Cek Resep (Rx)",
-        isi: "Periksa nama obat, kekuatan dosis, dan lokasi simpan, lalu tekan Terima Rx.",
-        tujuan: "Tekan Terima Rx [Enter].",
+        judul: "Cek Resep",
+        isi: "Periksa nama obat, kekuatan dosis, dan tempat simpan, lalu tekan Terima Resep.",
+        tujuan: "Tekan Terima Resep [Enter].",
       },
       ambilObat: {
-        judul: "Ambil Obat & Waspada LASA",
-        isi: "Buka DRUG SHELF dan pilih obat yang persis sesuai Rx (awas Amlodipine vs Amiloride!).",
-        tujuan: "Ambil Amlodipine 5mg di DRUG SHELF.",
+        judul: "Ambil Obat & Awas Obat Mirip",
+        isi: "Buka RAK OBAT dan pilih obat yang persis sesuai resep (awas Amlodipine dan Amiloride yang namanya mirip!).",
+        tujuan: "Ambil Amlodipine 5mg di RAK OBAT.",
       },
       serahObat: {
         judul: "Serahkan Obat",
-        isi: "Kembali ke loket DISPENSING 1 [E] untuk menyerahkan obat ke pasien.",
-        tujuan: "Serahkan obat di DISPENSING 1.",
+        isi: "Kembali ke LOKET 1 [E] untuk menyerahkan obat ke pasien.",
+        tujuan: "Serahkan obat di LOKET 1.",
       },
       jawabPertanyaan: {
         judul: "Konseling Pasien",
@@ -885,11 +695,11 @@ export const idDictionary = {
         baris: [
           {
             label: "Tenaga",
-            isi: "Turun perlahan sepanjang shift dan saat berjalan. Naik dengan istirahat di Pantri.",
+            isi: "Turun perlahan sepanjang shift dan saat berjalan. Naik dengan istirahat di Ruang Istirahat.",
           },
           {
             label: "Stamina",
-            isi: "Terpakai untuk aksi kerja, pulih saat santai atau di Pantri. Jika rendah, langkahmu melambat.",
+            isi: "Terpakai untuk aksi kerja, pulih saat santai atau di Ruang Istirahat. Jika rendah, langkahmu melambat.",
           },
           {
             label: "Moral",
@@ -913,7 +723,7 @@ export const idDictionary = {
         baris: [
           {
             label: "Tenaga 0",
-            isi: "Kamu kelelahan. Sempatkan istirahat di Pantri.",
+            isi: "Kamu kelelahan. Sempatkan istirahat di Ruang Istirahat.",
           },
           {
             label: "Moral 0",
@@ -936,15 +746,15 @@ export const idDictionary = {
           },
           {
             label: "2. Baca resep",
-            isi: "Berinteraksi dengan loket untuk membuka Prescription (Rx): nama obat, kekuatan, aturan pakai, lokasi simpan.",
+            isi: "Datangi loket untuk membuka resep: nama obat, kekuatan, aturan pakai, dan tempat simpan.",
           },
           {
             label: "3. Ambil obat",
-            isi: "Pergi ke DRUG SHELF atau kulkas COLD CHAIN 2-8°C, lalu pilih obat yang sama persis.",
+            isi: "Pergi ke RAK OBAT atau KULKAS OBAT 2-8°C, lalu pilih obat yang sama persis.",
           },
           {
             label: "4. Serahkan",
-            isi: "Kembali ke loket DISPENSING untuk menyerahkan obat.",
+            isi: "Kembali ke LOKET untuk menyerahkan obat.",
           },
           {
             label: "5. Jawab pertanyaan",
@@ -956,30 +766,30 @@ export const idDictionary = {
       lasa: {
         judul: "Obat Bernama Mirip",
         pembuka:
-          "Look-alike/sound-alike (LASA) adalah obat yang nama atau kemasannya mirip tetapi isinya berbeda. Salah ambil membuat Moral turun dan Kacau naik.",
+          "LASA (look-alike/sound-alike) adalah obat yang nama atau kemasannya mirip tetapi isinya berbeda. Salah ambil membuat Moral turun dan Kacau naik.",
         baris: [
           {
             label: "Amlodipine 5mg ↔ Amiloride 5mg",
-            isi: "Calcium channel blocker vs diuretic.",
+            isi: "Obat tekanan darah (penghambat kanal kalsium) vs obat pelancar kencing (diuretik).",
           },
           {
             label: "Metformin 500mg ↔ Metronidazole 500mg",
-            isi: "Antidiabetic vs antibiotic.",
+            isi: "Obat diabetes vs antibiotik.",
           },
           {
             label: "Cetirizine 10mg ↔ Sertraline 50mg",
-            isi: "Antihistamine vs antidepressant (SSRI).",
+            isi: "Obat alergi (antihistamin) vs obat depresi (antidepresan SSRI).",
           },
         ],
         penutup:
-          "Tips: baca nama DAN kekuatan dua kali, cocokkan dengan resep, dan perhatikan lokasi simpan (rak suhu ruang atau Cold Chain).",
+          "Tips: baca nama DAN kekuatan dua kali, cocokkan dengan resep, dan perhatikan lokasi simpan (rak suhu ruang atau kulkas obat).",
       },
       pertanyaan: {
         judul: "Pertanyaan Pasien & Kejadian Acak",
         pembuka: "",
         baris: [
           {
-            label: "Patient counseling",
+            label: "Konseling pasien",
             isi: "Setelah obat diserahkan, pasien bertanya. Ada 3 pilihan dan batas waktu. Benar: Moral & Uang naik. Salah/terlambat: Moral turun, Kacau naik.",
           },
           {
@@ -993,33 +803,10 @@ export const idDictionary = {
         ],
         penutup: "Pakai tombol 1/2/3 untuk menjawab cepat.",
       },
-      peranLain: {
-        judul: "Peran Lain",
-        pembuka: "Setelah menguasai Kasir, coba unit lain:",
-        baris: [
-          {
-            label: "Gudang",
-            isi: "Terima kiriman di Receiving Dock, pilih batch sesuai FEFO, lalu kirim troli ke unit.",
-          },
-          {
-            label: "Rawat Inap",
-            isi: "Proses order perawat/dokter termasuk STAT order, siapkan Unit Dose ke Ward Trolley.",
-          },
-          {
-            label: "Unit VAS",
-            isi: "Layani Drive-Thru dan Mail Rx; cek identitas dan jangan kirim obat Cold Chain lewat pos.",
-          },
-          {
-            label: "Ruang Packing",
-            isi: "Handwash & PPE dulu, lalu hitung tablet dengan tepat dan segel kemasan.",
-          },
-        ],
-        penutup: "",
-      },
       labRacik: {
         judul: "Lab Racik & Buku Resep",
         pembuka:
-          "Di Kasir dan Ruang Packing kadang muncul resep RACIKAN: sediaan yang harus kamu buat sendiri di Lab Racik.",
+          "Di Kasir kadang muncul resep RACIKAN: sediaan yang harus kamu buat sendiri di ruang Lab Racik, lewat pintu di dinding kanan Kasir.",
         baris: [
           {
             label: "Ambil bahan",
@@ -1035,11 +822,11 @@ export const idDictionary = {
           },
           {
             label: "Kemas & serahkan",
-            isi: "Pilih wadah dan etiket yang benar, lalu bawa racikan ke loket atau Ready Tray. Bintang 1–3 memengaruhi Moral, Uang, dan Kacau.",
+            isi: "Pilih wadah dan etiket yang benar, lalu bawa racikan ke pasien di loket. Bintang 1–3 memengaruhi Moral, Uang, dan Kacau.",
           },
           {
             label: "Buku resep",
-            isi: "Tekan R (atau tombol buku di HUD) untuk buku resep saku berisi resep yang sudah terbuka lewat pencapaian. Semua resep bisa dibaca lengkap di Perpustakaan, tapi shift tetap berjalan.",
+            isi: "Di ruang Lab Racik, tekan F (atau tombol buku resep di HUD) untuk buku resep saku berisi resep yang sudah terbuka lewat pencapaian. Semua resep bisa dibaca lengkap di rak Perpustakaan di ruang Lab Racik, tapi shift tetap berjalan.",
           },
         ],
         penutup: "Untuk tujuan edukasi, bukan nasihat medis.",
@@ -1196,8 +983,8 @@ export const idDictionary = {
     tombolSelesai: "Bawa racikan",
     tombolTinggalkan: "Tinggalkan",
     toastTidakAdaRacikan:
-      "Belum ada pesanan racikan. Racikan datang dari resep di loket atau order packing.",
-    toastPakaiLab: "Pesanan {kode} adalah racikan: buat di Lab Racik.",
+      "Belum ada pesanan racikan. Racikan datang dari resep pasien di loket Kasir.",
+    toastPakaiLab: "{kode} adalah racikan: buat di Lab Racik.",
     toastRacikDitinggalkan:
       "Racikan ditinggalkan. Kembali ke Lab Racik untuk mengulang.",
     toastRacikSiap: "{nama} siap ({bintang}★). Bawa ke {tujuan}.",
@@ -1210,20 +997,12 @@ export const idDictionary = {
     toastDiserahkanKahoca1:
       "{pemesan} mengamati racikan {nama} dengan penasaran, \"Kok bentuknya beda ya? Seru!\" (1★).",
     tujuanLoket: "loket",
-    tujuanTray: "Ready Tray",
     taskRacik: "Racik {nama} di Lab Racik untuk {pemesan}",
-    taskRacikGrosir:
-      "Racik {nama} grosir ×{kali} di Lab Racik untuk {pemesan} — semua takaran dikali {kali}",
-    grosirLabel: "Grosir ×{kali}",
-    grosirPetunjuk:
-      "Batch grosir ×{kali}: target tiap bahan sudah dikali {kali}, toleransi tetap ±{toleransi} bagian.",
     taskSerahKasir: "Serahkan racikan {nama} ke {pemesan} di loket",
-    taskSerahPacking: "Taruh racikan {kode} di Ready Tray",
     rxRacikanLabel: "RACIKAN",
     rxRacikanPetunjuk:
-      "Buat di Lab Racik. Cek takaran di buku resep saku (R) atau di Perpustakaan.",
+      "Buat di Lab Racik. Cek takaran di buku resep saku (F) atau di Perpustakaan.",
     chipRacikan: "RACIKAN",
-    chipRacikanGrosir: "RACIKAN GROSIR ×{kali}",
     badgeRacik: "RACIK!",
     badgeBawa: "RACIKAN",
     buku: {
@@ -1232,7 +1011,7 @@ export const idDictionary = {
       sublLengkap:
         "Perpustakaan: semua resep bisa dibaca lengkap di sini, tapi shift tetap berjalan.",
       sublSaku: "Resep yang sudah terbuka lewat pencapaian.",
-      tombolBuka: "Buku resep (R)",
+      tombolBuka: "Buku resep (F)",
       ariaBaru: "Ada resep baru di buku resep saku",
       tutup: "Tutup buku",
       terkunci: "Terkunci",
@@ -1251,12 +1030,12 @@ export const idDictionary = {
       halaman: "{n} / {total}",
     },
     bentuk: {
-      powder: "Serbuk (powder)",
-      ointment: "Salep (ointment)",
-      cream: "Krim (cream)",
-      syrup: "Sirup (syrup)",
-      solution: "Larutan (solution)",
-      lotion: "Losion (lotion)",
+      powder: "Serbuk",
+      ointment: "Salep",
+      cream: "Krim",
+      syrup: "Sirup",
+      solution: "Larutan",
+      lotion: "Losion",
     },
     langkah: {
       ambil: "Ambil semua bahan dari rak sesuai urutan di daftar.",
@@ -1449,9 +1228,10 @@ export const idDictionary = {
     },
   },
   petaGabungan: {
-    masukRuang:
-      "Kamu masuk area {unit}. Di sini kamu hanya bisa mengambil yang dibutuhkan tugasmu.",
-    aksesUnitLain: "Kamu bisa mengakses ini ketika bekerja menjadi {unit}.",
+    /** Nama ruang pendukung di papan nama dinding. */
+    ruangLabRacik: "Lab Racik",
+    masukLabRacik:
+      "Kamu masuk ruang Lab Racik. Racik obat pesanan pasien Kasir di meja racik; buku resep ada di rak buku.",
   },
   suasana: {
     mulai: {
@@ -1529,7 +1309,7 @@ export const idDictionary = {
       },
       {
         nama: "Kejadian Luar Biasa",
-        ringkas: "Hari puncak: KLB diare di sekolah dekat RS. Order cito datang bertubi-tubi.",
+        ringkas: "Hari puncak: KLB diare di sekolah dekat RS. Pesanan mendesak (cito) datang bertubi-tubi.",
       },
     ],
     rekap: {
@@ -1561,7 +1341,6 @@ export const idDictionary = {
     cuaca: { pagi: "Cerah", siang: "Terik", sore: "Berawan", tutup: "Senja" },
     kembali: "Kembali",
     apl: {
-      kontak: "Hubungi Unit",
       catatan: "Catatan",
       resep: "Resep Aktif",
       bukuResep: "Buku Racik",
@@ -1576,33 +1355,6 @@ export const idDictionary = {
       pengaturan: "Pengaturan",
       jeda: "Jeda",
       keluar: "Keluar",
-    },
-    kontak: {
-      judul: "Hubungi Unit Lain",
-      ringkas: "Minta bantuan rekan dari unit lain. Tiap unit bisa dihubungi lagi setelah jeda.",
-      panggil: "Telepon",
-      jeda: "Tunggu {detik} dtk",
-      unit: {
-        towa: "Apoteker · Loket Kasir",
-        ezra: "Kurir · Unit VAS",
-        ciel: "Perawat · Rawat Inap",
-        sooda: "Perawat · Rawat Inap",
-        don: "Dokter · Rawat Inap",
-      },
-      bantuan: {
-        towa: "Bantu urai antrean (Kacau turun)",
-        ezra: "Bawakan barang ke mejamu (Stamina naik)",
-        ciel: "Ambil alih tugas kecil (Kacau turun, Stamina naik)",
-        sooda: "Kirim camilan dan semangat (Moral naik)",
-        don: "Beri arahan singkat (Moral naik, Kacau turun)",
-      },
-      hasil: {
-        towa: "Doc Towa membantu mengurai antrean!",
-        ezra: "Kurir Ezra membawakan barang, langkahmu jadi ringan.",
-        ciel: "Suster Ciel mengambil alih satu tugas kecil.",
-        sooda: "Suster Sooda mengirim camilan. Semangat naik!",
-        don: "Doc Don memberi arahan singkat. Kamu lebih tenang.",
-      },
     },
     catatan: {
       judul: "Catatan",
@@ -1648,6 +1400,67 @@ export const idDictionary = {
     ya: "Ya",
     batal: "Batal",
   },
+  /** Pemilihan Materi penggolongan obat. Isi materi diambil dari `lib/data/materi.ts`. */
+  materi: {
+    logoAria: {
+      bebas: "Logo obat bebas: lingkaran hijau bergaris tepi hitam",
+      bebas_terbatas: "Logo obat bebas terbatas: lingkaran biru bergaris tepi hitam",
+      keras: "Logo obat keras: lingkaran merah bergaris tepi hitam dengan huruf K",
+      narkotika: "Logo narkotika: palang medali merah di dalam lingkaran putih bergaris tepi merah",
+    },
+    aturJudul: "Atur Permainan",
+    pilihKarakter: "Pilih Karakter",
+    pilihMateri: "Pilih Materi",
+    materiLevel: "Materi {n} · Level {level}",
+    belumDimainkan: "Belum dimainkan",
+    ringkasan: "Materi {n} · {judul} · Level {level}",
+    ringkasanAria: "Pilihan saat ini",
+    bacaMateri: "Baca Materi",
+    judulJendela: "Materi {n}: {judul}",
+    labelBaca: "BACA MATERI SEBELUM MELAYANI PELANGGAN",
+    tujuan: "Tujuan",
+    pengertian: "Pengertian",
+    tandaKhusus: "Tanda khusus",
+    contohObat: "Contoh obat",
+    tandaPeringatan: "Tanda peringatan",
+    ingatSaatMelayani: "Ingat saat melayani",
+    gantiMateri: "Ganti Materi",
+    bukaBukuSaku: "Buka Buku Saku",
+    mulaiLevel: "Mulai Level {level}",
+    hudLevel: "Level {level}",
+    caraMain: {
+      alurJudul: "Alur Level Materi",
+      alurLangkah: ["Pilih Materi", "Baca Materi", "Mulai Level"],
+      bukuSakuJudul: "Buku Saku Golongan Obat [R]",
+      bukuSakuLangkah: ["Buka [R]", "Pilih Golongan", "Permainan Dijeda"],
+      bukuResepJudul: "Buku Resep Racikan [F]",
+      bukuResepLangkah: ["Masuk Lab Racik", "Tekan [F]", "Lihat Takaran"],
+    },
+    bukuSaku: {
+      judul: "Buku Saku Golongan Obat",
+      tombolMenu: "Buku Saku Golongan Obat",
+      tombolHud: "Buku Saku (R)",
+      tombolHudPendek: "Buku Saku",
+      dijeda: "PERMAINAN DIJEDA",
+      daftarAria: "Isi Buku Saku",
+      daftarTandaPeringatan: "Daftar tanda peringatan",
+      sumberMateri: "Sumber materi",
+      pengertian: "Pengertian",
+      tandaKhusus: "Tanda khusus",
+      perluResep: "Perlu resep dokter?",
+      ya: "Ya",
+      tidak: "Tidak",
+      tempatMemperoleh: "Tempat memperoleh",
+      tandaPeringatan: "Tanda peringatan",
+      contohObat: "Contoh obat",
+      saatMelayani: "Saat melayani",
+      arti: "Arti",
+      contoh: "Contoh",
+      tutup: "Tutup",
+      petunjukTutup: "Esc atau R untuk menutup",
+      bukaTautan: "Buka sumber {n} di tab baru",
+    },
+  },
   controlsSummary: {
     title: "Ringkasan Kontrol PC & Sentuh",
     rows: [
@@ -1657,7 +1470,8 @@ export const idDictionary = {
       { keys: "Esc · P", action: "Jeda / lanjutkan shift" },
       { keys: "H · M", action: "Buku Cara Main · Bisukan suara" },
       { keys: "Q", action: "Buka / tutup HP" },
-      { keys: "R", action: "Buku resep saku (saat meracik)" },
+      { keys: "R", action: "Buku Saku Golongan Obat (permainan dijeda)" },
+      { keys: "F", action: "Buku resep racikan (di ruang Lab Racik)" },
       { keys: "B", action: "Buku Resep Online" },
       { keys: "Klik · Ketuk", action: "Jalan otomatis (A*) & klik objek" },
     ],
@@ -1708,29 +1522,10 @@ export const idDictionary = {
     tupoksiBarLabel: "Tupoksi",
     tupoksiUnit: {
       kasir: [
-        { id: "rx", icon: "rx", label: "Terima Rx" },
+        { id: "rx", icon: "rx", label: "Terima Resep" },
         { id: "ambil", icon: "pill", label: "Ambil Obat" },
         { id: "konseling", icon: "moral", label: "Serah & Edukasi" },
         { id: "racik", icon: "rotate", label: "Lab Racik" },
-      ],
-      gudang: [
-        { id: "dock", icon: "box", label: "Terima Dock" },
-        { id: "fefo", icon: "clock", label: "Pilih FEFO" },
-        { id: "kirim", icon: "trolley", label: "Kirim Unit" },
-      ],
-      rawat_inap: [
-        { id: "order", icon: "rx", label: "Cek Bangsal" },
-        { id: "dosis", icon: "pill", label: "Siapkan UDD" },
-        { id: "troli", icon: "trolley", label: "Muat Troli" },
-      ],
-      vas: [
-        { id: "ambil", icon: "pill", label: "Siapkan Obat" },
-        { id: "verifikasi", icon: "car", label: "Cek & Serah" },
-      ],
-      packing: [
-        { id: "apd", icon: "ppe", label: "Cuci & APD" },
-        { id: "hitung", icon: "pill", label: "Hitung Pas" },
-        { id: "baki", icon: "box", label: "Taruh Baki" },
       ],
     },
     cutscenes: {
@@ -1749,25 +1544,25 @@ export const idDictionary = {
       prolog_2: {
         speaker: "towa",
         badge: "PROLOG 2/2",
-        title: "Alat Bantu: HP Resep, Lab Racik & Pantri",
+        title: "Alat Bantu: HP Resep, Lab Racik & Ruang Istirahat",
         description:
-          "Buka HP [Q] untuk minta bantuan unit dan Buku Resep [B] untuk formula racikan. Detail tiap fitur muncul saat kamu memakainya.",
+          "Buka HP [Q] untuk catatan dan resep aktif, dan Buku Resep [B] untuk formula racikan. Lab Racik ada di balik pintu kanan Kasir.",
         steps: [
           { icon: "phone", label: "HP [Q]" },
           { icon: "rotate", label: "Lab Racik" },
-          { icon: "coffee", label: "Pantri" },
+          { icon: "coffee", label: "Istirahat" },
         ],
       },
       kasir_loket_rx: {
         speaker: "towa",
         badge: "TUPOKSI KASIR",
-        title: "Loket Resep (Dispensing)",
+        title: "Loket Resep",
         description:
-          "Pakai saat pasien tiba di depan loket untuk membaca nama obat, dosis, dan lokasi simpan pada slip Rx.",
+          "Pakai saat pasien tiba di depan loket untuk membaca nama obat, dosis, dan tempat simpan pada lembar resep.",
         steps: [
           { icon: "rx", label: "Klik Loket" },
           { icon: "pill", label: "Baca Dosis" },
-          { icon: "check", label: "Terima Rx" },
+          { icon: "check", label: "Terima Resep" },
         ],
       },
       kasir_rak_lasa: {
@@ -1799,175 +1594,19 @@ export const idDictionary = {
         badge: "BANTUAN REKAN",
         title: "Loket 2 Dibuka Otomatis",
         description:
-          "Saat antrean padat, aku membuka DISPENSING 2 untuk mengurai pasien tunggu sementara kamu fokus pada pasien terdepan.",
+          "Saat antrean padat, aku membuka LOKET 2 untuk mengurai pasien tunggu sementara kamu fokus pada pasien terdepan.",
         steps: [
           { icon: "alert", label: "Antrean Padat" },
           { icon: "check", label: "Towa Bantu" },
           { icon: "rx", label: "Fokus Loket 1" },
         ],
       },
-      gudang_dock: {
-        speaker: "ezra",
-        badge: "TUPOKSI GUDANG",
-        title: "Receiving Dock & Kiriman Stok",
-        description:
-          "Pakai saat kurir menaruh paket di RECEIVING DOCK untuk menerima permintaan indent unit rumah sakit.",
-        steps: [
-          { icon: "box", label: "Hampiri Dock" },
-          { icon: "rx", label: "Terima Indent" },
-          { icon: "pill", label: "Cek Lokasi" },
-        ],
-      },
-      gudang_fefo: {
-        speaker: "don",
-        badge: "PRINSIP FEFO",
-        title: "Pilih Batch FEFO",
-        description:
-          "Keluarkan batch bertanggal kedaluwarsa paling dekat yang MASIH VALID. Jangan pernah pilih batch yang sudah EXPIRED!",
-        steps: [
-          { icon: "clock", label: "Cek Tanggal" },
-          { icon: "alert", label: "Tolak Expired" },
-          { icon: "check", label: "Valid Terdekat" },
-        ],
-      },
-      gudang_distribusi: {
-        speaker: "ezra",
-        badge: "DISTRIBUSI",
-        title: "Pintu Distribusi Unit",
-        description:
-          "Setelah batch tepat di tangan, antar ke PINTU DISTRIBUSI untuk mengirim stok ke unit pemesan.",
-        steps: [
-          { icon: "box", label: "Bawa Batch" },
-          { icon: "trolley", label: "Ke Distribusi" },
-          { icon: "check", label: "Order Selesai" },
-        ],
-      },
-      ri_order_bangsal: {
-        speaker: "ciel",
-        badge: "RAWAT INAP",
-        title: "Meja Perawat & Order STAT",
-        description:
-          "Buka MEJA PERAWAT saat order bangsal masuk. Utamakan slip bertanda STAT/CITO karena memberi bonus dan butuh cepat!",
-        steps: [
-          { icon: "rx", label: "Meja Perawat" },
-          { icon: "alert", label: "Cek STAT" },
-          { icon: "check", label: "Terima Order" },
-        ],
-      },
-      ri_telepon_dosis: {
-        speaker: "don",
-        badge: "KONSULTASI DOSIS",
-        title: "Konfirmasi Dosis via Telepon",
-        description:
-          "Order klinis ini butuh konfirmasi dosis terlebih dulu. Jawab pertanyaan klinis di TELEPON sebelum menyiapkan obat!",
-        steps: [
-          { icon: "phone", label: "Buka Telepon" },
-          { icon: "moral", label: "Jawab Klinis" },
-          { icon: "rx", label: "Lanjut Order" },
-        ],
-      },
-      ri_ambil_udd: {
-        speaker: "sooda",
-        badge: "UNIT DOSE",
-        title: "Siapkan Obat Bangsal (UDD)",
-        description:
-          "Ambil sediaan dosis harian yang persis cocok dengan instruksi bangsal di RAK OBAT tanpa salah LASA.",
-        steps: [
-          { icon: "pill", label: "Rak Bangsal" },
-          { icon: "alert", label: "Cocokkan Dosis" },
-          { icon: "trolley", label: "Siap Muat" },
-        ],
-      },
-      ri_troli_udd: {
-        speaker: "sooda",
-        badge: "PENGANTARAN",
-        title: "Muat ke Ward Trolley",
-        description:
-          "Masukkan dosis yang sudah disiapkan ke TROLI BANGSAL agar perawat segera mengantarnya ke kamar pasien.",
-        steps: [
-          { icon: "pill", label: "Bawa Dosis" },
-          { icon: "trolley", label: "Muat Troli" },
-          { icon: "check", label: "Terkirim" },
-        ],
-      },
-      vas_kanal_order: {
-        speaker: "ezra",
-        badge: "UNIT VAS",
-        title: "Pesanan Drive-Thru & Mail Rx",
-        description:
-          "Ambil obat sesuai lokasi simpan (Rak atau Kulkas 2–8°C), lalu bawa ke loket kanal pemesan (Mobil atau Meja Pos).",
-        steps: [
-          { icon: "pill", label: "Ambil Obat" },
-          { icon: "car", label: "Drive-Thru" },
-          { icon: "box", label: "Mail Rx" },
-        ],
-      },
-      vas_verifikasi: {
-        speaker: "ezra",
-        badge: "VERIFIKASI VAS",
-        title: "Kapan Serahkan vs Tolak?",
-        description:
-          "Pilih SERAHKAN hanya bila nama penerima cocok & aman dikirim. Pilih TANDAI MASALAH bila identitas beda atau obat Cold Chain dikirim via pos!",
-        steps: [
-          { icon: "check", label: "Cocok = Serah" },
-          { icon: "alert", label: "Nama Beda = Tolak" },
-          { icon: "cold", label: "Pos Dingin = Tolak" },
-        ],
-      },
-      packing_apd: {
-        speaker: "sooda",
-        badge: "STERILISASI",
-        title: "Wajib Cuci Tangan & APD",
-        description:
-          "Sebelum menyentuh obat curah — atau setiap habis makan/minum di Pantri — wajib cuci tangan & pakai APD di WASTAFEL!",
-        steps: [
-          { icon: "ppe", label: "Ke Wastafel" },
-          { icon: "check", label: "APD Aktif" },
-          { icon: "alert", label: "Ulang Seusai Pantri" },
-        ],
-      },
-      packing_ambil_curah: {
-        speaker: "sooda",
-        badge: "STOK CURAH",
-        title: "Ambil Obat Curah",
-        description:
-          "Saat APD sudah aktif, ambil sediaan curah yang sesuai kode order di RAK OBAT untuk dikemas ulang.",
-        steps: [
-          { icon: "ppe", label: "APD Siap" },
-          { icon: "pill", label: "Pilih Obat" },
-          { icon: "box", label: "Ke Meja Kemas" },
-        ],
-      },
-      packing_hitung: {
-        speaker: "sooda",
-        badge: "HITUNG TABLET",
-        title: "Meja Kemas & Hitung Pas",
-        description:
-          "Gunakan tombol +1, +5, +10 di MEJA KEMAS hingga jumlah tablet sama persis dengan angka target, lalu segel!",
-        steps: [
-          { icon: "pill", label: "+1 / +5 / +10" },
-          { icon: "check", label: "Pas Target" },
-          { icon: "box", label: "Segel Kemasan" },
-        ],
-      },
-      packing_baki: {
-        speaker: "towa",
-        badge: "SIAP EDAR",
-        title: "Taruh di Ready Tray",
-        description:
-          "Letakkan kantong obat atau hasil racikan yang sudah disegel ke BAKI SIAP (Ready Tray) untuk menyelesaikan order.",
-        steps: [
-          { icon: "box", label: "Bawa Kemasan" },
-          { icon: "check", label: "Ready Tray" },
-          { icon: "uang", label: "Order Tuntas" },
-        ],
-      },
       lintas_cold_chain: {
         speaker: "towa",
-        badge: "COLD CHAIN 2–8°C",
+        badge: "KULKAS OBAT 2–8°C",
         title: "Obat Rantai Dingin!",
         description:
-          "Resep ini butuh suhu 2–8°C (insulin/vaksin/tetes dingin). Ambil di KULKAS COLD CHAIN, bukan di rak biasa!",
+          "Resep ini butuh suhu 2–8°C (insulin/vaksin/tetes dingin). Ambil di KULKAS OBAT, bukan di rak biasa!",
         steps: [
           { icon: "cold", label: "Suhu 2–8°C" },
           { icon: "pill", label: "Buka Kulkas" },
@@ -1986,24 +1625,12 @@ export const idDictionary = {
           { icon: "star-full", label: "Serah Hasil" },
         ],
       },
-      lintas_grosir_racik: {
-        speaker: "don",
-        badge: "BATCH GROSIR",
-        title: "Racikan Grosir Berlipat!",
-        description:
-          "Order packing ini meminta batch ×2/×3! Semua target takaran bahan di Lab Racik & HP sudah otomatis dikalikan untukmu.",
-        steps: [
-          { icon: "phone", label: "Cek Target ×N" },
-          { icon: "rotate", label: "Takar Zona Hijau" },
-          { icon: "box", label: "Taruh Baki" },
-        ],
-      },
       lintas_pantri: {
         speaker: "towa",
         badge: "VITALITAS RENDAH",
-        title: "Saatnya Istirahat di Pantri!",
+        title: "Saatnya Istirahat!",
         description:
-          "Tenaga atau Staminamu mulai menipis! Kunjungi PANTRI: pilih Kopi untuk pulih cepat (+5 mnt) atau Makan untuk pulih penuh (+15 mnt).",
+          "Tenaga atau Staminamu mulai menipis! Kunjungi RUANG ISTIRAHAT: pilih Kopi untuk pulih cepat (+5 mnt) atau Makan untuk pulih penuh (+15 mnt).",
         steps: [
           { icon: "tenaga", label: "Cek Meter" },
           { icon: "coffee", label: "Kopi Cepat" },
@@ -2011,7 +1638,7 @@ export const idDictionary = {
         ],
       },
       lintas_telepon_dering: {
-        speaker: "ciel",
+        speaker: "towa",
         badge: "TELEPON MASUK",
         title: "Angkat Telepon Berdering!",
         description:
@@ -2022,28 +1649,16 @@ export const idDictionary = {
           { icon: "moral", label: "Pilih Tanggapan" },
         ],
       },
-      lintas_hp_bantuan: {
-        speaker: "towa",
-        badge: "HP · BANTUAN UNIT",
-        title: "Antrean Menumpuk? Pakai HP!",
-        description:
-          "Saat pekerjaan menumpuk, buka HP [Q] lalu Hubungi Unit untuk minta bantuan rekan. Tiap unit bisa dipanggil lagi setelah jeda.",
-        steps: [
-          { icon: "phone", label: "Buka HP [Q]" },
-          { icon: "arrow-right", label: "Hubungi Unit" },
-          { icon: "clock", label: "Tunggu Jeda" },
-        ],
-      },
       lintas_peta_unit: {
         speaker: "don",
-        badge: "PETA GABUNGAN",
-        title: "Jelajah Lintas Ruang & Perpustakaan",
+        badge: "RUANG LAB RACIK",
+        title: "Lab Racik & Perpustakaan",
         description:
-          "Semua ruang terhubung lewat pintu. Referensi lengkap ada di rak PERPUSTAKAAN atau Buku Resep [B].",
+          "Ruang Lab Racik ada di balik pintu dinding kanan Kasir. Racik pesanan pasien di meja LAB RACIK; resep lengkap ada di rak PERPUSTAKAAN atau Buku Resep [B].",
         steps: [
           { icon: "arrow-right", label: "Lewat Pintu" },
+          { icon: "rotate", label: "Meja Racik" },
           { icon: "book", label: "Perpustakaan" },
-          { icon: "phone", label: "HP Kapan Saja" },
         ],
       },
     },

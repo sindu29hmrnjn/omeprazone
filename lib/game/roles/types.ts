@@ -10,6 +10,9 @@ import type { Dictionary } from "@/lib/i18n";
 
 export type FloorTheme = "mint" | "cream" | "sterile" | "wood" | "asphalt";
 
+/** Ruangan di denah gabungan: unit yang dimainkan (Kasir) dan Lab Racik sebagai ruang pendukungnya. */
+export type RuangId = RoleId | "lab_racik";
+
 export type SeatFacing = "up" | "down" | "left" | "right";
 
 export type SeatVisualStyle =
@@ -45,12 +48,6 @@ export type StationVisualKind =
   | "counter"
   | "desk"
   | "phone"
-  | "waiting"
-  | "dock"
-  | "pallets"
-  | "trolley"
-  | "window"
-  | "sink"
   | "lab"
   | "library";
 
@@ -63,18 +60,6 @@ export type StationLabelKey = keyof Pick<
   | "screening"
   | "fridge"
   | "phone"
-  | "waiting"
-  | "dock"
-  | "bulk"
-  | "exitDoor"
-  | "computer"
-  | "wardTrolley"
-  | "nurseDesk"
-  | "driveThru"
-  | "postDesk"
-  | "sinkPpe"
-  | "packTable"
-  | "readyTray"
   | "labRacik"
   | "perpustakaan"
 >;
@@ -114,15 +99,7 @@ export interface DynamicPatientSpawn {
 
 export interface StaffOrVehiclePlacement {
   id: string;
-  assetId:
-    | "npc-don"
-    | "npc-towa"
-    | "npc-ciel"
-    | "npc-sooda"
-    | "npc-ezra"
-    // Edmin, rekan kerja Ezra (dipakai bila sprite-nya termuat)
-    | "npc-edmin"
-    | "npc-drive-thru-car";
+  assetId: "npc-don" | "npc-towa";
   col: number;
   row: number;
   facingRow: number;
@@ -130,7 +107,7 @@ export interface StaffOrVehiclePlacement {
 }
 
 /** Aktivitas staf di titik kerjanya (dipakai untuk ikon gelembung dan keterangan cutscene). */
-export type AktivitasStaf = "melayani" | "stok" | "catat" | "antar";
+export type AktivitasStaf = "melayani" | "stok" | "catat";
 
 /** Titik kerja staf di ruangannya: tempat berdiri, arah hadap (0 bawah, 1 kiri, 2 kanan, 3 atas), dan aktivitasnya. */
 export interface TitikKerjaStaf {
@@ -140,13 +117,6 @@ export interface TitikKerjaStaf {
   aktivitas: AktivitasStaf;
   /** Sedang menangani pasien/obat sehingga tidak bisa ditinggal untuk menyampaikan pesan rekan. */
   sibuk: boolean;
-  /**
-   * Paket (kurir): `ambil` mengangkat paket dari permukaan di depan staf, `taruh` meletakkannya.
-   * Staf yang membawa paket hanya menuju titik `taruh`; yang tangannya kosong tidak ke titik `taruh`.
-   */
-  paket?: "ambil" | "taruh";
-  /** Paket yang ditaruh tetap terlihat menumpuk di permukaan itu (mis. meja MAIL RX). */
-  simpanPaket?: boolean;
 }
 
 export interface FloorZone {
@@ -158,7 +128,7 @@ export interface FloorZone {
 }
 
 export interface RoleRoomLayout {
-  role: RoleId;
+  role: RuangId;
   spawn: GridPoint;
   defaultFloor: FloorTheme;
   wallStyle: "hospitalMint" | "roomAqua" | "roomSlate";
@@ -220,9 +190,8 @@ export function buildWalkableMatrix(layout: RoleRoomLayout): boolean[][] {
     }
   }
 
-  // Staf bernama yang berdiri diam memblokir tile-nya (mobil drive-thru diatur oleh layout jalur)
+  // Staf bernama yang berdiri diam memblokir tile-nya
   for (const sv of layout.staffAndVehicles) {
-    if (sv.assetId === "npc-drive-thru-car") continue;
     const rowArr = matrix[Math.round(sv.row)];
     const c = Math.round(sv.col);
     if (rowArr && c >= 0 && c < gridCols) {
@@ -280,25 +249,4 @@ export function buildWalkableForActor(
     }
   }
   return copy;
-}
-
-/** Paket berpindah dari permukaan ke tangan (`ambil`) atau sebaliknya (`taruh`); t 0→1 (D-42). */
-export interface GerakPaket {
-  t: number;
-  ambil: boolean;
-  meja: { col: number; row: number };
-  simpan: boolean;
-}
-
-/** Tumpukan paket yang terlihat di satu permukaan (mis. meja MAIL RX, RECEIVING DOCK). */
-export interface TumpukanPaket {
-  col: number;
-  row: number;
-  jumlah: number;
-}
-
-/** Paket yang dibawa satu karakter untuk digambar. */
-export interface PaketDibawa {
-  bawa: boolean;
-  gerak: GerakPaket | null;
 }

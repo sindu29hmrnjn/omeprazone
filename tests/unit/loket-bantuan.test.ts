@@ -1,17 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { TITIK_LOKET2_STAF } from "@/lib/game/roles/kasir";
-import { GUDANG_ROOM_LAYOUT } from "@/lib/game/roles/gudang";
-import { PACKING_ROOM_LAYOUT } from "@/lib/game/roles/packing";
-import { RAWAT_INAP_ROOM_LAYOUT } from "@/lib/game/roles/rawat-inap";
-import { VAS_ROOM_LAYOUT } from "@/lib/game/roles/vas";
-import { KASIR_ROOM_LAYOUT } from "@/lib/game/roles/kasir";
+import { KASIR_ROOM_LAYOUT, TITIK_LOKET2_STAF } from "@/lib/game/roles/kasir";
+import { LAB_RACIK_ROOM_LAYOUT } from "@/lib/game/roles/lab-racik";
 
 describe("pasien hanya di ruang tunggu", () => {
-  it("hanya Kasir (ruang tunggu) yang punya pasien latar", () => {
+  it("hanya Kasir (ruang tunggu) yang punya pasien latar; Lab Racik tanpa pasien dan staf", () => {
     expect(KASIR_ROOM_LAYOUT.patients.length).toBeGreaterThan(0);
-    for (const l of [GUDANG_ROOM_LAYOUT, PACKING_ROOM_LAYOUT, RAWAT_INAP_ROOM_LAYOUT, VAS_ROOM_LAYOUT]) {
-      expect(l.patients).toHaveLength(0);
-    }
+    expect(LAB_RACIK_ROOM_LAYOUT.patients).toHaveLength(0);
+    expect(LAB_RACIK_ROOM_LAYOUT.staffAndVehicles).toHaveLength(0);
   });
 });
 

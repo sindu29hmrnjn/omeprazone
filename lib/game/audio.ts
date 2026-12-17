@@ -146,7 +146,7 @@ export function playUiSfx(cue: UiSfxCue, sfxVolume = 85): void {
 }
 
 /**
- * Efek suara peristiwa gameplay di seluruh 5 unit farmasi.
+ * Efek suara peristiwa gameplay di ruang Kasir & Lab Racik.
  */
 export function playGameSfx(cue: GameSfxCue, sfxVolumePercent = 85): void {
   const norm = normalizeVol(sfxVolumePercent);

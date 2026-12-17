@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { playUiSfx } from "@/lib/game/audio";
-import { ROLE_WORKFLOW_BALANCE } from "@/lib/game/balance";
 import type {
   ActiveGameplayModal,
   GameplayModalAction,
@@ -46,14 +45,6 @@ function getModalIdentityKey(modal: ActiveGameplayModal): string {
       return "pantry";
     case "random_event":
       return `ev:${modal.event.id}`;
-    case "gudang_fefo":
-      return `fefo:${modal.orderCode}`;
-    case "rawat_inap_order":
-      return `ri:${modal.orderCode}`;
-    case "vas_verify":
-      return `vas:${modal.orderCode}`;
-    case "packing_count":
-      return `pack:${modal.orderCode}`;
     case "lab_racik":
       return `lab:${modal.sesi}`;
     case "buku_resep":
@@ -129,15 +120,6 @@ export function GameplayModals({
         if (isConfirm || digit === 1) {
           playUiSfx("confirm", sfxVolume);
           onAction({ type: "accept_rx" });
-          return true;
-        }
-        return false;
-      }
-
-      if (modal.kind === "rawat_inap_order") {
-        if (isConfirm || digit === 1) {
-          playUiSfx("confirm", sfxVolume);
-          onAction({ type: "accept_inpatient_order" });
           return true;
         }
         return false;
@@ -260,91 +242,6 @@ export function GameplayModals({
         return false;
       }
 
-      if (modal.kind === "gudang_fefo") {
-        const count = modal.batches.length;
-        if (count === 0) return false;
-        if (digit !== null && digit >= 1 && digit <= count) {
-          const b = modal.batches[digit - 1];
-          if (b && !b.disabled) {
-            playUiSfx(b.isEarliestValidFefo ? "confirm" : "error", sfxVolume);
-            onAction({ type: "pick_fefo_batch", batchId: b.id });
-            return true;
-          }
-        }
-        if (isUp || isDown) {
-          const delta = isUp ? -1 : 1;
-          setHighlightedIdx((highlightedIdx + delta + count) % count);
-          return true;
-        }
-        if (isConfirm) {
-          const b = modal.batches[highlightedIdx];
-          if (b && !b.disabled) {
-            playUiSfx(b.isEarliestValidFefo ? "confirm" : "error", sfxVolume);
-            onAction({ type: "pick_fefo_batch", batchId: b.id });
-            return true;
-          }
-        }
-        return false;
-      }
-
-      if (modal.kind === "vas_verify") {
-        const decisions = ["approve_handover", "flag_issue"] as const;
-        if (digit === 1 || digit === 2) {
-          playUiSfx("confirm", sfxVolume);
-          onAction({
-            type: "resolve_vas_check",
-            decision: decisions[digit - 1]!,
-          });
-          return true;
-        }
-        if (isUp || isDown) {
-          setHighlightedIdx((highlightedIdx + 1) % 2);
-          return true;
-        }
-        if (isConfirm) {
-          playUiSfx("confirm", sfxVolume);
-          onAction({
-            type: "resolve_vas_check",
-            decision: decisions[highlightedIdx % 2] ?? "approve_handover",
-          });
-          return true;
-        }
-        return false;
-      }
-
-      if (modal.kind === "packing_count") {
-        const steps = ROLE_WORKFLOW_BALANCE.packingStepButtons;
-        if (digit !== null && digit >= 1 && digit <= steps.length) {
-          playUiSfx("click", sfxVolume);
-          onAction({ type: "adjust_packing_count", delta: steps[digit - 1]! });
-          return true;
-        }
-        if (digit === 4) {
-          playUiSfx("cancel", sfxVolume);
-          onAction({
-            type: "adjust_packing_count",
-            delta: -modal.currentCount,
-          });
-          return true;
-        }
-        if (isRight || isUp) {
-          playUiSfx("click", sfxVolume);
-          onAction({ type: "adjust_packing_count", delta: isUp ? 5 : 1 });
-          return true;
-        }
-        if (isLeft || isDown) {
-          playUiSfx("click", sfxVolume);
-          onAction({ type: "adjust_packing_count", delta: -1 });
-          return true;
-        }
-        if (isConfirm) {
-          playUiSfx("confirm", sfxVolume);
-          onAction({ type: "submit_packing_pouch" });
-          return true;
-        }
-        return false;
-      }
-
       return false;
     };
 
@@ -363,7 +260,6 @@ export function GameplayModals({
 
   const panelClass =
     modal.kind === "prescription" ||
-    modal.kind === "rawat_inap_order" ||
     modal.kind === "pantry"
       ? "px-panel-rx"
       : modal.kind === "shelf"
@@ -438,7 +334,7 @@ export function GameplayModals({
                 className="shrink-0 border-b-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-3 py-1 text-left text-[var(--px-ink)]"
               >
                 <div className="flex items-center gap-1 text-xs font-bold">
-                  <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-gold)] px-1 py-1 text-xs">
+                  <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-gold)] px-1 py-1 text-xs">
                     {formatTeks(dict.tutorial.langkahLabel, {
                       n: tutorial.bagian,
                       total: tutorial.totalBagian,
@@ -465,7 +361,7 @@ export function GameplayModals({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
+                    <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
                       {modal.ticketCode}
                     </span>
                     <PixelButton
@@ -602,7 +498,7 @@ export function GameplayModals({
                       </div>
                       <div className="text-xs font-bold text-[var(--px-sterile)]">
                         {modal.requesterLabel} ·{" "}
-                        <span className="font-pixel-num text-[var(--px-gold)]">
+                        <span className="font-angka text-[var(--px-gold)]">
                           {modal.ticketCode}
                         </span>
                       </div>
@@ -666,12 +562,12 @@ export function GameplayModals({
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block text-xs font-bold leading-snug text-[var(--px-ink)]">
-                            <span className="font-pixel-num mr-1 text-xs text-[var(--px-slate)]">
+                            <span className="font-angka mr-1 text-xs text-[var(--px-slate)]">
                               [{idx + 1}]
                             </span>
                             {opt.drug.nameWithStrength}
                           </span>
-                          <span className="block truncate text-xs font-bold text-[var(--px-slate)]">
+                          <span className="block text-xs leading-snug font-bold text-[var(--px-slate)]">
                             {opt.drug.therapeuticClass}
                           </span>
                         </span>
@@ -692,7 +588,7 @@ export function GameplayModals({
                       {dict.gameplay.counselingModalBadge} · {modal.patientName}
                     </span>
                   </div>
-                  <span className="font-pixel-num border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
+                  <span className="font-angka border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
                     {formatTeks(dict.gameplay.counselingTimerLabel, {
                       seconds: modal.remainingSeconds,
                     })}
@@ -741,7 +637,7 @@ export function GameplayModals({
                         }
                         className="w-full text-xs sm:text-sm"
                       >
-                        <span className="font-pixel-num shrink-0 border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+                        <span className="font-angka shrink-0 border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
                           {idx + 1}·{String.fromCharCode(65 + idx)}
                         </span>
                         <span className="leading-snug">{opt.text}</span>
@@ -838,393 +734,6 @@ export function GameplayModals({
                       </PixelButton>
                     </div>
                   )}
-                </div>
-              </>
-            )}
-
-            {/* 6. GUDANG: SELEKSI BATCH FEFO */}
-            {modal.kind === "gudang_fefo" && (
-              <>
-                <div className="px-titlebar">
-                  <div className="flex items-center gap-2">
-                    <PixelIcon name="box" size={24} />
-                    <span className="text-xs font-bold tracking-wider text-[var(--px-mint-hi)]">
-                      {dict.gameplay.gudangFefoBadge} · {modal.orderCode}
-                    </span>
-                  </div>
-                  <PixelButton
-                    variant="secondary"
-                    sfxCue="panel_close"
-                    aria-label={dict.common.close}
-                    onClick={() => onAction({ type: "close_modal" })}
-                  >
-                    <PixelIcon name="close" size={16} />
-                  </PixelButton>
-                </div>
-
-                <div className="space-y-2 p-2 sm:p-3">
-                  <div className="px-inset flex items-start gap-2 p-2">
-                    <DrugBoxSprite
-                      colorIndex={modal.drug.boxColorIndex}
-                      size={32}
-                    />
-                    <div>
-                      <h3 className="text-sm font-bold text-[var(--px-ink)]">
-                        {formatTeks(dict.gameplay.gudangFefoTitle, {
-                          unit: modal.unitName,
-                        })}
-                      </h3>
-                      <p className="mt-1 text-sm text-[var(--px-ink-muted)]">
-                        <strong className="text-[var(--px-slate)]">
-                          {modal.drug.nameWithStrength}
-                        </strong>{" "}
-                        — {dict.gameplay.gudangFefoHint}
-                      </p>
-                    </div>
-                  </div>
-
-                  {modal.errorBanner ? (
-                    <div className="px-panel-alert flex items-start gap-2 p-2 text-xs font-bold text-[var(--px-red-shad)]">
-                      <PixelIcon name="alert" size={20} />
-                      <span>{modal.errorBanner}</span>
-                    </div>
-                  ) : null}
-
-                  <div className="space-y-2">
-                    {modal.batches.map((b, idx) => (
-                      <PixelButton
-                        key={b.id}
-                        variant="secondary"
-                        selected={highlightedIdx === idx}
-                        disabled={b.disabled}
-                        sfxCue={b.isEarliestValidFefo ? "confirm" : "error"}
-                        align="between"
-                        onClick={() =>
-                          onAction({ type: "pick_fefo_batch", batchId: b.id })
-                        }
-                        className="w-full text-xs sm:text-sm"
-                      >
-                        <span className="font-bold text-[var(--px-ink)]">
-                          [{idx + 1}] Batch {b.batchCode}
-                        </span>
-                        <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-sterile)] px-2 py-1 text-xs font-bold text-[var(--px-slate-shad)]">
-                          Exp: {b.expiryLabel}
-                        </span>
-                      </PixelButton>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* 7. RAWAT INAP: SLIP ORDER BANGSAL / STAT */}
-            {modal.kind === "rawat_inap_order" && (
-              <>
-                <div className="px-titlebar">
-                  <div className="flex items-center gap-2">
-                    <PixelIcon name="trolley" size={24} />
-                    <span className="text-xs font-bold tracking-wider text-[var(--px-mint-hi)]">
-                      {dict.gameplay.inpatientModalBadge} · {modal.orderCode}
-                    </span>
-                  </div>
-                  <PixelButton
-                    variant="secondary"
-                    sfxCue="panel_close"
-                    aria-label={dict.common.close}
-                    onClick={() => onAction({ type: "close_modal" })}
-                  >
-                    <PixelIcon name="close" size={16} />
-                  </PixelButton>
-                </div>
-
-                <div className="space-y-2 p-2 sm:p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-[var(--px-ink)]">
-                      {modal.wardName}
-                    </h3>
-                    <span
-                      className={`border-2 border-[var(--px-ink)] px-2 py-1 text-xs font-bold ${
-                        modal.isStatOrder
-                          ? "bg-[var(--px-red)] text-[var(--px-paper)]"
-                          : "bg-[var(--px-slate)] text-[var(--px-paper)]"
-                      }`}
-                    >
-                      {modal.isStatOrder
-                        ? dict.gameplay.inpatientStatTag
-                        : dict.gameplay.inpatientRoutineTag}
-                    </span>
-                  </div>
-
-                  <div className="px-inset flex items-start gap-2 p-3">
-                    <DrugBoxSprite
-                      colorIndex={modal.drug.boxColorIndex}
-                      size={40}
-                    />
-                    <div className="space-y-1">
-                      <div className="text-base font-bold text-[var(--px-ink)]">
-                        {modal.drug.nameWithStrength}
-                      </div>
-                      <div className="text-xs text-[var(--px-ink-muted)]">
-                        {modal.drug.dosageInstruction.id}
-                      </div>
-                      <div className="inline-block border border-[var(--px-ink)] bg-[var(--px-mint)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
-                        {formatTeks(dict.gameplay.inpatientDosesLabel, {
-                          doses: modal.requiredDoses24h,
-                        })}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Satu Aksi Utama */}
-                  <PixelButton
-                    variant="primary"
-                    sfxCue="confirm"
-                    align="between"
-                    onClick={() => onAction({ type: "accept_inpatient_order" })}
-                    className="w-full text-sm"
-                  >
-                    <span className="flex items-center gap-2">
-                      <PixelIcon name="check" size={20} />
-                      <span>{dict.gameplay.inpatientAcceptButton}</span>
-                    </span>
-                    <PixelIcon name="arrow-right" size={20} />
-                  </PixelButton>
-                </div>
-              </>
-            )}
-
-            {/* 8. UNIT VAS: VERIFIKASI DRIVE-THRU & MAIL RX */}
-            {modal.kind === "vas_verify" && (
-              <>
-                <div className="px-titlebar">
-                  <div className="flex items-center gap-2">
-                    <PixelIcon
-                      name={modal.channel === "drive_thru" ? "car" : "box"}
-                      size={24}
-                    />
-                    <span className="text-xs font-bold tracking-wider text-[var(--px-mint-hi)]">
-                      {modal.channel === "drive_thru"
-                        ? dict.gameplay.vasModalDriveThruBadge
-                        : dict.gameplay.vasModalMailBadge}{" "}
-                      · {modal.orderCode}
-                    </span>
-                  </div>
-                  <PixelButton
-                    variant="secondary"
-                    sfxCue="panel_close"
-                    aria-label={dict.common.close}
-                    onClick={() => onAction({ type: "close_modal" })}
-                  >
-                    <PixelIcon name="close" size={16} />
-                  </PixelButton>
-                </div>
-
-                <div className="space-y-2 p-2 sm:p-3">
-                  <div className="px-panel-rx space-y-2 p-2">
-                    <div className="flex items-center gap-2 border-b border-[var(--px-sterile-shad)] pb-2">
-                      <DrugBoxSprite
-                        colorIndex={modal.drug.boxColorIndex}
-                        size={32}
-                      />
-                      <div>
-                        <div className="text-xs font-bold text-[var(--px-wood)]">
-                          {dict.gameplay.vasOrderPatientLabel}
-                        </div>
-                        <div className="text-sm font-bold text-[var(--px-ink)]">
-                          {modal.patientName} — {modal.drug.nameWithStrength}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="text-xs font-bold text-[var(--px-ink-muted)]">
-                        {dict.gameplay.vasSpeakerLabel}
-                      </div>
-                      <p className="mt-1 text-sm font-bold leading-relaxed text-[var(--px-ink)]">
-                        {modal.claimedSpeakerText}
-                      </p>
-                    </div>
-                  </div>
-
-                  {modal.errorBanner ? (
-                    <div className="px-panel-alert flex items-start gap-2 p-2 text-xs font-bold text-[var(--px-red-shad)]">
-                      <PixelIcon name="alert" size={20} />
-                      <span>{modal.errorBanner}</span>
-                    </div>
-                  ) : null}
-
-                  <div className="space-y-2">
-                    {/* Aksi Utama Setujui vs Aksi Tahan/Peringatan */}
-                    <PixelButton
-                      variant="primary"
-                      selected={highlightedIdx % 2 === 0}
-                      sfxCue="confirm"
-                      align="left"
-                      onClick={() =>
-                        onAction({
-                          type: "resolve_vas_check",
-                          decision: "approve_handover",
-                        })
-                      }
-                      className="w-full text-xs sm:text-sm"
-                    >
-                      <PixelIcon name="check" size={20} />
-                      <span>
-                        [1]{" "}
-                        {modal.channel === "drive_thru"
-                          ? dict.gameplay.vasApproveDriveThruBtn
-                          : dict.gameplay.vasApproveMailBtn}
-                      </span>
-                    </PixelButton>
-
-                    <PixelButton
-                      variant="warn"
-                      selected={highlightedIdx % 2 === 1}
-                      sfxCue="click"
-                      align="left"
-                      onClick={() =>
-                        onAction({
-                          type: "resolve_vas_check",
-                          decision: "flag_issue",
-                        })
-                      }
-                      className="w-full text-xs sm:text-sm"
-                    >
-                      <PixelIcon name="alert" size={20} />
-                      <span>
-                        [2]{" "}
-                        {modal.channel === "drive_thru"
-                          ? dict.gameplay.vasRejectDriveThruBtn
-                          : dict.gameplay.vasRejectMailBtn}
-                      </span>
-                    </PixelButton>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* 9. RUANG PACKING: PENGHITUNG UNIT TABLET */}
-            {modal.kind === "packing_count" && (
-              <>
-                <div className="px-titlebar">
-                  <div className="flex items-center gap-2">
-                    <PixelIcon name="ppe" size={24} />
-                    <span className="text-xs font-bold tracking-wider text-[var(--px-mint-hi)]">
-                      {dict.gameplay.packingModalBadge} · {modal.orderCode}
-                    </span>
-                  </div>
-                  <PixelButton
-                    variant="secondary"
-                    sfxCue="panel_close"
-                    aria-label={dict.common.close}
-                    onClick={() => onAction({ type: "close_modal" })}
-                  >
-                    <PixelIcon name="close" size={16} />
-                  </PixelButton>
-                </div>
-
-                <div className="space-y-2 p-2 sm:p-3">
-                  <div className="flex items-center gap-2">
-                    <DrugBoxSprite
-                      colorIndex={modal.drug.boxColorIndex}
-                      size={32}
-                    />
-                    <div>
-                      <h3 className="text-base font-bold text-[var(--px-ink)]">
-                        {modal.drug.nameWithStrength}
-                      </h3>
-                      <p className="text-sm text-[var(--px-ink-muted)]">
-                        {modal.drug.dosageInstruction.id}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Layar Digital Penghitung Tablet Asimetris */}
-                  <div className="grid grid-cols-12 gap-2">
-                    <div className="px-inset col-span-5 p-2">
-                      <div className="text-xs font-bold text-[var(--px-ink-muted)]">
-                        {dict.gameplay.packingTargetLabel}
-                      </div>
-                      <div className="font-pixel-num mt-1 text-xl font-bold text-[var(--px-slate)]">
-                        {modal.targetCount}{" "}
-                        <span className="font-pixel-ui text-xs">
-                          {dict.gameplay.packingUnitWord}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="px-inset-dark col-span-7 p-2">
-                      <div className="text-xs font-bold text-[var(--px-sterile-shad)]">
-                        {dict.gameplay.packingCurrentLabel}
-                      </div>
-                      <div
-                        className={`font-pixel-num mt-1 text-2xl font-bold ${
-                          modal.currentCount === modal.targetCount
-                            ? "text-[var(--px-mint)]"
-                            : "text-[var(--px-gold)]"
-                        }`}
-                      >
-                        {modal.currentCount}{" "}
-                        <span className="font-pixel-ui text-xs text-[var(--px-sterile)]">
-                          {dict.gameplay.packingUnitWord}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {modal.errorBanner ? (
-                    <div className="px-panel-alert flex items-start gap-2 p-2 text-xs font-bold text-[var(--px-red-shad)]">
-                      <PixelIcon name="alert" size={20} />
-                      <span>{modal.errorBanner}</span>
-                    </div>
-                  ) : null}
-
-                  <div className="grid grid-cols-4 gap-2">
-                    {ROLE_WORKFLOW_BALANCE.packingStepButtons.map((step) => (
-                      <PixelButton
-                        key={step}
-                        variant="secondary"
-                        sfxCue="click"
-                        onClick={() =>
-                          onAction({
-                            type: "adjust_packing_count",
-                            delta: step,
-                          })
-                        }
-                        className="font-pixel-num text-sm"
-                      >
-                        <span>{step > 0 ? `+${step}` : step}</span>
-                      </PixelButton>
-                    ))}
-                    <PixelButton
-                      variant="slate"
-                      sfxCue="cancel"
-                      onClick={() =>
-                        onAction({
-                          type: "adjust_packing_count",
-                          delta: -modal.currentCount,
-                        })
-                      }
-                      className="text-xs"
-                    >
-                      <span>{dict.gameplay.packingResetBtn}</span>
-                    </PixelButton>
-                  </div>
-
-                  {/* Satu Aksi Utama: Segel Kemasan */}
-                  <PixelButton
-                    variant="primary"
-                    sfxCue="confirm"
-                    align="between"
-                    onClick={() => onAction({ type: "submit_packing_pouch" })}
-                    className="w-full text-sm"
-                  >
-                    <span className="flex items-center gap-2">
-                      <PixelIcon name="check" size={20} />
-                      <span>{dict.gameplay.packingSealBtn}</span>
-                    </span>
-                    <PixelIcon name="arrow-right" size={20} />
-                  </PixelButton>
                 </div>
               </>
             )}

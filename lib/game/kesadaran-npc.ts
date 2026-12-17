@@ -1,9 +1,10 @@
 /**
  * "Kesadaran" NPC saat butuh sesuatu dari karakter pemain (event acak):
- * - staf yang bertugas di ruangan yang sama → berjalan mendatangi karakter, lalu cutscene;
- * - staf yang bertugas di ruangan/unit lain → menelepon karakter di telepon ruangan tupoksi karakter;
- * - event yang memang datang lewat telepon → telepon;
- * - selain itu (mis. pasien di loket, atau ruangan tanpa telepon) → cutscene langsung seperti sebelumnya.
+ * - staf yang bertugas di tempat kerja karakter (Kasir) → berjalan mendatangi karakter, juga ke
+ *   Lab Racik, lalu cutscene;
+ * - event yang memang datang lewat telepon → telepon Kasir berdering;
+ * - staf yang tidak berada di tempat kerja → menelepon bila ada telepon;
+ * - selain itu (mis. pasien di loket) → cutscene langsung.
  * Logika murni tanpa DOM agar bisa diuji unit; angka gerak ada di `NPC_SADAR_BALANCE`.
  */
 import type { RoleId, StaffCharacterId, TokohStaf } from "./balance";
@@ -12,80 +13,47 @@ import { NPC_SADAR_BALANCE, STAFF_CHARACTER_IDS } from "./balance";
 import { findPathAStar, type GridPoint } from "./pathfinding";
 import type {
   AktivitasStaf,
-  GerakPaket,
   RoleRoomLayout,
   StaffOrVehiclePlacement,
   TitikKerjaStaf,
-  TumpukanPaket,
 } from "./roles/types";
 
-export type CaraMenghubungi = "datang" | "datang_jauh" | "telepon" | "langsung";
+export type CaraMenghubungi = "datang" | "telepon" | "langsung";
 
-/** Unit tempat tiap staf bernama bertugas (sesuai penempatan di layout ruangan). */
-export const UNIT_TUGAS_STAF: Readonly<Record<StaffCharacterId, RoleId>> = {
+/** Unit tempat staf bernama bertugas; hanya Doc Towa yang bekerja di ruang Kasir. */
+export const UNIT_TUGAS_STAF: Readonly<Partial<Record<StaffCharacterId, RoleId>>> = {
   towa: "kasir",
-  don: "rawat_inap",
-  ciel: "rawat_inap",
-  sooda: "rawat_inap",
-  ezra: "vas",
 };
 
 /**
- * Pasien hanya ada di ruang tunggu Kasir (D-41), jadi di ruangan lain keluhan pasien disampaikan
- * oleh staf: Gudang & Ruang Packing oleh staf unit tetangga yang berjalan masuk lewat pintu (D-39),
- * Rawat Inap & Unit VAS oleh staf ruangan itu sendiri yang berjalan mendatangi karakter (D-48).
+ * Staf yang menyampaikan keluhan pasien, atau null bila pasien boleh bicara langsung.
+ * Pasien hanya ada di ruang tunggu Kasir (D-41): saat karakter berada di ruang Kasir pasien
+ * bicara langsung; saat karakter di Lab Racik, Doc Towa yang menyusul membawa keluhannya (D-48).
  */
-export const PERANTARA_KELUHAN_PASIEN: Readonly<Partial<Record<RoleId, StaffCharacterId>>> = {
-  gudang: "towa",
-  packing: "ezra",
-  rawat_inap: "sooda",
-  vas: "ezra",
-};
-
-/**
- * Staf yang menyampaikan keluhan pasien, atau null bila pasien boleh bicara langsung
- * (hanya saat karakter berada di ruang Kasir, tempat pasien menunggu).
- * Bila karakter Kasir sedang menjelajah ruangan lain, Doc Towa yang menyusul (D-48).
- */
-export function perantaraKeluhanPasien(
-  role: RoleId,
-  pemainDiRuangTugas = true,
-): StaffCharacterId | null {
-  if (role === "kasir") return pemainDiRuangTugas ? null : "towa";
-  return PERANTARA_KELUHAN_PASIEN[role] ?? null;
+export function perantaraKeluhanPasien(pemainDiRuangKasir = true): StaffCharacterId | null {
+  return pemainDiRuangKasir ? null : "towa";
 }
 
 export interface KeadaanKesadaran {
   /** Pembicara event: staf bernama, atau "pasien". */
   pembicara: StaffCharacterId | "pasien";
-  /** Staf itu berdiri di ruangan tempat pemain sekarang berada (ruangan tugas pemain). */
-  stafDiRuangPemain: boolean;
-  /** Pemain sedang berada di ruangan tugasnya sendiri (bukan menjelajah ruangan lain). */
-  pemainDiRuangTugas: boolean;
+  /** Staf itu bekerja di tempat kerja pemain (ruang Kasir) sehingga bisa berjalan mendatanginya. */
+  stafDiTempatKerja: boolean;
   /** Ruangan tugas pemain punya telepon. */
   adaTelepon: boolean;
-  /** Staf itu ada di salah satu ruangan tetangga peta gabungan. */
-  stafDiRuangTetangga?: boolean;
 }
 
 export function caraNpcMenghubungi(ev: Pick<RandomGameEvent, "viaTelepon">, k: KeadaanKesadaran): CaraMenghubungi {
-  if (ev.viaTelepon) {
-    if (k.adaTelepon) return "telepon";
-    if (k.pembicara !== "pasien" && !k.stafDiRuangPemain && k.stafDiRuangTetangga) {
-      return "datang_jauh";
-    }
-    return "langsung";
-  }
+  if (ev.viaTelepon) return k.adaTelepon ? "telepon" : "langsung";
   if (k.pembicara === "pasien") return "langsung";
-  if (k.stafDiRuangPemain && k.pemainDiRuangTugas) return "datang";
+  if (k.stafDiTempatKerja) return "datang";
   if (k.adaTelepon) return "telepon";
-  if (!k.stafDiRuangPemain && k.stafDiRuangTetangga) return "datang_jauh";
   return "langsung";
 }
 
-/** Unit asal penelepon (untuk teks "Telepon dari Don · Rawat Inap"); null untuk pasien. */
+/** Unit asal penelepon (untuk teks "Telepon dari Towa · Kasir"); null untuk pasien atau staf tanpa unit. */
 export function unitAsalPenelepon(pembicara: StaffCharacterId | "pasien"): RoleId | null {
-  return pembicara === "pasien" ? null : UNIT_TUGAS_STAF[pembicara];
+  return pembicara === "pasien" ? null : (UNIT_TUGAS_STAF[pembicara] ?? null);
 }
 
 /** Sudah cukup dekat untuk mulai bicara (jarak dalam tile). */
@@ -117,13 +85,6 @@ type TugasStaf =
   | { jenis: "bicara_pemain" }
   | { jenis: "pulang" };
 
-/** Tile permukaan tepat di depan titik kerja (ke arah hadap staf). */
-export function permukaanDepan(t: Pick<TitikKerjaStaf, "col" | "row" | "hadap">): GridPoint {
-  const dc = t.hadap === 1 ? -1 : t.hadap === 2 ? 1 : 0;
-  const dr = t.hadap === 0 ? 1 : t.hadap === 3 ? -1 : 0;
-  return { col: t.col + dc, row: t.row + dr };
-}
-
 /** Satu staf bernama yang hidup di ruangan aktif: posisi dan arah ada di `sv` (salinan yang boleh diubah). */
 export class StafHidup {
   readonly sv: StaffOrVehiclePlacement;
@@ -140,12 +101,6 @@ export class StafHidup {
   jalur: GridPoint[] = [];
   sisaDiam: number;
   tugas: TugasStaf | null = null;
-  /** Kurir sedang membawa paket di tangan. */
-  bawaPaket = false;
-  /** Animasi paket berpindah antara permukaan (`meja`) dan tangan; t 0→1. */
-  paketGerak: GerakPaket | null = null;
-  /** Sedang dipinjam berjalan lintas ruangan lewat pintu di peta gabungan (`datang_jauh`). */
-  dipinjamLuar = false;
 
   constructor(sv: StaffOrVehiclePlacement, tokoh: TokohStaf, titik: readonly TitikKerjaStaf[], sisaDiamAwal: number) {
     this.sv = { ...sv };
@@ -215,14 +170,9 @@ export function gerakkanStafSepanjangJalur(s: StafHidup, dt: number): void {
 export const ID_ASET_KE_TOKOH: Readonly<Record<string, TokohStaf>> = {
   "npc-don": "don",
   "npc-towa": "towa",
-  "npc-ciel": "ciel",
-  "npc-sooda": "sooda",
-  "npc-ezra": "ezra",
-  // Rekan kerja (aktif bila sprite-nya ada di folder aset)
-  "npc-edmin": "edmin",
 };
 
-/** Staf bernama yang bisa bicara di cutscene (rekan kerja tambahan belum punya potret/dialog). */
+/** Staf bernama yang bisa bicara di cutscene. */
 export function adalahStafBernama(t: TokohStaf): t is StaffCharacterId {
   return (STAFF_CHARACTER_IDS as readonly string[]).includes(t);
 }
@@ -245,8 +195,6 @@ export class PengaturStaf {
   /** Pesan yang sedang diantar adalah keluhan pasien (D-48). */
   private pesanKeluhanPasien = false;
   private readonly tahanan = new Map<StafHidup, TitikKerjaStaf>();
-  /** Paket yang terlihat menumpuk di permukaan kerja, per "col,row". */
-  readonly tumpukanPaket = new Map<string, TumpukanPaket>();
 
   constructor(
     layout: RoleRoomLayout,
@@ -268,12 +216,6 @@ export class PengaturStaf {
       this.staf.push(s);
       this.penempatan.push(s.sv);
       this.peta.set(s.sv, s);
-      for (const p of titik) {
-        if (p.paket === "taruh" && p.simpanPaket) {
-          const m = permukaanDepan(p);
-          this.tumpukanPaket.set(`${m.col},${m.row}`, { col: m.col, row: m.row, jumlah: 1 });
-        }
-      }
     }
   }
 
@@ -287,9 +229,9 @@ export class PengaturStaf {
     return this.peta.get(sv) ?? null;
   }
 
-  /** Staf `tokoh` ada di ruangan ini sekarang (bukan sedang berjalan ke ruangan lain). */
+  /** Staf `tokoh` bekerja di ruangan ini. */
   punyaTokoh(tokoh: TokohStaf): boolean {
-    return this.staf.some((s) => s.tokoh === tokoh && !s.dipinjamLuar);
+    return this.staf.some((s) => s.tokoh === tokoh);
   }
 
   /** Ada staf yang sedang membawa kebutuhan ke karakter (event berikutnya ditunda). */
@@ -305,12 +247,12 @@ export class PengaturStaf {
    * Mengembalikan false bila staf itu tidak ada di ruangan ini.
    */
   mintaDatang(ev: RandomGameEvent, tokoh: StaffCharacterId, keluhanPasien = false): boolean {
-    const peminta = this.staf.find((s) => s.tokoh === tokoh && s.tugas === null && !s.dipinjamLuar);
+    const peminta = this.staf.find((s) => s.tokoh === tokoh && s.tugas === null);
     if (!peminta) return false;
     this.pesanKeluhanPasien = keluhanPasien;
     this.aktivitasTitipan = peminta.sibuk ? peminta.aktivitas : null;
     const rekan = peminta.sibuk
-      ? this.staf.find((s) => s !== peminta && s.tugas === null && !s.sibuk && !s.dipinjamLuar && adalahStafBernama(s.tokoh))
+      ? this.staf.find((s) => s !== peminta && s.tugas === null && !s.sibuk && adalahStafBernama(s.tokoh))
       : undefined;
     if (rekan) {
       // Rekan yang senggang berjalan ke peminta; peminta tetap melayani sambil memberi isyarat
@@ -389,7 +331,6 @@ export class PengaturStaf {
   ): KedatanganStaf | null {
     let hasil: KedatanganStaf | null = null;
     for (const s of this.staf) {
-      if (s.dipinjamLuar) continue;
       const r = this.updateSatu(s, dt, pemain, pemainDiRuang, bolehBicara && !hasil);
       if (r && !hasil) hasil = r;
     }
@@ -405,7 +346,6 @@ export class PengaturStaf {
     pemainDiRuang: boolean,
     bolehBicara: boolean,
   ): KedatanganStaf | null {
-    this.majukanPaket(s, dt);
     const t = s.tugas;
     if (t?.jenis === "temui_pemain") {
       t.sisaBatas -= dt;
@@ -552,42 +492,6 @@ export class PengaturStaf {
     s.aktivitas = titik.aktivitas;
     s.sibuk = titik.sibuk;
     s.sisaDiam = acakDalam(NPC_SADAR_BALANCE.lamaAktivitasDetik[titik.aktivitas], this.acak);
-    if (titik.paket === "ambil" && !s.bawaPaket) {
-      const depan = permukaanDepan(titik);
-      // Ambil dari tumpukan di depan staf, atau di sebelahnya pada meja panjang yang sama
-      const tumpuk = [0, -1, 1]
-        .map((d) => this.tumpukanPaket.get(`${depan.col + d},${depan.row}`))
-        .find((x): x is TumpukanPaket => !!x && x.jumlah > 0);
-      const meja = tumpuk ? { col: tumpuk.col, row: tumpuk.row } : depan;
-      if (tumpuk) {
-        tumpuk.jumlah -= 1;
-        if (tumpuk.jumlah <= 0) this.tumpukanPaket.delete(`${tumpuk.col},${tumpuk.row}`);
-      }
-      s.bawaPaket = true;
-      s.paketGerak = { t: 0, ambil: true, meja, simpan: false };
-    } else if (titik.paket === "taruh" && s.bawaPaket) {
-      s.bawaPaket = false;
-      s.paketGerak = { t: 0, ambil: false, meja: permukaanDepan(titik), simpan: titik.simpanPaket === true };
-    }
-  }
-
-  private majukanPaket(s: StafHidup, dt: number): void {
-    const g = s.paketGerak;
-    if (!g) return;
-    g.t += dt / NPC_SADAR_BALANCE.lamaGerakPaketDetik;
-    if (g.t < 1) return;
-    s.paketGerak = null;
-    if (!g.ambil && g.simpan) {
-      const kunci = `${g.meja.col},${g.meja.row}`;
-      const tumpuk = this.tumpukanPaket.get(kunci);
-      if (tumpuk) tumpuk.jumlah = Math.min(NPC_SADAR_BALANCE.paketMaksPerMeja, tumpuk.jumlah + 1);
-      else this.tumpukanPaket.set(kunci, { col: g.meja.col, row: g.meja.row, jumlah: 1 });
-    }
-  }
-
-  /** Titik yang cocok dengan isi tangan: membawa paket → hanya titik `taruh`, kosong → bukan titik `taruh`. */
-  private cocokTangan(s: StafHidup, p: TitikKerjaStaf): boolean {
-    return s.bawaPaket ? p.paket === "taruh" : p.paket !== "taruh";
   }
 
   private pilihTitikBerikut(s: StafHidup): void {
@@ -597,14 +501,13 @@ export class PengaturStaf {
     }
     const diMeja = s.titikKini === s.meja;
     let tujuan: TitikKerjaStaf;
-    if (!diMeja && !s.bawaPaket && this.acak() < NPC_SADAR_BALANCE.peluangKembaliKeMeja) {
+    if (!diMeja && this.acak() < NPC_SADAR_BALANCE.peluangKembaliKeMeja) {
       tujuan = s.meja;
     } else {
       const bebas = s.titik.filter(
         (p) =>
           p !== s.titikKini &&
-          this.cocokTangan(s, p) &&
-          !this.staf.some((o) => o !== s && !o.dipinjamLuar && o.titikKini.col === p.col && o.titikKini.row === p.row),
+          !this.staf.some((o) => o !== s && o.titikKini.col === p.col && o.titikKini.row === p.row),
       );
       if (bebas.length === 0) {
         s.sisaDiam = acakDalam(NPC_SADAR_BALANCE.lamaAktivitasDetik.catat, this.acak);

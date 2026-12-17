@@ -19,7 +19,7 @@ Semua kebutuhan di bawah diambil dari kode, tes, dan migrasi. Kolom **Sumber** m
 Dokumen ini menetapkan apa yang harus dilakukan OmepraZone, untuk pengembang, penguji, dan penilai tugas rekayasa perangkat lunak.
 
 ### 1.2 Ruang lingkup
-OmepraZone adalah game web 2D bergaya piksel yang menyimulasikan satu shift kerja pegawai farmasi rumah sakit (08:00 sampai 17:00 waktu game). Pemain melayani resep di lima unit farmasi yang tersambung dalam satu denah rumah sakit, menjaga stat (Tenaga, Stamina, Moral, Kacau, Uang), meracik sediaan di Lab Racik, dan mengumpulkan skor. Game berjalan di browser PC dan ponsel, bisa dipasang sebagai PWA, dan menyimpan skor global untuk pemain yang punya akun.
+OmepraZone adalah game web 2D bergaya piksel yang menyimulasikan satu shift kerja pegawai farmasi rumah sakit (08:00 sampai 17:00 waktu game). Pemain melayani resep di loket Kasir dan membuat obat racikan di ruang Lab Racik di sebelahnya (dua ruangan dalam satu denah), menjaga stat (Tenaga, Stamina, Moral, Kacau, Uang), meracik sediaan di Lab Racik, dan mengumpulkan skor. Game berjalan di browser PC dan ponsel, bisa dipasang sebagai PWA, dan menyimpan skor global untuk pemain yang punya akun.
 
 Di luar ruang lingkup: transaksi uang sungguhan, data pasien sungguhan, nasihat medis. Game menyatakan: "Untuk tujuan edukasi, bukan nasihat medis. Takaran memakai satuan permainan, bukan dosis klinis." (`lib/i18n/id.ts`).
 
@@ -28,7 +28,8 @@ Di luar ruang lingkup: transaksi uang sungguhan, data pasien sungguhan, nasihat 
 | Istilah | Arti |
 |---|---|
 | Shift | satu sesi permainan dari 08:00 sampai 17:00 waktu game |
-| Unit / peran | lima tempat kerja: Kasir, Gudang, Rawat Inap, Unit VAS, Ruang Packing (`role` di database: `kasir`, `gudang`, `rawat_inap`, `vas`, `packing`) |
+| Unit / peran | tempat kerja pemain, kini selalu Kasir (`role` di database selalu `kasir`; nilai lama `gudang`, `rawat_inap`, `vas`, `packing` tetap diterima server agar skor lama tetap sah) |
+| Ruang pendukung | ruangan yang bisa dimasuki pemain tetapi bukan tempat kerja: Lab Racik (meja racik dan perpustakaan) |
 | LASA | *Look-Alike Sound-Alike*, obat dengan nama atau rupa mirip |
 | FEFO | *First Expired, First Out* |
 | Cold chain | sediaan yang wajib disimpan pada suhu 2–8 °C |
@@ -57,8 +58,8 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 
 ### 2.2 Fungsi utama
 1. Memuat aset dan menampilkan menu.
-2. Mengatur shift dalam empat langkah (nama, karakter, tempat kerja, kesulitan), memilih Shift Bebas atau kampanye 7 Hari di Apotek, lalu layar bersiap.
-3. Bermain satu shift di salah satu dari lima unit yang tersambung dalam satu peta, bersama staf NPC yang bekerja sesuai tupoksi, dengan event acak, telepon, suasana ruangan yang berubah karena event, dan HP dalam game.
+2. Mengatur shift dalam tiga langkah (nama, karakter, kesulitan), memilih Shift Bebas atau kampanye 7 Hari di Apotek, lalu layar bersiap.
+3. Bermain satu shift di ruang Kasir dan ruang Lab Racik yang tersambung dalam satu peta, bersama staf NPC yang bekerja sesuai tupoksi, dengan event acak, telepon, suasana ruangan yang berubah karena event, dan HP dalam game.
 4. Meracik sediaan di Lab Racik dan membuka resep di buku resep.
 5. Menghitung skor, bintang, lencana, dan rekap shift.
 6. Mendaftar, masuk, keluar, ganti password, dan hapus akun.
@@ -93,7 +94,7 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 
 | ID | Antarmuka | Uraian | Sumber |
 |---|---|---|---|
-| EI-01 | Antarmuka pengguna | layar Muat, Menu, Atur Shift (4 langkah), Bersiap, Bermain (kanvas + HUD), HP dalam game, modal gameplay, Lab Racik, Buku Resep, Rekap Shift, Akun, Admin; gaya jendela piksel pastel | `components/*.tsx`, `app/globals.css` |
+| EI-01 | Antarmuka pengguna | layar Muat, Menu, Atur Shift (3 langkah), Bersiap, Bermain (kanvas + HUD), HP dalam game, modal gameplay, Lab Racik, Buku Resep, Rekap Shift, Akun, Admin; gaya jendela piksel pastel | `components/*.tsx`, `app/globals.css` |
 | EI-02 | Perangkat keras | keyboard, mouse, layar sentuh (multitouch) | `lib/game/input.ts`, `lib/game/input-terpadu.ts`, `components/TouchControls.tsx` |
 | EI-03 | Perangkat lunak | Supabase Auth dan PostgREST lewat `@supabase/supabase-js` di server | `lib/auth/penyedia-supabase.ts`, `lib/supabase/server.ts` |
 | EI-04 | Komunikasi | HTTPS JSON ke `/api/*`; cookie `__Host-` HttpOnly; header CSP per permintaan | `app/api/**/route.ts`, `proxy.ts`, `next.config.ts` |
@@ -113,7 +114,7 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 
 | ID | Kebutuhan | Sumber |
 |---|---|---|
-| FR-05 | Pemain harus melewati empat langkah berurutan (Nama, Karakter, Tempat Kerja, Kesulitan) dengan tombol Lanjut dan Kembali: memilih karakter, satu dari lima unit, mode (Shift Bebas atau 7 Hari di Apotek), tingkat kesulitan (Mudah, Sedang, Sulit), dan durasi (Pendek, Sedang, Penuh). | `components/ShiftSetup.tsx`, `lib/game/balance.ts` |
+| FR-05 | Pemain harus melewati tiga langkah berurutan (Nama, Karakter, Kesulitan) dengan tombol Lanjut dan Kembali: memilih karakter, mode (Shift Bebas atau 7 Hari di Apotek), tingkat kesulitan (Mudah, Sedang, Sulit), dan durasi (Pendek, Sedang, Penuh). Tempat kerja selalu Kasir. | `components/ShiftSetup.tsx`, `lib/game/balance.ts` |
 | FR-06 | Laju jam game harus mengikuti durasi: Pendek 3,0, Sedang 1,8, Penuh 1,125 menit game per detik nyata, dikali faktor kesulitan 0,85 / 1,0 / 1,15. | `lib/game/balance.ts` |
 
 #### C. Bermain satu shift
@@ -122,7 +123,7 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 |---|---|---|
 | FR-07 | Pemain bergerak dengan WASD atau panah (PC) atau joystick mengambang (sentuh); berinteraksi dengan E, Spasi, Enter, klik, atau tombol Aksi. | `lib/game/input.ts`, `lib/game/input-terpadu.ts` |
 | FR-08 | Klik atau ketuk pada lantai menggerakkan karakter memakai pathfinding A*. Satu ruangan berukuran 20×11 ubin; di peta gabungan jalur dicari lintas pintu (`cariJalurDunia`). | `lib/game/pathfinding.ts`, `lib/game/peta-dunia.ts`, `lib/game/engine.ts` |
-| FR-09 | Tiap unit punya alur sendiri: Kasir (antrean, resep, rak, LASA, konseling), Gudang (kiriman, FEFO), Rawat Inap (order perawat/dokter, Unit Dose, STAT), Unit VAS (drive-thru, verifikasi nama, cold chain), Ruang Packing (PPE, hitung tablet). | `lib/game/roles/*.ts`, `lib/i18n/id.ts` (`roles`) |
+| FR-09 | Alur Kasir: antrean, resep, rak, LASA, cold chain, penyerahan, dan konseling. Resep racikan dibuat di ruang Lab Racik lalu diserahkan kembali ke pasien di loket. | `lib/game/roles/kasir.ts`, `lib/game/roles/lab-racik.ts`, `lib/i18n/id.ts` (`roles`) |
 | FR-10 | Sistem harus menjaga stat Tenaga, Stamina, Moral, Uang, Kacau dengan nilai awal 100, 100, 85, 0, 0. | `lib/game/balance.ts`, `lib/game/stats.ts` |
 | FR-11 | Shift harus berakhir lebih awal (game over) jika Tenaga 0, Moral 0, atau Kacau 100. | `lib/game/stats.ts`, `lib/game/engine.ts` (`checkAndHandleGameOver`) |
 | FR-12 | Sistem harus memunculkan 10 jenis event acak (mis. pasien marah, stok habis, STAT order dari dokter, alarm cold chain); sebagian datang lewat telepon yang harus diangkat. | `lib/game/events.ts`, `lib/game/phone.ts` |
@@ -134,7 +135,7 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 
 | ID | Kebutuhan | Sumber |
 |---|---|---|
-| FR-16 | Pesanan racikan muncul di Kasir dengan peluang 22/28/34% dan di Ruang Packing dengan peluang 26/34/42% (Mudah/Sedang/Sulit), tidak sebelum detik ke-20 shift, dan paling banyak 2 menunggu. Di Packing, resep tingkat lebih tinggi boleh muncul lebih awal (Mudah sampai tingkat 2, Sedang dan Sulit sampai tingkat 3). | `lib/game/balance.ts` (`LAB_BALANCE`, `LAB_BALANCE.packing`) |
+| FR-16 | Pesanan racikan muncul di alur Kasir dengan peluang 22/28/34% (Mudah/Sedang/Sulit), tidak sebelum detik ke-20 shift, dan paling banyak 2 menunggu. Racikan hanya berasal dari resep pasien Kasir. | `lib/game/balance.ts` (`LAB_BALANCE`) |
 | FR-17 | Racik harus melalui tahap berurutan Ambil bahan → Takar → Campur → Kemas & etiket → Selesai. Bahan jebakan ditolak dan dikembalikan ke rak. | `lib/game/racik.ts` |
 | FR-18 | Takaran memakai satuan "bagian"; nilai racik menghasilkan 1 sampai 3 bintang dengan ambang 0,85 dan 0,6. | `lib/game/racik.ts` |
 | FR-19 | Tersedia 8 resep edukasi dengan tingkat 1 sampai 3 (mis. Simple Syrup, Normal Saline, Calamine Lotion, Aqueous Cream). | `lib/game/recipes.ts` |
@@ -199,12 +200,12 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 
 | ID | Kebutuhan | Sumber |
 |---|---|---|
-| FR-45 | Kelima ruangan disusun dalam satu denah: baris atas Gudang, Kasir, Rawat Inap; baris bawah Ruang Packing (di bawah Gudang) dan Unit VAS (di bawah Kasir), dihubungkan 5 pintu (Gudang–Kasir, Kasir–Rawat Inap, Packing–VAS, Gudang–Packing, Kasir–VAS). Kamera dibatasi seluruh denah. | `lib/game/peta-dunia.ts` (`DENAH_GABUNGAN`, `PINTU_GABUNGAN`) |
-| FR-46 | Di ruangan unit lain, pemain hanya boleh memakai stasiun yang juga ada di unitnya: pantri, perpustakaan, Lab Racik (bila unitnya meracik), atau rak yang sedang dibutuhkan tugas. Selain itu muncul notifikasi "Kamu bisa mengakses ini ketika bekerja menjadi {unit}." | `periksaAksesStasiun` di `peta-dunia.ts`, `lib/i18n/id.ts` (`aksesUnitLain`) |
-| FR-47 | Staf NPC bekerja menurut rutinitas tupoksinya. Bila butuh karakter, staf seruangan mendatanginya; staf unit lain menelepon telepon klinis di ruangan karakter, atau menitipkan pesan lewat rekan; staf bisa datang lintas ruangan dengan batas 25 detik. | `lib/game/kesadaran-npc.ts` (`PengaturStaf`, `caraNpcMenghubungi`) |
+| FR-45 | Dua ruangan disusun dalam satu denah: Kasir (kolom 0–19) dan Lab Racik di sebelah kanannya (kolom 20–39), dihubungkan satu pintu di dinding kanan Kasir (baris 3–4). Pasien masuk dan keluar lewat pintu luar di dinding bawah Kasir. Kamera dibatasi seluruh denah. | `lib/game/peta-dunia.ts` (`DENAH_GABUNGAN`, `PINTU_GABUNGAN`, `PINTU_LUAR`) |
+| FR-46 | Saat pemain masuk ruang Lab Racik muncul notifikasi "Kamu masuk ruang Lab Racik". Semua stasiun di Lab Racik (meja racik, perpustakaan) boleh dipakai; meja racik tanpa pesanan menampilkan "Belum ada pesanan racikan". | `lib/game/engine.ts`, `lib/i18n/id.ts` |
+| FR-47 | Staf NPC bekerja menurut rutinitas tupoksinya. Bila butuh karakter, Doc Towa mendatanginya, termasuk ke ruang Lab Racik; event telepon masuk lewat telepon klinis di Kasir. | `lib/game/kesadaran-npc.ts` (`PengaturStaf`, `caraNpcMenghubungi`) |
 | FR-48 | Pasien latar hanya ada di ruang tunggu Kasir. Saat antrean mencapai ambang (Mudah 3, Sedang dan Sulit 4), Doc Towa membuka loket 2. Pasien yang dilayani Towa tidak mengubah stat dan skor pemain. | `lib/game/balance.ts` (`ambangAntrean`) |
-| FR-49 | Keluhan pasien di luar ruang tunggu dibawa staf: Towa (Gudang, dan Kasir bila pemain tidak di Kasir), Ezra (Packing dan VAS), Suster Sooda (Rawat Inap). | `kesadaran-npc.ts` |
-| FR-50 | Kurir membawa paket: di VAS dari rak ke meja MAIL RX lalu ke drive-thru; kiriman Gudang diambil dari rak Unit VAS, dibawa lewat pintu antar ruangan ke RECEIVING DOCK, lalu kurir pulang ke mejanya (rincian di FR-65). | `kesadaran-npc.ts`, `lib/game/pasangan-kerja.ts` |
+| FR-49 | Pasien hanya ada di ruang tunggu Kasir. Saat pemain di ruang Lab Racik, keluhan pasien dibawa Doc Towa. | `kesadaran-npc.ts` (`perantaraKeluhanPasien`) |
+| FR-50 | (Dihapus pada iterasi Dua Ruangan: kurir dan paket lintas ruangan tidak ada lagi.) | – |
 
 #### L. Tampilan dan bantuan tambahan
 
@@ -215,20 +216,20 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 | FR-53 | Akhir tutorial ke pengaturan shift memakai tirai transisi (420 ms menutup, tahan 700 ms, 420 ms membuka); bila "gerak dikurangi" aktif, tirai tidak beranimasi. | `components/TiraiTransisi.tsx`, `TUTORIAL_BALANCE.transisiKeLobby` |
 | FR-54 | Di tingkat Mudah, saat sisa waktu ≤ 50%, garis bantu dan sorotan tujuan dipaksa tampil walau petunjuk visual mati, dengan label "Ambil di sini" atau "Antar ke sini" dan pesan sekali "Waktu tinggal setengah! Ikuti jalur cahaya ke tujuan berikutnya." Tidak berlaku di Sedang, Sulit, dan tutorial. | `lib/game/pemandu.ts` (`bantuanSetengahWaktu`), `BANTUAN_MUDAH_BALANCE` |
 
-#### M. Racikan grosir
+#### M. Racikan grosir (dihapus)
 
 | ID | Kebutuhan | Sumber |
 |---|---|---|
-| FR-55 | Di Ruang Packing, pesanan racikan bisa berupa batch grosir ×2 (Mudah, Sedang) atau ×2–×3 (Sulit) dengan peluang 30/45/60%. Target takaran dikali kelipatan, toleransi ±0,5 bagian tetap; waktu ideal +35% dan kesabaran +20 detik per kelipatan; bonus uang +20 per kelipatan bila minimal 2 bintang. Kelipatan diambil dari engine dan disaring ke bilangan bulat 1–3. | `LAB_BALANCE.grosir`, `lib/game/racik.ts` |
+| FR-55 | (Dihapus pada iterasi Dua Ruangan: racikan grosir ×2/×3 dan Ruang Packing tidak ada lagi.) | – |
 
-#### N. Atur shift, karakter, dan seragam
+#### N. Atur shift dan karakter
 
 | ID | Kebutuhan | Sumber |
 |---|---|---|
 | FR-56 | Langkah Nama ("Siapa Namamu?") mewajibkan nama 1–20 karakter. Pemain boleh mencentang "Simpan juga sebagai akun dengan password" untuk sekaligus mendaftar (username 3–20 huruf kecil, angka, atau garis bawah; password diketik dua kali). Pemain yang sudah masuk akun memakai username-nya sebagai nama. | `components/ShiftSetup.tsx`, `lib/auth/klien.ts` (`daftarAkun`) |
 | FR-57 | Langkah Karakter menawarkan Doc Susi (perempuan) dan Doc Sensei (laki-laki, Clinical Pharmacist), masing-masing dengan label jenis kelamin. | `CHARACTER_IDS`, `JENIS_KELAMIN_KARAKTER` di `lib/game/balance.ts` |
-| FR-58 | Tempat kerja menentukan seragam karakter: jas putih di Kasir dan Rawat Inap, seragam VAS di Gudang, Unit VAS, dan Packing. Sprite karakter di peta mengikuti seragam itu. | `SKIN_PER_PERAN`, `spritePemain` di `lib/game/balance.ts` |
-| FR-59 | Setelah "Mulai Shift", layar "Bersiap, {nama}!" menampilkan karakter berseragam, unit tempat bertugas, tiga tugas utama unit, dan bilah muat ("Menyiapkan ruangan…" lalu "Siap bertugas!") sebelum shift dimulai. | `components/ShiftSetup.tsx`, `lib/i18n/id.ts` (`tugasPeran`) |
+| FR-58 | Karakter selalu memakai jas putih karena tempat kerjanya Kasir. Sprite karakter di peta mengikuti karakter yang dipilih. | `spritePemain` di `lib/game/balance.ts` |
+| FR-59 | Setelah "Mulai Shift", layar "Bersiap, {nama}!" menampilkan karakter, tempat bertugas (Kasir), tiga tugas utama Kasir, dan bilah muat ("Menyiapkan ruangan…" lalu "Siap bertugas!") sebelum shift dimulai. | `components/ShiftSetup.tsx`, `lib/i18n/id.ts` (`tugasPeran`) |
 
 #### O. Kampanye 7 Hari di Apotek
 
@@ -241,17 +242,22 @@ OmepraZone adalah aplikasi Next.js 16 (App Router) yang di-host di Vercel. Logik
 
 | ID | Kebutuhan | Sumber |
 |---|---|---|
-| FR-62 | HP dibuka dari tombol HP di HUD atau tombol Q, dengan animasi angkat 320 ms dan turun 240 ms; game berhenti selama HP terbuka. Aplikasinya: Hubungi Unit, Catatan (maksimal 600 karakter, disimpan di perangkat), Resep Aktif, Buku Racik, Agenda 7 Hari, Simpan, Peringkat, Panduan, Tutorial, Lencana, Akun, Status, serta Pengaturan, Jeda, dan Keluar. Profil menampilkan nama dan ID pemain 9 digit. | `components/PonselGame.tsx`, `PONSEL_BALANCE`, `lib/auth/id-pemain.ts` |
-| FR-63 | Hubungi Unit menelepon staf unit lain untuk bantuan sekali pakai: Towa (Kacau −10, Moral +3), Ezra (Stamina +14, Tenaga +4), Ciel (Kacau −6, Stamina +6), Sooda (Moral +7, Tenaga +6), Don (Moral +5, Kacau −5), lalu menunggu jeda 75 detik. | `PONSEL_BALANCE.bantuan`, `lib/game/engine.ts` |
+| FR-62 | HP dibuka dari tombol HP di HUD atau tombol Q, dengan animasi angkat 320 ms dan turun 240 ms; game berhenti selama HP terbuka. Aplikasinya: Catatan (maksimal 600 karakter, disimpan di perangkat), Resep Aktif, Buku Racik, Agenda 7 Hari, Simpan, Peringkat, Panduan, Tutorial, Lencana, Akun, Status, serta Pengaturan, Jeda, dan Keluar. Profil menampilkan nama dan ID pemain 9 digit. | `components/PonselGame.tsx`, `PONSEL_BALANCE`, `lib/auth/id-pemain.ts` |
+| FR-63 | (Dihapus pada iterasi Dua Ruangan: aplikasi Hubungi Unit tidak ada lagi.) | – |
 
 #### Q. Suasana, staf, dan ruangan
 
 | ID | Kebutuhan | Sumber |
 |---|---|---|
 | FR-64 | Event tertentu mengubah suasana ruangan dan kembali normal setelah diputuskan (atau setelah batas aman bila tidak diputuskan): listrik padam (ruangan gelap, senter, lemari pendingin tetap menyala), komputer lambat (layar berkedip), alarm lemari pendingin, pasien marah dan rombongan pasien (rona waspada), KLB diare (rona lebih kuat), inspeksi mutu, dan sambutan hari pertama. | `lib/game/suasana.ts` (`SUASANA_EVENT`) |
-| FR-65 | Setiap staf hanya ada satu di seluruh peta. Edmin adalah rekan kerja Ezra di Unit VAS: bila semua sprite Edmin termuat, Edmin yang mengantar kiriman Gudang dan Ezra tetap di Unit VAS; bila tidak, Ezra sendiri yang mengantar dan Edmin tidak muncul. Kiriman Gudang baru bisa diperiksa setelah paketnya ada di RECEIVING DOCK; kiriman pagi sudah ada di dock saat shift dimulai. | `lib/game/pasangan-kerja.ts`, `lib/game/kesadaran-npc.ts` |
+| FR-65 | Setiap staf hanya ada satu di seluruh peta. Staf di peta hanya Doc Towa; Doc Don hanya muncul di prolog, tutorial, dan cutscene pengenalan. | `lib/game/kesadaran-npc.ts`, `lib/game/roles/kasir.ts` |
 | FR-66 | Sekat antar ruangan digambar sebagai tembok bergaya 3/4 dengan bayangan. Setiap sambungan denah punya satu pintu kayu yang terbuka saat aktor mendekat (0,22 detik) dan menutup lagi setelah sepi (0,35 detik, jeda 0,45 detik); ubin pintu tetap bisa dilewati. | `lib/game/tembok-ruang.ts`, `lib/game/pintu-ruang.ts` |
-| FR-67 | Potret Edmin dan Doc Susi berseragam VAS punya varian wajah kesal untuk event tertentu, dan rekap shift memakai potret karakter dengan wajah kesal saat game over dini. Pasien Kahoca tidak pernah memakai potret kesal; pada event pasien marah dan resep tanpa tanda tangan, teksnya diganti versi Kahoca yang penasaran dan senang dengan id pilihan dan efek stat yang sama. | `lib/game/potret.ts`, `lib/game/kahoca.ts`, `components/ShiftRecapModal.tsx` |
+| FR-67 | Rekap shift memakai potret karakter. Pasien Kahoca tidak pernah memakai potret kesal; pada event pasien marah, telepon pasien soal insulin pen, dan resep tanpa tanda tangan, teksnya diganti versi Kahoca yang penasaran dan senang dengan id pilihan dan efek stat yang sama. | `lib/game/potret.ts`, `lib/game/kahoca.ts`, `components/ShiftRecapModal.tsx` |
+| FR-68 | Alur Pemilihan Materi: MULAI MAIN membuka Atur Permainan (kiri Pilih Karakter; kanan enam kartu materi berisi nomor, judul, "Materi N · Level N", label tingkat Mudah hijau / Sedang kuning / Sulit oranye, dan bintang terbaik atau "Belum dimainkan"; ringkasan pilihan; tombol Baca Materi), lalu Materi Terpilih (judul "Materi N: judul", "Level N · tingkat", label baca materi, kolom kiri tujuan/pengertian/tanda khusus berlogo/contoh obat, kolom kanan tanda peringatan dengan grid P No. 1–6 di Materi 3 dan kotak "Ingat saat melayani", tombol Ganti Materi / Buka Buku Saku / Mulai Level N), lalu level di ruang Kasir. Langkah Nama dan Kesulitan dihapus dari alur; level memakai Mudah + Penuh. Mode Shift Bebas dan 7 Hari disembunyikan tanpa menghapus kodenya. | `components/AturPermainan.tsx`, `components/MateriTerpilih.tsx`, `lib/config.ts` (`TAMPILKAN_MODE_LAMA`), `lib/game/balance.ts` (`LEVEL_MATERI_BALANCE`) |
+| FR-69 | Teks 6 materi, 6 golongan Buku Saku, tanda peringatan P No. 1–6, dan 14 sumber berada di satu berkas data bertipe; layar tidak menulis ulang teks materi. Logo golongan (hijau, biru, merah ber-K, palang medali narkotika) dan kotak P digambar sebagai komponen piksel yang dipakai ulang; kotak P memakai huruf biasa. | `lib/data/materi.ts`, `components/ui/TandaObat.tsx` |
+| FR-70 | Buku Saku Golongan Obat (6 golongan, daftar tanda peringatan, sumber materi) dibuka dari menu utama, layar materi, tombol HUD "Buku Saku (R)", atau tombol R di seluruh game. Saat bermain berlabel "PERMAINAN DIJEDA" dan engine berhenti total; Esc, R, atau Tutup menutupnya. | `components/BukuSakuGolongan.tsx`, `lib/game/engine.ts`, `components/GameStage.tsx` |
+| FR-71 | Buku resep racikan dibuka dengan F atau tombol HUD hanya saat pemain berada di ruang Lab Racik (di Meja Racik juga lewat tombolnya sendiri). | `lib/game/engine.ts`, `components/GameHud.tsx`, `components/LabRacikModal.tsx` |
+| FR-72 | HUD menampilkan "Level N" dan judul materi; materi dan level tersimpan di state game dan diteruskan ke engine untuk fitur kasus pelanggan dan skor berikutnya. | `components/GameHud.tsx`, `lib/store/game-store.ts` (`levelAktif`), `lib/game/engine.ts` (`levelMateri`) |
 
 ### 3.3 Kebutuhan non-fungsional
 
@@ -310,7 +316,7 @@ Rancangan lengkap dan ERD ada di [03-SDD.md](03-SDD.md) dan [04-diagram.md](04-d
 | FR-07, FR-14 | `input.ts`, `input-terpadu.ts` | e2e "PC: WASD menggerakkan karakter", joystick (4 tes), "jeda otomatis saat tab tersembunyi" |
 | FR-08 | `pathfinding.ts`, `peta-dunia.ts` | unit `pathfinding.test.ts` (4 tes) |
 | FR-10, FR-11, FR-22, FR-23 | `stats.ts`, `scoring.ts` | unit `stats-scoring.test.ts` (7 tes), bot "diam game over dini" |
-| FR-16 s.d. FR-21 | `racik.ts`, `recipes.ts`, `resep-progress.ts`, `engine.ts` | unit `lab-racik.test.ts` (28), `engine-lab.test.ts` (4), e2e "Lab Racik alur racik penuh 3 bintang", "Buku saku resep terkunci tanpa takaran" |
+| FR-16 s.d. FR-21 | `racik.ts`, `recipes.ts`, `resep-progress.ts`, `engine.ts` | unit `lab-racik.test.ts` (24), `engine-lab.test.ts` (3), e2e "Lab Racik alur racik penuh 3 bintang", "Buku saku resep terkunci tanpa takaran" |
 | FR-26 s.d. FR-29, FR-28a | `lib/auth/*`, `app/api/auth/hapus` | security `aturan.test.ts` (14), `api.test.ts` (41, termasuk 5 tes hapus akun), browser "daftar via UI" |
 | FR-30 s.d. FR-34 | `lib/skor/*`, `lib/auth/rute.ts` | security `api.test.ts` (termasuk "validasi server: skor dihitung ulang dari rincian dan log aksi shift"), `rls.test.ts` (19) |
 | FR-35 s.d. FR-38, NFR-19, NFR-20 | `lib/admin/*` | security `admin.test.ts` (26), unit `csv.test.ts` (3) |
@@ -321,22 +327,25 @@ Rancangan lengkap dan ERD ada di [03-SDD.md](03-SDD.md) dan [04-diagram.md](04-d
 | NFR-18 | `game-store.ts` | unit `store-penyimpanan.test.ts` (2) |
 | FR-41, FR-42 | `kamera.ts`, `pemandu.ts`, `engine.ts` | unit `kamera-pemandu.test.ts` (15), e2e "kamera: peta diperbesar dan karakter selalu di dalam pandangan" |
 | NFR-13 s.d. NFR-15, FR-44 | komponen UI | `npm run test:layout` |
-| FR-45, FR-46 | `peta-dunia.ts`, `engine.ts` | unit `peta-dunia.test.ts` (11), e2e "peta gabungan: lewat pintu ke ruangan unit lain, kamera ikut, dan ada notifikasi" |
-| FR-47, FR-49 | `kesadaran-npc.ts` | unit `kesadaran-npc.test.ts` (20) |
+| FR-45, FR-46 | `peta-dunia.ts`, `engine.ts` | unit `peta-dunia.test.ts` (13), e2e "peta gabungan: lewat pintu ke ruang Lab Racik, kamera ikut, dan ada notifikasi" |
+| FR-47, FR-49 | `kesadaran-npc.ts` | unit `kesadaran-npc.test.ts` (13) |
 | FR-48 | `kesadaran-npc.ts`, `engine.ts` | unit `loket-bantuan.test.ts` (2) |
-| FR-50 | `kesadaran-npc.ts` | unit `paket-kurir.test.ts` (2), `kurir-lintas-ruang.test.ts` (11) |
 | FR-51 | `cahaya.ts`, `shadows.ts` | unit `cahaya.test.ts` (4), `bayangan.test.ts` (3) |
 | FR-52 | `assets.ts` | unit `aset.test.ts` (3), `aset-coba-ulang.test.ts` (1) |
 | FR-53 | `TiraiTransisi.tsx` | unit `tirai-transisi.test.ts` (1) |
 | FR-54 | `pemandu.ts` | unit `bantuan-mudah.test.ts` (3) |
-| FR-55 | `racik.ts` | unit `lab-racik.test.ts` (5 tes grosir di antara 28) |
-| FR-05, FR-56 s.d. FR-59 | `ShiftSetup.tsx`, `balance.ts` | e2e "loading → menu → shift berjalan tanpa error console" (melewati keempat langkah dan layar bersiap); layout `npm run test:layout` |
-| FR-60 | `kampanye.ts`, `engine.ts` | unit `kampanye.test.ts` (11: kenaikan kesulitan, jeda event, roadmap, hari lulus dan gagal, normalisasi, event khusus tepat jam, shift bebas) |
+| FR-05, FR-56 s.d. FR-59 | `ShiftSetup.tsx`, `balance.ts` | e2e "loading → menu → shift berjalan tanpa error console" (melewati ketiga langkah dan layar bersiap); layout `npm run test:layout` |
+| FR-60 | `kampanye.ts`, `engine.ts` | unit `kampanye.test.ts` (10: kenaikan kesulitan, jeda event, roadmap, hari lulus dan gagal, normalisasi, event khusus tepat jam, shift bebas) |
 | FR-61 | `kampanye-store.ts`, `lib/auth/rute.ts`, `0005_kampanye.sql` | unit `kampanye-store.test.ts` (5), security `api.test.ts` (6 tes `/api/kampanye`), `rls.test.ts` (3 tes `campaign_saves`) |
-| FR-62, FR-63 | `PonselGame.tsx`, `engine.ts` | unit `kampanye.test.ts` ("hubungi unit lewat HP", "animasi HP") |
+| FR-62 | `PonselGame.tsx`, `engine.ts` | unit `kampanye.test.ts` ("animasi HP"), e2e "HP: aplikasi Status terbuka di level materi tanpa error" |
 | FR-64 | `suasana.ts` | unit `suasana.test.ts` (7) |
-| FR-65 | `pasangan-kerja.ts`, `kesadaran-npc.ts` | unit `kurir-lintas-ruang.test.ts` (11) |
+| FR-65 | `kesadaran-npc.ts` | unit `kesadaran-npc.test.ts` (13) |
 | FR-66 | `pintu-ruang.ts`, `tembok-ruang.ts` | unit `pintu-ruang.test.ts` (5) |
-| FR-67 | `potret.ts`, `kahoca.ts` | unit `potret.test.ts` (4), `kahoca.test.ts` (4) |
+| FR-67 | `potret.ts`, `kahoca.ts` | unit `potret.test.ts` (3), `kahoca.test.ts` (4) |
+| FR-68 | `AturPermainan.tsx`, `MateriTerpilih.tsx` | e2e `materi.spec.ts` "keenam materi bisa dipilih, dibaca, lalu dimulai sebagai level yang sesuai"; layout "atur permainan, materi, buku saku" |
+| FR-69 | `lib/data/materi.ts`, `TandaObat.tsx` | unit `materi.test.ts` (12) |
+| FR-70 | `BukuSakuGolongan.tsx`, `engine.ts` | e2e `materi.spec.ts` "Buku Saku: menu, layar materi, dan saat bermain"; layout `07b-buku-saku-dijeda` |
+| FR-71 | `engine.ts`, `GameHud.tsx`, `LabRacikModal.tsx` | e2e `lab-racik.spec.ts` (tombol F / tombol buku resep); uji manual di browser |
+| FR-72 | `GameHud.tsx`, `game-store.ts`, `engine.ts` | e2e `materi.spec.ts` (state `materi`/`level` dan HUD "Level N") |
 
 Hasil setiap tes ada di [05-STD.md](05-STD.md).

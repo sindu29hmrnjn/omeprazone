@@ -3,8 +3,8 @@
 import { AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
 import type { AssetRegistry } from "@/lib/game/assets";
-import { STAFF_CHARACTER_IDS, type StaffCharacterId, TUTORIAL_BALANCE } from "@/lib/game/balance";
-import { type HasilBantuanUnit, PharmacyGameEngine } from "@/lib/game/engine";
+import { TUTORIAL_BALANCE } from "@/lib/game/balance";
+import { PharmacyGameEngine } from "@/lib/game/engine";
 import type { GameplayModalAction } from "@/lib/game/gameplay-types";
 import { fetchShiftSessionToken } from "@/lib/game/leaderboard-client";
 import { useGameStore } from "@/lib/store/game-store";
@@ -66,10 +66,10 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         ? TUTORIAL_BALANCE.shiftLength
         : selectedShiftLength,
       isTutorial: tutorialMode,
+      levelMateri: tutorialMode ? null : storeSnapshot.levelAktif,
       onTutorialFinished: finishTutorial,
       locale: storeSnapshot.locale,
       unlockedBadges: storeSnapshot.unlockedBadges,
-      completedRolesHistory: storeSnapshot.completedRolesHistory,
       progresResep: storeSnapshot.progresResep,
       onProgresResep: (p) => useGameStore.getState().setProgresResep(p),
       getSfxVolume: () => {
@@ -87,6 +87,11 @@ export function GameStage({ assetRegistry }: GameStageProps) {
           s.setHpOpen(false);
           return;
         }
+        // Esc saat Buku Saku terbuka: tutup Buku Saku (bukan membuka Cara Main)
+        if (s.activeModal === "buku_saku") {
+          s.setActiveModal("none");
+          return;
+        }
         s.setActiveModal(
           s.activeModal === "how_to_play" ? "none" : "how_to_play",
         );
@@ -95,6 +100,18 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         useGameStore.getState().toggleHpOpen();
       },
       onToggleMute: () => useGameStore.getState().toggleMute(),
+      onToggleBukuSaku: () => {
+        const s = useGameStore.getState();
+        if (s.activeModal === "buku_saku") {
+          s.setActiveModal("none");
+          return;
+        }
+        // Buka dari permainan, modal pelanggan, atau HP dalam game; HP Buku Resep Online ditutup dulu
+        if (s.activeModal === "none" || s.activeModal === "ponsel") {
+          if (s.hpOpen) s.setHpOpen(false);
+          s.setActiveModal("buku_saku");
+        }
+      },
       onTogglePonsel: (bolehBuka) => {
         const s = useGameStore.getState();
         if (s.activeModal === "ponsel") {
@@ -181,17 +198,6 @@ export function GameStage({ assetRegistry }: GameStageProps) {
   const ponselTerbuka = useGameStore((s) => s.activeModal === "ponsel");
   const ponselAngkat = useCallback(() => engineRef.current?.angkatPonsel(), []);
   const ponselTurunkan = useCallback(() => engineRef.current?.turunkanPonsel(), []);
-  const ponselHubungi = useCallback(
-    (staf: StaffCharacterId): HasilBantuanUnit =>
-      engineRef.current?.hubungiUnit(staf) ?? { ok: false, alasan: "selesai", sisaDetik: 0 },
-    [],
-  );
-  const ponselJeda = useCallback(
-    () =>
-      engineRef.current?.sisaJedaBantuan() ??
-      (Object.fromEntries(STAFF_CHARACTER_IDS.map((id) => [id, 0])) as Record<StaffCharacterId, number>),
-    [],
-  );
   // Aplikasi Buku Resep di HP membuka Buku Resep Online (perpustakaan ikon) di atas permainan.
   const ponselBukaBuku = useCallback(() => {
     const s = useGameStore.getState();
@@ -276,7 +282,7 @@ export function GameStage({ assetRegistry }: GameStageProps) {
   const handleTap = useCallback((x: number, y: number) => {
     engineRef.current?.handlePointerInput(x, y);
   }, []);
-  const adaLabRacik = useGameStore((s) => s.hud.adaLabRacik);
+  const diLabRacik = useGameStore((s) => Boolean(s.hud.diLabRacik));
   const resepBaru = useGameStore((s) => s.hud.resepBaru);
   const handleRecipeBook = useCallback(() => {
     engineRef.current?.dispatchModalAction({ type: "buka_buku_resep" });
@@ -320,7 +326,7 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         onPause={handleTogglePause}
         onHowToPlay={handleHowToPlay}
         onOpenHp={bukaPonselSentuh}
-        onRecipeBook={adaLabRacik ? handleRecipeBook : undefined}
+        onRecipeBook={diLabRacik ? handleRecipeBook : undefined}
         recipeGlow={resepBaru}
       />
 
@@ -330,7 +336,7 @@ export function GameStage({ assetRegistry }: GameStageProps) {
         onModalAction={handleModalAction}
         labResepOverride={
           activeModal.kind === "lab_racik"
-            ? { resepId: activeModal.resepId, kali: activeModal.kali }
+            ? { resepId: activeModal.resepId }
             : null
         }
       />
@@ -340,8 +346,6 @@ export function GameStage({ assetRegistry }: GameStageProps) {
             key="ponsel"
             onAngkat={ponselAngkat}
             onTurunkan={ponselTurunkan}
-            hubungiUnit={ponselHubungi}
-            sisaJedaBantuan={ponselJeda}
             onBukaBukuResep={ponselBukaBuku}
             onJeda={handleTogglePause}
             onKeluar={ponselKeluar}

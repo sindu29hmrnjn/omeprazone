@@ -14,7 +14,8 @@ import {
   toggleGameFullscreen,
 } from "@/lib/game/fullscreen";
 import { useGameStore } from "@/lib/store/game-store";
-import { ambilTeks } from "@/lib/teks";
+import { ambilMateri } from "@/lib/data/materi";
+import { ambilTeks, formatTeks } from "@/lib/teks";
 import { GameplayModals } from "./GameplayModals";
 import type { ModalKeyCodeHandler } from "./GameStage";
 import { ShiftRecapModal } from "./ShiftRecapModal";
@@ -90,6 +91,7 @@ export function GameHud({
   const locale = useGameStore((s) => s.locale);
   const selectedRole = useGameStore((s) => s.selectedRole);
   const selectedDifficulty = useGameStore((s) => s.selectedDifficulty);
+  const levelAktif = useGameStore((s) => s.levelAktif);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const hud = useGameStore((s) => s.hud);
   const fullscreen = useSyncExternalStore(
@@ -168,10 +170,31 @@ export function GameHud({
         <div className="flex items-center gap-2">
           <div className="px-inset-dark flex items-center gap-1 px-2 py-1">
             <PixelIcon name="clock" size={20} />
-            <span className="font-pixel-num text-sm font-bold text-[var(--px-paper)] sm:text-base">
+            <span className="font-angka text-sm font-bold text-[var(--px-paper)] sm:text-base">
               {formatClock(hud.clockMinutes)}
             </span>
           </div>
+          {/* Level materi yang dimainkan (Pemilihan Materi): selalu tampil, judul materi mulai layar sm */}
+          {levelAktif && !tutorialView ? (
+            <div data-ui="hud-level" className="flex min-w-0 items-center gap-1 leading-tight">
+              <span className="font-angka shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-1 text-xs font-bold whitespace-nowrap text-[var(--px-ink)]">
+                {formatTeks(dict.materi.hudLevel, { level: levelAktif.level })}
+              </span>
+              <span className="hidden min-w-0 flex-col sm:flex">
+                <span
+                  data-ui="hud-judul-materi"
+                  data-ui-allow-overflow
+                  title={ambilMateri(levelAktif.materi).judul}
+                  className="max-w-[8rem] truncate text-xs font-bold text-[var(--px-mint-hi)] md:max-w-[11rem] xl:max-w-[16rem]"
+                >
+                  {ambilMateri(levelAktif.materi).judul}
+                </span>
+                <span className="hidden text-xs text-[var(--px-sterile)] lg:block">
+                  {dict.roles.kasir.name} · {sessionLabel} · {dict.hud.shiftEndsAt}
+                </span>
+              </span>
+            </div>
+          ) : (
           <div className="hidden leading-tight lg:block">
             <div className="text-xs font-bold text-[var(--px-mint-hi)]">
               {tutorialView
@@ -186,6 +209,7 @@ export function GameHud({
               {dict.hud.shiftEndsAt}
             </div>
           </div>
+          )}
         </div>
 
         {/* Klaster Tengah: 4 Bar Vitalitas Segmented + Kas Uang */}
@@ -204,7 +228,7 @@ export function GameHud({
                   <PixelIcon name={m.id} size={16} />
                   <span className="hidden lg:inline">{m.label}</span>
                 </span>
-                <span className="font-pixel-num text-xs text-[var(--px-paper)]">
+                <span className="font-angka text-xs text-[var(--px-paper)]">
                   {m.value}
                 </span>
               </div>
@@ -228,7 +252,7 @@ export function GameHud({
               <div className="hidden text-xs font-bold text-[var(--px-sterile-shad)] lg:block">
                 {dict.hud.uang}
               </div>
-              <div className="font-pixel-num text-xs font-bold text-[var(--px-gold)]">
+              <div className="font-angka text-xs font-bold text-[var(--px-gold)]">
                 {hud.uang}
               </div>
             </div>
@@ -240,21 +264,21 @@ export function GameHud({
           <div className="hidden items-center gap-2 border-2 border-[var(--px-ink)] bg-[var(--px-ink-dark)] px-2 py-1 text-xs font-bold xl:flex">
             <span className="text-[var(--px-sterile)]">
               {dict.hud.servedShort}:{" "}
-              <strong className="font-pixel-num text-[var(--px-mint)]">
+              <strong className="font-angka text-[var(--px-mint)]">
                 {hud.served}
               </strong>
             </span>
             <span className="text-[var(--px-steel)]">|</span>
             <span className="text-[var(--px-sterile)]">
               {dict.hud.queueShort}:{" "}
-              <strong className="font-pixel-num text-[var(--px-gold)]">
+              <strong className="font-angka text-[var(--px-gold)]">
                 {hud.queuedCount}
               </strong>
             </span>
             <span className="text-[var(--px-steel)]">|</span>
             <span className="text-[var(--px-sterile)]">
               {dict.hud.mistakesShort}:{" "}
-              <strong className="font-pixel-num text-[var(--px-red)]">
+              <strong className="font-angka text-[var(--px-red)]">
                 {hud.mistakes}
               </strong>
             </span>
@@ -262,11 +286,29 @@ export function GameHud({
 
           
 
-          {hud.adaLabRacik ? (
+          {/* Buku Saku Golongan Obat (R): selalu ada; permainan berhenti selama terbuka */}
+          <PixelButton
+            variant="secondary"
+            sfxCue="panel_open"
+            data-ui="tombol-buku-saku"
+            aria-label={dict.materi.bukuSaku.tombolHud}
+            title={dict.materi.bukuSaku.tombolHud}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              useGameStore.getState().setActiveModal("buku_saku");
+            }}
+            className="text-xs"
+          >
+            <PixelIcon name="book" size={16} />
+            <span className="hidden lg:inline">{dict.materi.bukuSaku.tombolHud}</span>
+          </PixelButton>
+
+          {/* Buku resep racikan (F): hanya saat pemain berada di ruang Lab Racik */}
+          {hud.diLabRacik ? (
             <PixelButton
               variant="secondary"
               sfxCue="panel_open"
-              data-ui="tombol-buku-saku"
+              data-ui="tombol-buku-resep"
               data-baru={hud.resepBaru ? "true" : "false"}
               aria-label={
                 hud.resepBaru
@@ -280,7 +322,7 @@ export function GameHud({
               }}
               className={`hidden text-xs md:inline-flex ${hud.resepBaru ? "px-kilau" : ""}`}
             >
-              <PixelIcon name="book" size={16} />
+              <PixelIcon name="rx" size={16} />
               <span className="hidden xl:inline">{dict.lab.buku.tombolBuka}</span>
             </PixelButton>
           ) : null}
@@ -307,6 +349,7 @@ export function GameHud({
             variant="primary"
             sfxCue={hud.paused ? "confirm" : "panel_open"}
             onClick={onTogglePause}
+            data-ui="tombol-jeda"
             aria-label={hud.paused ? dict.hud.resume : dict.hud.pause}
             title={hud.paused ? dict.hud.resume : dict.hud.pause}
             className="text-xs"
@@ -388,7 +431,7 @@ export function GameHud({
               style={{ backgroundColor: hud.activeOrderChip.accentHex }}
             />
             <div>
-              <div className="font-pixel-num text-xs font-bold text-[var(--px-gold)]">
+              <div className="font-angka text-xs font-bold text-[var(--px-gold)]">
                 {hud.activeOrderChip.code} · {hud.activeOrderChip.title}
               </div>
               <div className="text-xs font-bold text-[var(--px-sterile)]">
@@ -400,12 +443,15 @@ export function GameHud({
       </div>
       )}
 
-      {/* TOAST UMPAN BALIK BAWAH KIRI (9-slice tipis panel-ticket-thin) */}
-      <div className="pointer-events-none absolute bottom-14 left-3 z-(--z-toast) flex max-w-md flex-col items-start gap-1">
+      {/* TOAST UMPAN BALIK BAWAH KIRI (9-slice tipis panel-ticket-thin).
+          Selalu di atas baris tugas bawah: `--hud-bawah` diukur HudUkur, jadi saat chip tupoksi
+          turun ke baris kedua (layar ±1024–1300 px) toast ikut naik dan tidak menumpuk teks tugas. */}
+      <div className="pointer-events-none absolute bottom-[max(3.5rem,var(--hud-bawah))] left-3 z-(--z-toast) flex max-w-md flex-col items-start gap-1">
         <AnimatePresence>
           {hud.toastText ? (
             <m.div
               key={hud.toastText}
+              data-ui="toast"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
@@ -517,6 +563,7 @@ export function GameHud({
                     sfxCue="click"
                     align="left"
                     onClick={onChangeSetup}
+                    data-ui="tombol-ganti-materi-jeda"
                     className="w-full text-xs"
                   >
                     <PixelIcon name="gear" size={16} />
@@ -546,7 +593,7 @@ export function GameHud({
                         key={row.keys}
                         className="flex flex-wrap items-baseline justify-between gap-1 border-b border-[var(--px-slate)]/40 pb-1 last:border-b-0 last:pb-0"
                       >
-                        <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+                        <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
                           {row.keys}
                         </span>
                         <span className="text-right text-[var(--px-sterile)]">

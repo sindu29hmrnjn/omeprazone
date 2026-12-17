@@ -85,7 +85,7 @@ interface HpModalProps {
   onClose: () => void;
   onModalAction: (action: GameplayModalAction) => void;
   /** Resep aktif dari Lab Racik (bila HP dibuka di atas layar Lab Racik). */
-  labResepOverride?: { resepId: string; kali: number } | null;
+  labResepOverride?: { resepId: string } | null;
 }
 
 /**
@@ -316,10 +316,6 @@ export function HpModal({
                           </article>
                         );
                       }
-                      const kali =
-                        isTugas && tugasRacik
-                          ? Math.max(1, tugasRacik.kali)
-                          : 1;
                       const wadah = WADAH_BENTUK[resep.bentuk];
                       return (
                         <article
@@ -344,11 +340,6 @@ export function HpModal({
                               <h3 className="text-sm font-bold text-[var(--px-ink)]">
                                 {resep.nama}
                               </h3>
-                              {kali > 1 ? (
-                                <span className="border border-[var(--px-ink)] bg-[var(--px-gold)] px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
-                                  ×{kali}
-                                </span>
-                              ) : null}
                               {isTugas ? (
                                 <span className="border border-[var(--px-ink)] bg-[var(--px-mint)] px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
                                   {h.sedangTugas}
@@ -375,7 +366,7 @@ export function HpModal({
                                   <PixelIcon name="arrow-right" size={16} />
                                 ) : null}
                                 <span className="inline-flex items-center gap-1 border border-[var(--px-ink)] bg-white px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
-                                  <span className="font-pixel-num bg-[var(--px-ink)] px-1 text-xs text-[var(--px-gold-hi)]">
+                                  <span className="font-angka bg-[var(--px-ink)] px-1 text-xs text-[var(--px-gold-hi)]">
                                     #{idx + 1}
                                   </span>
                                   <PixelIcon
@@ -383,8 +374,8 @@ export function HpModal({
                                     size={16}
                                   />
                                   <span>{namaBahan(b.id)}</span>
-                                  <span className="font-pixel-num border-l border-[var(--px-sterile-shad)] pl-1 text-[#4E3A6E]">
-                                    {b.target * kali}
+                                  <span className="font-angka border-l border-[var(--px-sterile-shad)] pl-1 text-[#4E3A6E]">
+                                    {b.target}
                                   </span>
                                 </span>
                               </span>

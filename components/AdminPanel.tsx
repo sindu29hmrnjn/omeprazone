@@ -35,7 +35,7 @@ import type {
   BarisSkorAdmin,
   RingkasanAdmin,
 } from "@/lib/auth/penyedia";
-import { DIFFICULTY_IDS, ROLE_IDS, SHIFT_LENGTH_IDS } from "@/lib/game/balance";
+import { DIFFICULTY_IDS, SHIFT_LENGTH_IDS } from "@/lib/game/balance";
 import { formatTeks, TEKS } from "@/lib/teks";
 import { PixelButton } from "./ui/PixelUI";
 
@@ -682,7 +682,8 @@ function TabSkor({ tanganiGagal, setPesan, minta }: KonteksTab) {
           ubah={atur("role")}
           opsi={[
             semua,
-            ...ROLE_IDS.map((r) => [r, TEKS.roles[r].name] as [string, string]),
+            // Hanya unit Kasir yang dimainkan; "semua" tetap menampilkan skor lama unit lain.
+            ["kasir", TEKS.roles.kasir.name],
           ]}
         />
         <Pilihan

@@ -2,11 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { memo, Suspense, useEffect, useRef, useState } from "react";
+import { TAMPILKAN_MODE_LAMA } from "@/lib/config";
 import type { AssetRegistry } from "@/lib/game/assets";
 import { syncBackgroundMusic, unlockWebAudio } from "@/lib/game/audio";
 import {
   hasBrowserShortcutModifier,
   isEditableElementFocused,
+  TOMBOL_BUKU_SAKU,
 } from "@/lib/game/input";
 import { useGameStore } from "@/lib/store/game-store";
 import { AnimatedBrowserIcon } from "./AnimatedBrowserIcon";
@@ -51,6 +53,14 @@ const MenuModals = dynamic(
   denganUlang(() => import("./MenuModals").then((x) => x.MenuModals)),
   { ssr: false },
 );
+const AturPermainan = dynamic(
+  denganUlang(() => import("./AturPermainan").then((x) => x.AturPermainan)),
+  {
+    ssr: false,
+    loading: () => <TandaMemuat />,
+  },
+);
+// Alur lama (atur shift 3 langkah + kampanye) disembunyikan, kodenya tetap ada.
 const ShiftSetup = dynamic(
   denganUlang(() => import("./ShiftSetup").then((x) => x.ShiftSetup)),
   {
@@ -128,6 +138,9 @@ export function GameClientApp() {
     return () => {
       dibatalkan = true;
       window.clearTimeout(tPreload);
+      // React Strict Mode (dev) menjalankan efek dua kali: izinkan preload dimulai ulang setelah
+      // pembersihan, kalau tidak preload yang dibatalkan tidak pernah berjalan (aset macet di 0%).
+      startedPreloadRef.current = false;
     };
   }, [setLoadProgress]);
 
@@ -174,6 +187,14 @@ export function GameClientApp() {
         state.setActiveModal(
           state.activeModal === "how_to_play" ? "none" : "how_to_play",
         );
+        return;
+      }
+      // R: Buku Saku Golongan Obat (menu & layar materi; saat bermain ditangani engine)
+      if (
+        e.code === TOMBOL_BUKU_SAKU &&
+        (state.activeModal === "none" || state.activeModal === "buku_saku")
+      ) {
+        state.setActiveModal(state.activeModal === "buku_saku" ? "none" : "buku_saku");
         return;
       }
       if (e.code === "Escape" && state.activeModal !== "none") {
@@ -249,7 +270,7 @@ export function GameClientApp() {
         )}
         {perluMotion ? (
           <MotionHost>
-            {screen === "setup" && <ShiftSetup />}
+            {screen === "setup" && (TAMPILKAN_MODE_LAMA ? <ShiftSetup /> : <AturPermainan />)}
             {screen === "playing" && (
               <GameStage assetRegistry={assetRegistry} />
             )}

@@ -172,7 +172,7 @@ export function ShiftRecapModal({
 
             <div className="flex items-center gap-2">
               <TalkingBust
-                id={spritePemain(selectedCharacter, recap.role)}
+                id={spritePemain(selectedCharacter)}
                 size={56}
                 talking={false}
                 ekspresi={isGameOver ? "kesal" : "biasa"}
@@ -205,7 +205,7 @@ export function ShiftRecapModal({
                 <div className="text-xs font-bold tracking-wider text-[var(--px-sterile-shad)]">
                   {dict.recap.totalScoreLabel}
                 </div>
-                <div className="font-pixel-num text-2xl font-bold text-[var(--px-gold)]">
+                <div className="font-angka text-2xl font-bold text-[var(--px-gold)]">
                   {sb.finalScore}
                 </div>
               </div>
@@ -219,31 +219,31 @@ export function ShiftRecapModal({
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--px-sterile)]">{dict.hud.tenaga}</span>
-              <span className="font-pixel-num font-bold text-[var(--px-paper)]">
+              <span className="font-angka font-bold text-[var(--px-paper)]">
                 {recap.finalStats.tenaga}/100
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--px-sterile)]">{dict.hud.stamina}</span>
-              <span className="font-pixel-num font-bold text-[var(--px-paper)]">
+              <span className="font-angka font-bold text-[var(--px-paper)]">
                 {recap.finalStats.stamina}/100
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--px-sterile)]">{dict.hud.moral}</span>
-              <span className="font-pixel-num font-bold text-[var(--px-paper)]">
+              <span className="font-angka font-bold text-[var(--px-paper)]">
                 {recap.finalStats.moral}/100
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--px-sterile)]">{dict.hud.uang}</span>
-              <span className="font-pixel-num font-bold text-[var(--px-gold)]">
+              <span className="font-angka font-bold text-[var(--px-gold)]">
                 {recap.finalStats.uang}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--px-sterile)]">{dict.hud.kacau}</span>
-              <span className="font-pixel-num font-bold text-[var(--px-paper)]">
+              <span className="font-angka font-bold text-[var(--px-paper)]">
                 {recap.finalStats.kacau}/100
               </span>
             </div>
@@ -263,7 +263,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.servedLabel}
                   </span>
-                  <span className="font-pixel-num font-bold text-[var(--px-ink)]">
+                  <span className="font-angka font-bold text-[var(--px-ink)]">
                     {recap.served}
                   </span>
                 </div>
@@ -271,7 +271,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.mistakesLabel}
                   </span>
-                  <span className="font-pixel-num font-bold text-[var(--px-red)]">
+                  <span className="font-angka font-bold text-[var(--px-red)]">
                     {recap.mistakes}
                   </span>
                 </div>
@@ -280,7 +280,7 @@ export function ShiftRecapModal({
                     <span className="text-[var(--px-ink-muted)]">
                       {dict.recap.counselingLabel}
                     </span>
-                    <span className="font-pixel-num font-bold text-[var(--px-ink)]">
+                    <span className="font-angka font-bold text-[var(--px-ink)]">
                       {recap.correctAnswers}/{recap.totalQuestions}
                     </span>
                   </div>
@@ -289,7 +289,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.accuracyLabel}
                   </span>
-                  <span className="font-pixel-num font-bold text-[var(--px-ink)]">
+                  <span className="font-angka font-bold text-[var(--px-ink)]">
                     {sb.accuracyPercent}%
                   </span>
                 </div>
@@ -297,7 +297,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.walkoutsLabel}
                   </span>
-                  <span className="font-pixel-num font-bold text-[var(--px-ink)]">
+                  <span className="font-angka font-bold text-[var(--px-ink)]">
                     {recap.walkouts}
                   </span>
                 </div>
@@ -314,7 +314,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.scoreServedRow}
                   </span>
-                  <span className="font-pixel-num font-bold">
+                  <span className="font-angka font-bold">
                     +{sb.servedPoints}
                   </span>
                 </div>
@@ -322,7 +322,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.scoreCounselingRow}
                   </span>
-                  <span className="font-pixel-num font-bold">
+                  <span className="font-angka font-bold">
                     +{sb.counselingPoints}
                   </span>
                 </div>
@@ -330,7 +330,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.scoreAccuracyRow}
                   </span>
-                  <span className="font-pixel-num font-bold">
+                  <span className="font-angka font-bold">
                     +{sb.accuracyBonus}
                   </span>
                 </div>
@@ -338,7 +338,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.scoreRemainingStatsRow}
                   </span>
-                  <span className="font-pixel-num font-bold">
+                  <span className="font-angka font-bold">
                     +{sb.remainingStatsPoints}
                   </span>
                 </div>
@@ -346,7 +346,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.scoreMoneyRow}
                   </span>
-                  <span className="font-pixel-num font-bold">
+                  <span className="font-angka font-bold">
                     +{sb.moneyPoints}
                   </span>
                 </div>
@@ -354,7 +354,7 @@ export function ShiftRecapModal({
                   <span className="text-[var(--px-ink-muted)]">
                     {dict.recap.scorePenaltyRow}
                   </span>
-                  <span className="font-pixel-num font-bold text-[var(--px-red)]">
+                  <span className="font-angka font-bold text-[var(--px-red)]">
                     -{sb.mistakePenalty}
                   </span>
                 </div>
@@ -363,7 +363,7 @@ export function ShiftRecapModal({
                 <span className="text-[var(--px-ink-muted)]">
                   {dict.recap.scoreMultiplierRow}
                 </span>
-                <span className="font-pixel-num font-bold text-[var(--px-slate)]">
+                <span className="font-angka font-bold text-[var(--px-slate)]">
                   ×{sb.difficultyMultiplier} · ×{sb.shiftLengthMultiplier}
                   {sb.earlyGameOverApplied
                     ? ` · ${dict.recap.scoreEarlyPenaltyNote}`

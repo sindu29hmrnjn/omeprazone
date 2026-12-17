@@ -5,7 +5,6 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   DIFFICULTY_IDS,
   type DifficultyId,
-  ROLE_IDS,
   type RoleId,
   SHIFT_LENGTH_IDS,
   type ShiftLengthId,
@@ -14,7 +13,9 @@ import {
   fetchLeaderboardScores,
   type LeaderboardEntry,
 } from "@/lib/game/leaderboard-client";
+import { hitungLencanaAktif } from "@/lib/game/badges";
 import { useGameStore } from "@/lib/store/game-store";
+import { BukuSakuGolongan } from "./BukuSakuGolongan";
 import { HowToPlayBook } from "./HowToPlayBook";
 import { ambilTeks, formatTeks } from "@/lib/teks";
 import {
@@ -49,7 +50,8 @@ export function MenuModals() {
     (s) => s.setLeaderboardFilterPreset,
   );
 
-  const lbRole = leaderboardFilterPreset.role;
+  // Hanya unit Kasir yang dimainkan; papan peringkat selalu menampilkan skor Kasir.
+  const lbRole: RoleId = "kasir";
   const lbDiff = leaderboardFilterPreset.difficulty;
   const lbLen = leaderboardFilterPreset.shiftLength;
 
@@ -73,8 +75,6 @@ export function MenuModals() {
     setRefreshNonce((n) => n + 1);
   }, []);
 
-  const setLbRole = (role: RoleId) =>
-    setLeaderboardFilterPreset({ ...leaderboardFilterPreset, role });
   const setLbDiff = (difficulty: DifficultyId) =>
     setLeaderboardFilterPreset({ ...leaderboardFilterPreset, difficulty });
   const setLbLen = (shiftLength: ShiftLengthId) =>
@@ -109,6 +109,8 @@ export function MenuModals() {
           onClose={closeModal}
           onStartTutorial={startTutorial}
         />
+      ) : activeModal === "buku_saku" ? (
+        <BukuSakuGolongan key="buku-saku-golongan" onClose={closeModal} />
       ) : activeModal !== "none" ? (
         <m.div
           key="menu-modal-backdrop"
@@ -250,21 +252,6 @@ export function MenuModals() {
                     </div>
                   </div>
 
-                  {/* Filter Unit */}
-                  <div className="flex flex-wrap gap-1">
-                    {ROLE_IDS.map((r) => (
-                      <PixelButton
-                        key={r}
-                        variant="secondary"
-                        selected={lbRole === r}
-                        onClick={() => setLbRole(r)}
-                        className="text-xs"
-                      >
-                        <span>{dict.roles[r].name}</span>
-                      </PixelButton>
-                    ))}
-                  </div>
-
                   {/* Filter Kesulitan & Durasi */}
                   <div className="flex flex-wrap gap-2">
                     <div className="flex flex-wrap gap-1">
@@ -339,7 +326,7 @@ export function MenuModals() {
                                     : "bg-[var(--px-sterile)]"
                               }`}
                             >
-                              <span className="font-pixel-num col-span-2 font-bold sm:col-span-1">
+                              <span className="font-angka col-span-2 font-bold sm:col-span-1">
                                 <span
                                   className={`inline-block border border-[var(--px-ink)] px-1 py-1 text-xs ${
                                     rank === 1
@@ -355,13 +342,13 @@ export function MenuModals() {
                               <span className="col-span-4 truncate font-bold text-[var(--px-ink)] sm:col-span-5">
                                 {row.player_name}
                               </span>
-                              <span className="font-pixel-num col-span-2 text-right font-bold text-[var(--px-slate-shad)]">
+                              <span className="font-angka col-span-2 text-right font-bold text-[var(--px-slate-shad)]">
                                 {row.score}
                               </span>
-                              <span className="font-pixel-num col-span-2 text-right font-bold text-[var(--px-mint-shad)]">
+                              <span className="font-angka col-span-2 text-right font-bold text-[var(--px-mint-shad)]">
                                 {row.served}
                               </span>
-                              <span className="font-pixel-num col-span-2 text-right font-bold text-[var(--px-red)]">
+                              <span className="font-angka col-span-2 text-right font-bold text-[var(--px-red)]">
                                 {row.mistakes}
                               </span>
                             </div>
@@ -379,9 +366,9 @@ export function MenuModals() {
                     <p className="text-sm font-bold text-[var(--px-ink-muted)]">
                       {dict.badges.subtitle}
                     </p>
-                    <span className="font-pixel-num border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
+                    <span className="font-angka border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
                       {formatTeks(dict.badges.progressCounter, {
-                        unlocked: unlockedBadges.length,
+                        unlocked: hitungLencanaAktif(unlockedBadges),
                         total: dict.badges.previewList.length,
                       })}
                     </span>
@@ -479,7 +466,7 @@ export function MenuModals() {
                               <PixelIcon name="sound" size={16} />
                               <span>{dict.settings.musicVolumeLabel}</span>
                             </span>
-                            <span className="font-pixel-num text-[var(--px-slate)]">
+                            <span className="font-angka text-[var(--px-slate)]">
                               {isMuted ? 0 : musicVolume}%
                             </span>
                           </div>
@@ -497,7 +484,7 @@ export function MenuModals() {
                               <PixelIcon name="sound" size={16} />
                               <span>{dict.settings.sfxVolumeLabel}</span>
                             </span>
-                            <span className="font-pixel-num text-[var(--px-slate)]">
+                            <span className="font-angka text-[var(--px-slate)]">
                               {isMuted ? 0 : sfxVolume}%
                             </span>
                           </div>
@@ -555,7 +542,7 @@ export function MenuModals() {
                             key={row.keys}
                             className="border-b border-[var(--px-sterile-shad)]/70 pb-1 last:border-b-0 last:pb-0"
                           >
-                            <span className="font-pixel-num inline-block border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+                            <span className="font-angka inline-block border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
                               {row.keys}
                             </span>
                             <div className="mt-1 text-xs text-[var(--px-ink-muted)]">

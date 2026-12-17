@@ -8,6 +8,9 @@ export interface OmzState {
   kamera: { x: number; y: number; skala: number; lebar: number; tinggi: number };
   pemandu: number;
   ruang: string;
+  /** Materi & level yang dimainkan (null di tutorial). */
+  materi: number | null;
+  level: number | null;
 }
 
 /** Siapkan localStorage: lewati tawaran tutorial & bisukan suara agar tes deterministik. */
@@ -37,24 +40,21 @@ export async function bukaMenu(page: Page, query = "e2e=1&events=0") {
   await expect(page.getByRole("button", { name: /MULAI MAIN/i })).toBeVisible({ timeout: 80_000 });
 }
 
+/**
+ * Alur Pemilihan Materi: MULAI MAIN → Atur Permainan (karakter & materi) → Baca Materi →
+ * Materi Terpilih → Mulai Level N → stage Kasir.
+ */
 export async function mulaiShift(
   page: Page,
-  opsi: { karakter?: "susi" | "sensei"; peran?: RegExp; kesulitan?: RegExp; durasi?: RegExp } = {},
+  opsi: { karakter?: "susi" | "sensei"; materi?: 1 | 2 | 3 | 4 | 5 | 6 } = {},
 ) {
   await page.getByRole("button", { name: /MULAI MAIN/i }).click();
-  // Langkah 1: nama → Lanjut; 2: karakter → Lanjut; 3: tempat bekerja → Lanjut; 4: kesulitan & durasi
-  // Tunggu langkah Nama tampil (kolom nama, atau nama akun bila sudah masuk) sebelum mengisi
-  const nama = page.locator('[data-ui="input-nama-pemain"]');
-  await expect(nama.or(page.locator('[data-ui="nama-akun"]')).first()).toBeVisible();
-  if (await nama.isVisible()) await nama.fill("Tester");
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
+  await expect(page.locator('[data-ui="atur-permainan"]')).toBeVisible();
   if (opsi.karakter) await page.locator(`[data-karakter="${opsi.karakter}"]`).click();
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  if (opsi.peran) await page.getByRole("button", { name: opsi.peran }).first().click();
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  if (opsi.kesulitan) await page.getByRole("button", { name: opsi.kesulitan }).first().click();
-  if (opsi.durasi) await page.getByRole("button", { name: opsi.durasi }).first().click();
-  await page.getByRole("button", { name: /Mulai Shift/i }).click();
+  if (opsi.materi) await page.locator(`[data-ui="pilih-materi"] [data-materi="${opsi.materi}"]`).click();
+  await page.locator('[data-ui="tombol-baca-materi"]').click();
+  await expect(page.locator('[data-ui="materi-terpilih"]')).toBeVisible();
+  await page.locator('[data-ui="tombol-mulai-level"]').click();
   await page.waitForFunction(() => Boolean((window as unknown as { __omz?: unknown }).__omz));
 }
 

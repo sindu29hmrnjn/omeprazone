@@ -46,7 +46,7 @@ erDiagram
         uuid id PK
         text player_name "1 sampai 20"
         text character_id
-        text role "kasir, gudang, rawat_inap, vas, packing"
+        text role "selalu kasir (nilai lama gudang, rawat_inap, vas, packing tetap sah)"
         text difficulty "mudah, sedang, sulit"
         text shift_length "pendek, sedang, penuh"
         integer score "0 sampai 1000000"
@@ -129,7 +129,7 @@ flowchart LR
         UC19(["Blokir / buka blokir akun"])
         UC20(["Hapus skor"])
         UC21(["Membaca log admin"])
-        UC22(["Menjelajah peta gabungan"])
+        UC22(["Masuk ruang Lab Racik lewat pintu"])
         UC23(["Menghapus akun sendiri"])
         UC24(["Mengganti username pemain"])
         UC25(["Mereset password pemain"])
@@ -137,7 +137,6 @@ flowchart LR
         UC27(["Mengisi nama, opsional membuat akun"])
         UC28(["Bermain kampanye 7 Hari di Apotek"])
         UC29(["Membuka HP dalam game"])
-        UC30(["Menghubungi unit lewat HP"])
         UC31(["Menyimpan progres kampanye"])
     end
 
@@ -164,7 +163,6 @@ flowchart LR
     UC12 -. "extend" .-> UC27
     UC28 -. "include" .-> UC2
     UC29 -. "extend" .-> UC2
-    UC30 -. "extend" .-> UC29
     UC31 -. "extend" .-> UC28
 
     UC12 & UC13 & UC14 & UC15 & UC16 & UC17 & UC23 & UC25 & UC31 --- Supabase
@@ -184,23 +182,22 @@ flowchart TD
     Siap -- ya --> Menu["Menu utama"]
     Menu --> Atur["Langkah 1: isi nama (opsional buat akun)"]
     Atur --> Kar["Langkah 2: pilih Doc Susi atau Doc Sensei"]
-    Kar --> Tmp["Langkah 3: pilih tempat kerja (menentukan seragam)"]
-    Tmp --> Kes["Langkah 4: pilih mode, kesulitan, durasi"]
+    Kar --> Kes["Langkah 3: pilih mode, kesulitan, durasi (tempat kerja selalu Kasir)"]
     Kes --> Tut{"Pilih tutorial?"}
     Tut -- ya --> MainTut["Shift tutorial Kasir (jam berhenti)"]
     Tut -- tidak --> Mode{"Mode 7 Hari di Apotek?"}
     Mode -- ya --> Hari["Pakai aturan hari kampanye: event khusus, jeda event, tingkat efektif"] --> Bersiap
-    Mode -- tidak --> Bersiap["Layar Bersiap: karakter berseragam, tugas unit, bilah muat"]
+    Mode -- tidak --> Bersiap["Layar Bersiap: karakter, tugas Kasir, bilah muat"]
     Bersiap --> Akun{"Sudah masuk akun?"}
     Akun -- ya --> Token["Minta token shift ke server"]
     Akun -- tidak --> Main
     Token --> Main["Bermain: bergerak, interaksi, layani tugas"]
     Main --> Event{"Ada event / telepon?"}
-    Event -- ya --> Hub["Staf datang, menelepon, atau pasien bicara langsung; suasana ruangan bisa berubah"] --> Pilih["Pilih keputusan event"] --> Main
+    Event -- ya --> Hub["Doc Towa datang, telepon berdering, atau pasien bicara langsung; suasana ruangan bisa berubah"] --> Pilih["Pilih keputusan event"] --> Main
     Event -- tidak --> HP{"Buka HP (tombol HP / Q)?"}
-    HP -- ya --> AppHP["Game berhenti; pakai aplikasi HP, misalnya Hubungi Unit"] --> Main
+    HP -- ya --> AppHP["Game berhenti; pakai aplikasi HP, misalnya Catatan atau Buku Racik"] --> Main
     HP -- tidak --> Racik{"Ada pesanan racikan?"}
-    Racik -- ya --> Lab["Lab Racik: ambil, takar, campur, kemas"] --> Main
+    Racik -- ya --> Lab["Jalan lewat pintu ke ruang Lab Racik: ambil, takar, campur, kemas, lalu serahkan di loket"] --> Main
     Racik -- tidak --> Cek{"Tenaga 0, Moral 0, atau Kacau 100?"}
     Cek -- ya --> Selesai["Shift berakhir dini (skor x 0,55)"]
     Cek -- tidak --> Jam{"Jam 17:00?"}
@@ -223,8 +220,8 @@ Sumber: `lib/game/racik.ts`, `components/LabRacikModal.tsx`.
 
 ```mermaid
 flowchart TD
-    A(("●")) --> B["Pesanan racikan diambil di Kasir / Packing (Packing bisa grosir ×2 atau ×3)"]
-    B --> C["Buka Lab Racik"]
+    A(("●")) --> B["Resep racikan diterima dari pasien di loket Kasir"]
+    B --> C["Jalan lewat pintu ke ruang Lab Racik, buka meja LAB RACIK"]
     C --> D["Ambil bahan dari rak"]
     D --> E{"Bahan ada di resep?"}
     E -- tidak --> E1["Ditolak, salah ambil +1, kembali ke rak"] --> D
@@ -605,18 +602,19 @@ flowchart TD
     N -- tidak --> K0b["0 bintang"]
 ```
 
-### 6.3 Akses stasiun di ruangan unit lain
-Sumber: `periksaAksesStasiun` di `lib/game/peta-dunia.ts`, teks `aksesUnitLain` di `lib/i18n/id.ts`.
+### 6.3 Masuk ruang Lab Racik
+Sumber: `ruangDiTile` dan `denahDenganRuangPendukung` di `lib/game/peta-dunia.ts`, `lib/game/engine.ts`.
 
 ```mermaid
 flowchart TD
-    A(["Pemain berinteraksi dengan stasiun milik unit lain"]) --> B{"Unit pemain punya stasiun berlabel sama?"}
-    B -- tidak --> X["Tolak: notifikasi 'Kamu bisa mengakses ini ketika bekerja menjadi {unit}.'"]
-    B -- ya --> C{"Pantri, perpustakaan, atau Lab Racik?"}
-    C -- ya --> OK["Boleh: dipakai seperti stasiun sendiri"]
-    C -- tidak --> D{"Stasiun itu target tugas saat ini?"}
-    D -- ya --> OK
-    D -- tidak --> X
+    A(["Pemain berjalan ke pintu di dinding kanan Kasir"]) --> B["Pintu kayu terbuka, pemain masuk ruang Lab Racik"]
+    B --> C["Notifikasi 'Kamu masuk ruang Lab Racik', kamera ikut"]
+    C --> D{"Stasiun yang dipakai?"}
+    D -- "meja LAB RACIK" --> E{"Ada pesanan racikan dari pasien Kasir?"}
+    E -- ya --> F["Buka Lab Racik untuk resep itu"]
+    E -- tidak --> G["Notifikasi: belum ada pesanan racikan"]
+    D -- "PERPUSTAKAAN" --> H["Buka buku resep lengkap"]
+    F --> I(["Racikan jadi, kembali ke loket Kasir"])
 ```
 
 ### 6.4 Cara staf NPC menghubungi karakter
@@ -627,39 +625,15 @@ flowchart TD
     E(["Event untuk karakter"]) --> T{"Event lewat telepon?"}
     T -- ya --> T1{"Ruang tugas punya telepon?"}
     T1 -- ya --> TEL["telepon"]
-    T1 -- tidak --> T2{"Pembicara staf, tidak seruangan, dan ada di ruangan tetangga?"}
-    T2 -- ya --> JAUH["datang_jauh (lewat pintu, batas 25 detik)"]
-    T2 -- tidak --> LANG["langsung"]
+    T1 -- tidak --> LANG["langsung"]
     T -- tidak --> P{"Pembicara pasien?"}
     P -- ya --> LANG
-    P -- tidak --> S{"Staf seruangan dan pemain di ruang tugasnya?"}
-    S -- ya --> DATANG["datang (menghampiri karakter)"]
+    P -- tidak --> S{"Staf bekerja di ruang Kasir?"}
+    S -- ya --> DATANG["datang (Doc Towa menghampiri karakter, juga ke Lab Racik)"]
     S -- tidak --> T3{"Ruang tugas punya telepon?"}
     T3 -- ya --> TEL
-    T3 -- tidak --> T4{"Staf ada di ruangan tetangga?"}
-    T4 -- ya --> JAUH
-    T4 -- tidak --> LANG
+    T3 -- tidak --> LANG
 ```
-
-### 6.5 Kiriman Gudang dibawa kurir lintas ruangan
-Sumber: `lib/game/pasangan-kerja.ts` (`rekanSiap`, `pilihPengantar`), `lib/game/kesadaran-npc.ts`.
-
-```mermaid
-flowchart TD
-    A(["Kiriman baru untuk Gudang"]) --> B{"Semua sprite Edmin termuat?"}
-    B -- ya --> C["Pengantar: Edmin (Ezra tetap bekerja di Unit VAS)"]
-    B -- tidak --> D["Pengantar: Ezra (Edmin tidak muncul)"]
-    C --> E["Ambil paket di rak Unit VAS"]
-    D --> E
-    E --> F["Jalan lewat pintu antar ruangan ke Gudang"]
-    F --> G["Taruh paket di RECEIVING DOCK"]
-    G --> H["Kiriman bisa diperiksa pemain"]
-    G --> I["Pengantar pulang ke mejanya di Unit VAS"]
-    H --> J(["Selesai"])
-    I --> J
-```
-
-Setiap staf tepat satu di seluruh peta; kiriman pagi sudah ada di dock saat shift dimulai.
 
 ---
 
@@ -702,15 +676,7 @@ classDiagram
         +getVisualNpcs()
     }
     class KasirController
-    class GudangController
-    class RawatInapController
-    class VasController
-    class PackingController
     RoleSessionController <|.. KasirController
-    RoleSessionController <|.. GudangController
-    RoleSessionController <|.. RawatInapController
-    RoleSessionController <|.. VasController
-    RoleSessionController <|.. PackingController
     PharmacyGameEngine o-- RoleSessionController : createRoleSessionController()
 
     class GameStore {
@@ -754,12 +720,6 @@ classDiagram
     PharmacyGameEngine *-- PetaDunia : bangunPetaDunia()
     PharmacyGameEngine *-- PengaturStaf
     PengaturStaf o-- StafHidup
-    class PasanganKerja {
-        +staf: ezra
-        +rekan: edmin
-        +unit: vas
-    }
-    PengaturStaf ..> PasanganKerja : pilihPengantar()
     class PintuRuang {
         +buka(aktorDekat)
         +sudutDaun()
@@ -823,7 +783,7 @@ classDiagram
     PenyediaAuth <|.. PenyediaMemori
 ```
 
-Nama kelas pengendali peran di diagram adalah sebutan per berkas (`kasir.ts`, `gudang.ts`, dst.); pengendali dibuat oleh pabrik `createRoleSessionController` di `lib/game/roles/index.ts`. `PenyediaSupabase` dan `PenyediaMemori` juga mengisi tiga antarmuka lainnya.
+Nama kelas pengendali peran di diagram adalah sebutan untuk berkas `kasir.ts` (satu-satunya pengendali; ruang Lab Racik di `lab-racik.ts` hanya denah); pengendali dibuat oleh pabrik `createRoleSessionController` di `lib/game/roles/index.ts`. `PenyediaSupabase` dan `PenyediaMemori` juga mengisi tiga antarmuka lainnya.
 
 ---
 
@@ -848,7 +808,7 @@ flowchart LR
         GCA --> Tirai["TiraiTransisi, MotionHost"]
         AdminPage["app/admin/page.tsx"] --> AdminPanel["AdminPanel"]
         Stage --> Engine["lib/game/engine.ts"]
-        Engine --> Domain["roles, racik, scoring, stats, pathfinding, peta-dunia, kesadaran-npc, pasangan-kerja, pintu-ruang, tembok-ruang, suasana, kampanye, potret, kahoca, cahaya, shadows, kamera, pemandu, events, phone"]
+        Engine --> Domain["roles, racik, scoring, stats, pathfinding, peta-dunia, kesadaran-npc, pintu-ruang, tembok-ruang, suasana, kampanye, potret, kahoca, cahaya, shadows, kamera, pemandu, events, phone"]
         Engine --> Store["lib/store (Zustand)"]
         Screens --> Store
         Akun --> KlienAuth["lib/auth/klien.ts"]
@@ -939,15 +899,15 @@ flowchart TD
     AKP -- belum --> DF(["Form Daftar"]) --> M
     AKP -- sudah --> MS(["Form Masuk"]) --> M
     M -->|MULAI MAIN| ST(["Atur shift: Nama"])
-    ST -->|Lanjut| SK(["Karakter"]) -->|Lanjut| STP(["Tempat Kerja"]) -->|Lanjut| SKS(["Kesulitan: Shift Bebas / 7 Hari di Apotek"])
+    ST -->|Lanjut| SK(["Karakter"]) -->|Lanjut| SKS(["Kesulitan: Shift Bebas / 7 Hari di Apotek"])
     SKS --> TQ{"Tutorial?"}
     TQ -- ya --> TU(["Shift tutorial"]) -->|tirai transisi| ST
     TQ -- tidak --> BS(["Bersiap"]) -->|bilah muat selesai| PL(["Bermain"])
-    PL -->|HP / Q| HPL(["HP: Hubungi Unit, Catatan, Agenda, Simpan, dll."]) --> PL
+    PL -->|HP / Q| HPL(["HP: Catatan, Resep Aktif, Agenda, Simpan, dll."]) --> PL
     PL -->|Esc / P / Jeda| JD(["Jeda"]) --> PL
     PL -->|R| BR(["Buku resep"]) --> PL
     PL -->|stasiun Lab| LB(["Lab Racik"]) --> PL
-    PL -->|lewat pintu| RL(["Ruangan unit lain"]) --> PL
+    PL -->|lewat pintu| RL(["Ruang Lab Racik"]) --> PL
     PL -->|shift berakhir| RK(["Rekap shift"])
     RK -->|Simpan skor| RK
     RK -->|"Simpan progres (kampanye, akun)"| RK

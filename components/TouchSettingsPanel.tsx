@@ -102,7 +102,7 @@ export function TouchSettingsPanel() {
           >
             <span>−</span>
           </PixelButton>
-          <span className="font-pixel-num w-12 text-center text-sm font-bold text-[var(--px-ink)]">
+          <span className="font-angka w-12 text-center text-sm font-bold text-[var(--px-ink)]">
             {Math.round(s.opasitas * 100)}%
           </span>
           <PixelButton

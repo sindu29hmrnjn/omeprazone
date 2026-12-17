@@ -89,6 +89,29 @@ async function periksa(page: Page, layar: string, mobile: boolean): Promise<Masa
       return false;
     };
 
+    // Kotak yang benar-benar terlihat: dipotong oleh setiap kontainer gulir/overflow di atasnya
+    // (kartu yang sebagian tergulir ke balik bilah judul tidak dihitung menumpuk bilah judul).
+    // Disimpan per elemen: dipakai di setiap pasangan tombol, dan getComputedStyle untuk tiap
+    // leluhur mahal di halaman yang tombolnya banyak (Buku Saku).
+    const cacheKotak = new Map<Element, { left: number; top: number; right: number; bottom: number }>();
+    const kotakTerlihat = (el: Element) => {
+      const ada = cacheKotak.get(el);
+      if (ada) return ada;
+      const r = el.getBoundingClientRect();
+      let left = r.left, top = r.top, right = r.right, bottom = r.bottom;
+      for (let n = el.parentElement; n; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (/(auto|scroll|hidden)/.test(cs.overflowY + cs.overflowX)) {
+          const k = n.getBoundingClientRect();
+          left = Math.max(left, k.left); top = Math.max(top, k.top);
+          right = Math.min(right, k.right); bottom = Math.min(bottom, k.bottom);
+        }
+      }
+      const kotak = { left, top, right, bottom };
+      cacheKotak.set(el, kotak);
+      return kotak;
+    };
+
     // (1a) elemen interaktif tidak tertutup elemen lain (hit-test di titik tengah)
     const interaktif = target.filter((el) => el.matches("button, a[href], input, select, textarea, [role=button]"));
     for (const el of interaktif) {
@@ -109,7 +132,7 @@ async function periksa(page: Page, layar: string, mobile: boolean): Promise<Masa
       for (let j = i + 1; j < interaktif.length; j += 1) {
         const a = interaktif[i]!, b = interaktif[j]!;
         if (a.contains(b) || b.contains(a) || bolehTumpang(a) || bolehTumpang(b) || terpotongGulir(a) || terpotongGulir(b)) continue;
-        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        const ra = kotakTerlihat(a), rb = kotakTerlihat(b);
         const ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
         if (ix > 2 && iy > 2) out.push({ jenis: "beririsan", detail: `${nama(a)} ∩ ${nama(b)} (${Math.round(ix)}x${Math.round(iy)})` });
@@ -182,7 +205,8 @@ test("layar memuat game bila /main dibuka langsung", async ({ page, isMobile }) 
   laporkan("memuat-game", await periksa(page, "01b-memuat-game", isMobile));
 });
 
-test("pilih peran, papan peringkat, pengaturan, buku cara main", async ({ page, isMobile }) => {
+test("papan peringkat, pengaturan, buku cara main, atur permainan, materi, buku saku", async ({ page, isMobile }) => {
+  test.setTimeout(150_000); // 11 layar diperiksa dalam satu tes
   await bukaMenu(page);
   await page.getByRole("button", { name: /Papan Peringkat/i }).first().click();
   laporkan("papan-peringkat", await periksa(page, "03-papan-peringkat", isMobile));
@@ -193,24 +217,33 @@ test("pilih peran, papan peringkat, pengaturan, buku cara main", async ({ page, 
   await page.getByRole("button", { name: /Cara Main/i }).first().click();
   laporkan("buku-cara-main", await periksa(page, "05-buku-cara-main", isMobile));
   await page.keyboard.press("Escape");
+  await page.locator('[data-ui="tombol-buku-saku-menu"]').click();
+  laporkan("buku-saku-menu", await periksa(page, "05b-buku-saku", isMobile));
+  await page.locator('nav [data-golongan="narkotika"]').click();
+  laporkan("buku-saku-narkotika", await periksa(page, "05c-buku-saku-narkotika", isMobile));
+  await page.locator('nav [data-golongan="tanda_p"]').click();
+  laporkan("buku-saku-tanda-p", await periksa(page, "05d-buku-saku-tanda-p", isMobile));
+  await page.locator('nav [data-golongan="sumber"]').click();
+  laporkan("buku-saku-sumber", await periksa(page, "05e-buku-saku-sumber", isMobile));
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /MULAI MAIN/i }).click();
-  await page.locator('[data-ui="centang-buat-akun"]').check();
-  laporkan("isi-nama", await periksa(page, "06-isi-nama", isMobile));
-  await page.locator('[data-ui="centang-buat-akun"]').uncheck();
-  await page.locator('[data-ui="input-nama-pemain"]').fill("Tester");
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  laporkan("pilih-karakter", await periksa(page, "06a-pilih-karakter", isMobile));
-  await page.locator('[data-karakter="sensei"]').click();
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  laporkan("pilih-tempat", await periksa(page, "06b-pilih-tempat", isMobile));
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  laporkan("pilih-kesulitan", await periksa(page, "06c-pilih-kesulitan", isMobile));
+  await page.locator('[data-ui="pilih-materi"] [data-materi="3"]').click();
+  laporkan("atur-permainan", await periksa(page, "06-atur-permainan", isMobile));
+  await page.locator('[data-ui="tombol-baca-materi"]').click();
+  laporkan("materi-3", await periksa(page, "06a-materi-3", isMobile));
+  await page.locator('[data-ui="tombol-ganti-materi"]').click();
+  await page.locator('[data-ui="pilih-materi"] [data-materi="6"]').click();
+  await page.locator('[data-ui="tombol-baca-materi"]').click();
+  laporkan("materi-6", await periksa(page, "06b-materi-6", isMobile));
 });
 
 test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) => {
   await bukaMenu(page);
   await mulaiShift(page);
   laporkan("hud", await periksa(page, "07-hud", isMobile));
+  await page.locator('[data-ui="tombol-buku-saku"]').click();
+  laporkan("buku-saku-dijeda", await periksa(page, "07b-buku-saku-dijeda", isMobile));
+  await page.locator('[data-ui="tombol-tutup-buku-saku"]').click();
 
   // Modal resep/pertanyaan: buka loket (pasien datang dulu)
   await page.evaluate(() => (window as unknown as { __omz: { advance: (s: number) => void } }).__omz.advance(6));
@@ -218,6 +251,14 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   expect(terbuka).toBe(true);
   const kind = await page.evaluate(() => (window as unknown as { __omz: { modal: () => { kind: string } } }).__omz.modal().kind);
   if (kind !== "none") laporkan(`modal-${kind}`, await periksa(page, `08-modal-${kind}`, isMobile));
+  // Rak obat (Medication Picking): 9 tombol obat dengan nama dan golongan obat lengkap
+  if (kind === "prescription") {
+    type OmzRak = { __omz: { modalAction: (a: unknown) => void; stasiun: (id: string) => boolean; modal: () => { kind: string } } };
+    await page.evaluate(() => (window as unknown as OmzRak).__omz.modalAction({ type: "accept_rx" }));
+    await page.evaluate(() => (window as unknown as OmzRak).__omz.stasiun("shelf"));
+    const kindRak = await page.evaluate(() => (window as unknown as OmzRak).__omz.modal().kind);
+    if (kindRak === "shelf") laporkan("modal-rak-obat", await periksa(page, "08b-modal-rak-obat", isMobile));
+  }
   await page.evaluate(() => (window as unknown as { __omz: { modalAction: (a: unknown) => void } }).__omz.modalAction({ type: "close_modal" }));
 
   await page.evaluate(() => (window as unknown as { __omz: { paksaEvent: (t?: boolean) => void } }).__omz.paksaEvent(false));
@@ -226,6 +267,7 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   // jadi tunggu tombol pilihan pertama tampil sebelum mengukur, agar tidak terukur saat masih memudar.
   const labelPilihan = await page.evaluate(() => (window as unknown as { __omz: { modal: () => { event: { choices: { label: string }[] } } } }).__omz.modal().event.choices[0]!.label);
   await expect(page.getByRole("button", { name: labelPilihan })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('[data-ui="pilihan-event"]')).toHaveCSS("opacity", "1");
   laporkan("event", await periksa(page, "09-event", isMobile));
   const ev = await page.evaluate(() => (window as unknown as { __omz: { modal: () => { event: { choices: { id: string }[] } } } }).__omz.modal().event.choices[0]!.id);
   await page.evaluate((id) => (window as unknown as { __omz: { modalAction: (a: unknown) => void } }).__omz.modalAction({ type: "choose_random_event", choiceId: id }), ev);
@@ -234,6 +276,11 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   laporkan("telepon-berdering", await periksa(page, "10-telepon-berdering", isMobile));
   await page.evaluate(() => (window as unknown as { __omz: { angkatTelepon: () => void; advance: (s: number) => void } }).__omz.angkatTelepon());
   await page.evaluate(() => (window as unknown as { __omz: { advance: (s: number) => void } }).__omz.advance(2));
+  // Sama seperti event: pilihan baru muncul (memudar masuk) setelah kalimat selesai diketik.
+  // Tanpa menunggu, uji kontras bisa mengukur tombol yang masih setengah transparan.
+  const pilihanTelepon = page.locator('[data-ui="pilihan-event"]');
+  await expect(pilihanTelepon).toBeVisible({ timeout: 10_000 });
+  await expect(pilihanTelepon).toHaveCSS("opacity", "1");
   laporkan("telepon", await periksa(page, "11-telepon", isMobile));
 
   // Rekap: selesaikan shift (game over dini dipaksa agar cepat)
@@ -241,6 +288,29 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   await expect(page.getByRole("heading").first()).toBeVisible();
   await page.waitForTimeout(600);
   laporkan("rekap", await periksa(page, "12-rekap", isMobile));
+});
+
+test("toast umpan balik tidak menumpuk baris tugas bawah", async ({ page }) => {
+  // Regresi: di layar ±1024–1300 px chip tupoksi turun ke baris kedua sehingga baris tugas
+  // lebih tinggi dari posisi tetap toast lama (bottom 56 px) dan teks tugas tertutup toast.
+  await bukaMenu(page);
+  await mulaiShift(page);
+  // Meja racik tanpa pesanan memunculkan toast panjang ("Belum ada pesanan racikan…")
+  await page.evaluate(() => (window as unknown as { __omz: { stasiun: (id: string) => boolean } }).__omz.stasiun("labRacik"));
+  const toast = page.locator('[data-ui="toast"]');
+  await expect(toast).toBeVisible();
+  await page.waitForTimeout(600); // tunggu animasi masuk selesai
+  // Toast dan baris tugas diukur dalam satu langkah: baris tugas bisa bertambah tinggi
+  // (pasien datang, teks tugas berganti) dan toast ikut naik pada frame yang sama.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const t = document.querySelector('[data-ui="toast"]')!.getBoundingClientRect();
+        const b = document.querySelector('[data-ui="hud-bawah"]')!.getBoundingClientRect();
+        return t.bottom - b.top;
+      }),
+    )
+    .toBeLessThanOrEqual(0.5);
 });
 
 test("tutorial", async ({ page, isMobile }) => {
@@ -264,10 +334,10 @@ test("Lab Racik, buku resep saku & perpustakaan", async ({ page, isMobile }) => 
     .toBe("prescription");
   laporkan("resep-racikan", await periksa(page, "14-resep-racikan", isMobile));
   await page.evaluate(() => (window as unknown as O).__omz.modalAction({ type: "accept_rx" }));
-  laporkan("hud-lab", await periksa(page, "15-hud-tombol-buku-saku", isMobile));
+  laporkan("hud-lab", await periksa(page, "15-hud-pesanan-racikan", isMobile));
   await page.evaluate(() => (window as unknown as O).__omz.stasiun("labRacik"));
   laporkan("lab-racik", await periksa(page, "16-lab-racik", isMobile));
-  await page.locator('[data-ui="tombol-buku-saku-lab"]').click();
+  await page.locator('[data-ui="tombol-buku-resep-lab"]').click();
   laporkan("lab-racik-saku", await periksa(page, "17-lab-racik-saku", isMobile));
   await page.locator('[data-ui="tombol-tinggalkan-racik"]').click();
   await page.evaluate(() => (window as unknown as O).__omz.stasiun("perpustakaan"));

@@ -29,7 +29,7 @@ import {
 import { ambilLayananAkun } from "@/lib/auth/layanan";
 import type { LayananAkun } from "@/lib/auth/penyedia";
 import { ambilSesi, pasangCookieSesi, type SesiAktif } from "@/lib/auth/sesi";
-import { DIFFICULTY_IDS, ROLE_IDS, SHIFT_LENGTH_IDS } from "@/lib/game/balance";
+import { DIFFICULTY_IDS, ROLE_IDS_TERSIMPAN, SHIFT_LENGTH_IDS } from "@/lib/game/balance";
 import { ambilTeks, formatTeks } from "@/lib/teks";
 import {
   periksaTokenAdmin,
@@ -248,7 +248,7 @@ const enumDari = <T extends string>(xs: readonly T[]) =>
   z.enum(xs as unknown as [T, ...T[]]);
 const skemaFilterSkor = z
   .object({
-    role: enumDari(ROLE_IDS).optional(),
+    role: enumDari(ROLE_IDS_TERSIMPAN).optional(),
     difficulty: enumDari(DIFFICULTY_IDS).optional(),
     length: enumDari(SHIFT_LENGTH_IDS).optional(),
     urut: z.enum(["terbaru", "tertinggi"]).default("terbaru"),

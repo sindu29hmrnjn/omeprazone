@@ -42,7 +42,6 @@ describe("Kahoca selalu ceria", () => {
     const d = getDictionary();
     for (const t of [
       d.gameplay.toastPatientWalkoutKahoca,
-      d.gameplay.toastOrderExpiredKahoca,
       d.lab.toastDiserahkanKahoca1,
     ]) {
       expect(t).not.toMatch(KATA_NEGATIF);

@@ -45,14 +45,14 @@ function buatCallbacksKosong(): RoleControllerCallbacks {
   };
 }
 
-describe("Pasien Kasir datang dari luar gedung lewat pintu Unit VAS", () => {
+describe("Pasien Kasir datang dari luar gedung lewat pintu di dinding selatan Kasir", () => {
   const { gridRows } = CANVAS_BALANCE;
-  const peta = bangunPetaDunia("kasir");
-  const vas = peta.ruang.find((r) => r.role === PINTU_LUAR.role)!;
-  const barisPintu = vas.oy + gridRows - 1;
-  const kolomPintu = new Set(PINTU_LUAR.posisi.map((c) => c + vas.ox));
+  const peta = bangunPetaDunia();
+  const ruangPintu = peta.ruang.find((r) => r.role === PINTU_LUAR.role)!;
+  const barisPintu = ruangPintu.oy + gridRows - 1;
+  const kolomPintu = new Set(PINTU_LUAR.posisi.map((c) => c + ruangPintu.ox));
 
-  /** Tile yang boleh dilewati pasien di luar ruang Kasir: lantai Unit VAS, pintu luar, dan luar gedung. */
+  /** Tile yang boleh dilewati pasien di luar lantai ruang Kasir: pintu luar dan luar gedung. */
   function bolehDilewati(col: number, row: number): boolean {
     if (row > barisPintu) return kolomPintu.has(col);
     if (row === barisPintu && kolomPintu.has(col)) return true;
@@ -69,7 +69,9 @@ describe("Pasien Kasir datang dari luar gedung lewat pintu Unit VAS", () => {
 
   it("rute luar gedung dimulai di luar tembok, lewat pintu luar, dan berakhir di ruang tunggu Kasir", () => {
     const rute = ruteDariLuarGedung(peta, PINTU_LUAR.posisi[0]!, { col: 12, row: 9 });
-    expect(rute.length).toBeGreaterThan(10);
+    // Pintu luar tepat di bawah ruang tunggu: dua tile di luar, ambang pintu, lalu lantai Kasir
+    expect(PINTU_LUAR.role).toBe("kasir");
+    expect(rute.length).toBeGreaterThanOrEqual(4);
     expect(rute[0]!.row).toBeGreaterThan(barisPintu);
     expect(rute.at(-1)).toEqual({ col: 12, row: 9 });
     expect(rute.some((t) => t.row === barisPintu && kolomPintu.has(t.col))).toBe(true);

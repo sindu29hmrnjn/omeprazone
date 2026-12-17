@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GAME_TITLE } from "@/lib/config";
+import { GAME_TITLE, TAMPILKAN_MODE_LAMA } from "@/lib/config";
 import { ROLE_IDS } from "@/lib/game/balance";
+import { hitungLencanaAktif } from "@/lib/game/badges";
 import { hariBerjalan } from "@/lib/game/kampanye";
 import { toggleGameFullscreen } from "@/lib/game/fullscreen";
 import { useGameStore } from "@/lib/store/game-store";
@@ -23,7 +24,6 @@ export function MainMenu() {
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const localBestScores = useGameStore((s) => s.localBestScores);
   const unlockedBadges = useGameStore((s) => s.unlockedBadges);
-  const completedRolesHistory = useGameStore((s) => s.completedRolesHistory);
   const isMuted = useGameStore((s) => s.isMuted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const username = useGameStore((s) => s.username);
@@ -75,20 +75,14 @@ export function MainMenu() {
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="flex items-center gap-1 text-[var(--px-gold)]">
                 <PixelIcon name="trophy" size={16} />
-                <span className="font-pixel-num">{totalBestScore}</span>
-              </span>
-              <span className="text-[var(--px-steel)]">·</span>
-              <span className="flex items-center gap-1 text-[var(--px-mint)]">
-                <PixelIcon name="check" size={16} />
-                <span className="font-pixel-num">
-                  {completedRolesHistory.length}/{ROLE_IDS.length}
-                </span>
+                <span className="font-angka">{totalBestScore}</span>
               </span>
               <span className="text-[var(--px-steel)]">·</span>
               <span className="flex items-center gap-1 text-[var(--px-gold-hi)]">
                 <PixelIcon name="medal" size={16} />
-                <span className="font-pixel-num">
-                  {unlockedBadges.length}/{dict.badges.previewList.length}
+                <span className="font-angka">
+                  {hitungLencanaAktif(unlockedBadges)}/
+                  {dict.badges.previewList.length}
                 </span>
               </span>
             </div>
@@ -116,7 +110,7 @@ export function MainMenu() {
             className="text-xs"
           >
             <PixelIcon name="sound" size={20} />
-            <span className="font-pixel-num hidden sm:inline">
+            <span className="font-angka hidden sm:inline">
               {isMuted ? "OFF" : "ON"}
             </span>
           </PixelButton>
@@ -142,8 +136,9 @@ export function MainMenu() {
           aria-label={pembukaMenuControl.menuUtamaAria}
           className="px-panel-clinical px-masuk-kanan flex w-full max-w-[320px] flex-col gap-2 p-3 text-left"
         >
-          {/* Aksi utama: tamu langsung main (atau masuk akun); akun memilih Lanjutkan Game / Game Baru */}
-          {statusAkun === "masuk" ? (
+          {/* Aksi utama: MULAI MAIN → Atur Permainan (karakter & materi). Pilihan lama
+              Lanjutkan Game / Game Baru (kampanye 7 Hari) hanya tampil bila mode lama dinyalakan. */}
+          {TAMPILKAN_MODE_LAMA && statusAkun === "masuk" ? (
             <PilihanSimpanan onMulai={requestStartPlay} />
           ) : (
             <>
@@ -160,17 +155,19 @@ export function MainMenu() {
                 </span>
                 <PixelIcon name="arrow-right" size={20} />
               </PixelButton>
-              <PixelButton
-                variant="slate"
-                sfxCue="panel_open"
-                align="left"
-                data-ui="tombol-punya-akun"
-                onClick={() => setActiveModal("akun")}
-                className="w-full text-xs sm:text-sm"
-              >
-                <PixelIcon name="lock" size={20} />
-                <span>{dict.menu.sudahPunyaAkun}</span>
-              </PixelButton>
+              {statusAkun !== "masuk" ? (
+                <PixelButton
+                  variant="slate"
+                  sfxCue="panel_open"
+                  align="left"
+                  data-ui="tombol-punya-akun"
+                  onClick={() => setActiveModal("akun")}
+                  className="w-full text-xs sm:text-sm"
+                >
+                  <PixelIcon name="lock" size={20} />
+                  <span>{dict.menu.sudahPunyaAkun}</span>
+                </PixelButton>
+              ) : null}
             </>
           )}
 
@@ -209,8 +206,25 @@ export function MainMenu() {
               <PixelIcon name="book" size={20} />
               <span>{dict.menu.howToPlay}</span>
             </span>
-            <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+            <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
               [H]
+            </span>
+          </PixelButton>
+
+          <PixelButton
+            variant="secondary"
+            sfxCue="panel_open"
+            align="between"
+            data-ui="tombol-buku-saku-menu"
+            onClick={() => setActiveModal("buku_saku")}
+            className="w-full text-xs sm:text-sm"
+          >
+            <span className="flex items-center gap-2">
+              <PixelIcon name="book" size={20} />
+              <span>{dict.materi.bukuSaku.tombolMenu}</span>
+            </span>
+            <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+              [R]
             </span>
           </PixelButton>
 

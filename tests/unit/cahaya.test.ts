@@ -31,7 +31,7 @@ describe("cahaya dinamis", () => {
   });
 
   it("jenis sumber cahaya stasiun", () => {
-    expect(jenisSumberCahaya("computer")).toBe("layar");
+    expect(jenisSumberCahaya("counter1")).toBe("layar");
     expect(jenisSumberCahaya("labRacik")).toBe("lampu");
     expect(jenisSumberCahaya("fridge")).toBe("dingin");
     expect(jenisSumberCahaya("shelf")).toBeNull();

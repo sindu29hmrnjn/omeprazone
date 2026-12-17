@@ -44,25 +44,25 @@ export type PencapaianResepId =
   | "racik_sulit";
 
 export const BAHAN_RACIK = {
-  purified_water: "Purified Water",
-  sucrose: "Sucrose",
-  glucose: "Glucose",
-  sodium_chloride: "Sodium Chloride",
-  potassium_chloride: "Potassium Chloride",
-  sodium_citrate: "Sodium Citrate",
-  sodium_bicarbonate: "Sodium Bicarbonate",
-  calamine: "Calamine",
-  zinc_oxide: "Zinc Oxide",
-  zinc_sulfate: "Zinc Sulfate",
-  glycerin: "Glycerin",
-  propylene_glycol: "Propylene Glycol",
-  white_soft_paraffin: "White Soft Paraffin",
-  liquid_paraffin: "Liquid Paraffin",
-  talc: "Purified Talc",
-  starch: "Maize Starch",
-  calcium_carbonate: "Calcium Carbonate",
-  emulsifying_ointment: "Emulsifying Ointment",
-  emulsifying_wax: "Emulsifying Wax",
+  purified_water: "Air Murni",
+  sucrose: "Sukrosa (Gula)",
+  glucose: "Glukosa",
+  sodium_chloride: "Natrium Klorida (Garam)",
+  potassium_chloride: "Kalium Klorida",
+  sodium_citrate: "Natrium Sitrat",
+  sodium_bicarbonate: "Natrium Bikarbonat",
+  calamine: "Kalamin",
+  zinc_oxide: "Seng Oksida (ZnO)",
+  zinc_sulfate: "Seng Sulfat",
+  glycerin: "Gliserin",
+  propylene_glycol: "Propilen Glikol",
+  white_soft_paraffin: "Vaselin Putih",
+  liquid_paraffin: "Parafin Cair",
+  talc: "Talk Murni",
+  starch: "Pati Jagung",
+  calcium_carbonate: "Kalsium Karbonat",
+  emulsifying_ointment: "Salep Pengemulsi",
+  emulsifying_wax: "Lilin Pengemulsi",
 } as const;
 
 export type BahanId = keyof typeof BAHAN_RACIK;
@@ -101,7 +101,7 @@ const LANGKAH_STANDAR: readonly LangkahRacikId[] = [
 export const RESEP: readonly Resep[] = [
   {
     id: "simple_syrup",
-    nama: "Simple Syrup",
+    nama: "Sirup Gula Sederhana",
     bentuk: "syrup",
     bahan: [
       { id: "sucrose", target: 6, toleransi: 0.5 },
@@ -115,7 +115,7 @@ export const RESEP: readonly Resep[] = [
   },
   {
     id: "normal_saline",
-    nama: "Normal Saline (Practice Rinse)",
+    nama: "Larutan Garam Fisiologis (Latihan Bilas)",
     bentuk: "solution",
     bahan: [
       { id: "purified_water", target: 8, toleransi: 0.5 },
@@ -129,7 +129,7 @@ export const RESEP: readonly Resep[] = [
   },
   {
     id: "glycerin_emollient",
-    nama: "Glycerin Emollient",
+    nama: "Pelembap Gliserin",
     bentuk: "ointment",
     bahan: [
       { id: "white_soft_paraffin", target: 4, toleransi: 0.5 },
@@ -144,7 +144,7 @@ export const RESEP: readonly Resep[] = [
   },
   {
     id: "calamine_lotion",
-    nama: "Calamine Lotion",
+    nama: "Losion Kalamin (Bedak Kocok)",
     bentuk: "lotion",
     bahan: [
       { id: "calamine", target: 3, toleransi: 0.5 },
@@ -160,7 +160,7 @@ export const RESEP: readonly Resep[] = [
   },
   {
     id: "zinc_oxide_ointment",
-    nama: "Zinc Oxide Ointment",
+    nama: "Salep Seng Oksida",
     bentuk: "ointment",
     bahan: [
       { id: "zinc_oxide", target: 2, toleransi: 0.5 },
@@ -174,7 +174,7 @@ export const RESEP: readonly Resep[] = [
   },
   {
     id: "oral_rehydration_salts",
-    nama: "Oral Rehydration Salts",
+    nama: "Oralit (Garam Rehidrasi)",
     bentuk: "powder",
     bahan: [
       { id: "glucose", target: 4, toleransi: 0.5 },
@@ -190,7 +190,7 @@ export const RESEP: readonly Resep[] = [
   },
   {
     id: "talc_dusting_powder",
-    nama: "Talc Dusting Powder",
+    nama: "Bedak Tabur Talk",
     bentuk: "powder",
     bahan: [
       { id: "talc", target: 6, toleransi: 0.5 },
@@ -205,7 +205,7 @@ export const RESEP: readonly Resep[] = [
   },
   {
     id: "aqueous_cream",
-    nama: "Aqueous Cream",
+    nama: "Krim Dasar Berair",
     bentuk: "cream",
     bahan: [
       { id: "emulsifying_ointment", target: 3, toleransi: 0.5 },
