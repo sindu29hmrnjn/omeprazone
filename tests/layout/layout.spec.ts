@@ -91,7 +91,12 @@ async function periksa(page: Page, layar: string, mobile: boolean): Promise<Masa
 
     // Kotak yang benar-benar terlihat: dipotong oleh setiap kontainer gulir/overflow di atasnya
     // (kartu yang sebagian tergulir ke balik bilah judul tidak dihitung menumpuk bilah judul).
+    // Disimpan per elemen: dipakai di setiap pasangan tombol, dan getComputedStyle untuk tiap
+    // leluhur mahal di halaman yang tombolnya banyak (Buku Saku).
+    const cacheKotak = new Map<Element, { left: number; top: number; right: number; bottom: number }>();
     const kotakTerlihat = (el: Element) => {
+      const ada = cacheKotak.get(el);
+      if (ada) return ada;
       const r = el.getBoundingClientRect();
       let left = r.left, top = r.top, right = r.right, bottom = r.bottom;
       for (let n = el.parentElement; n; n = n.parentElement) {
@@ -102,7 +107,9 @@ async function periksa(page: Page, layar: string, mobile: boolean): Promise<Masa
           right = Math.min(right, k.right); bottom = Math.min(bottom, k.bottom);
         }
       }
-      return { left, top, right, bottom };
+      const kotak = { left, top, right, bottom };
+      cacheKotak.set(el, kotak);
+      return kotak;
     };
 
     // (1a) elemen interaktif tidak tertutup elemen lain (hit-test di titik tengah)
@@ -199,6 +206,7 @@ test("layar memuat game bila /main dibuka langsung", async ({ page, isMobile }) 
 });
 
 test("papan peringkat, pengaturan, buku cara main, atur permainan, materi, buku saku", async ({ page, isMobile }) => {
+  test.setTimeout(150_000); // 11 layar diperiksa dalam satu tes
   await bukaMenu(page);
   await page.getByRole("button", { name: /Papan Peringkat/i }).first().click();
   laporkan("papan-peringkat", await periksa(page, "03-papan-peringkat", isMobile));
