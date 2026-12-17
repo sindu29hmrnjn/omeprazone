@@ -323,7 +323,7 @@ export function PixelVolumeControl({
         aria-label={decreaseLabel}
         disabled={clamped <= 0}
         onClick={() => commit(clamped - 10)}
-        className="font-pixel-num px-2 text-sm"
+        className="font-angka px-2 text-sm"
       >
         <span>-</span>
       </PixelButton>
@@ -362,7 +362,7 @@ export function PixelVolumeControl({
         aria-label={increaseLabel}
         disabled={clamped >= 100}
         onClick={() => commit(clamped + 10)}
-        className="font-pixel-num px-2 text-sm"
+        className="font-angka px-2 text-sm"
       >
         <span>+</span>
       </PixelButton>

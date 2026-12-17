@@ -334,7 +334,7 @@ export function GameplayModals({
                 className="shrink-0 border-b-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-3 py-1 text-left text-[var(--px-ink)]"
               >
                 <div className="flex items-center gap-1 text-xs font-bold">
-                  <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-gold)] px-1 py-1 text-xs">
+                  <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-gold)] px-1 py-1 text-xs">
                     {formatTeks(dict.tutorial.langkahLabel, {
                       n: tutorial.bagian,
                       total: tutorial.totalBagian,
@@ -361,7 +361,7 @@ export function GameplayModals({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
+                    <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
                       {modal.ticketCode}
                     </span>
                     <PixelButton
@@ -498,7 +498,7 @@ export function GameplayModals({
                       </div>
                       <div className="text-xs font-bold text-[var(--px-sterile)]">
                         {modal.requesterLabel} ·{" "}
-                        <span className="font-pixel-num text-[var(--px-gold)]">
+                        <span className="font-angka text-[var(--px-gold)]">
                           {modal.ticketCode}
                         </span>
                       </div>
@@ -562,12 +562,12 @@ export function GameplayModals({
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block text-xs font-bold leading-snug text-[var(--px-ink)]">
-                            <span className="font-pixel-num mr-1 text-xs text-[var(--px-slate)]">
+                            <span className="font-angka mr-1 text-xs text-[var(--px-slate)]">
                               [{idx + 1}]
                             </span>
                             {opt.drug.nameWithStrength}
                           </span>
-                          <span className="block truncate text-xs font-bold text-[var(--px-slate)]">
+                          <span className="block text-xs leading-snug font-bold text-[var(--px-slate)]">
                             {opt.drug.therapeuticClass}
                           </span>
                         </span>
@@ -588,7 +588,7 @@ export function GameplayModals({
                       {dict.gameplay.counselingModalBadge} · {modal.patientName}
                     </span>
                   </div>
-                  <span className="font-pixel-num border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
+                  <span className="font-angka border-2 border-[var(--px-ink)] bg-[var(--px-gold)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]">
                     {formatTeks(dict.gameplay.counselingTimerLabel, {
                       seconds: modal.remainingSeconds,
                     })}
@@ -637,7 +637,7 @@ export function GameplayModals({
                         }
                         className="w-full text-xs sm:text-sm"
                       >
-                        <span className="font-pixel-num shrink-0 border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+                        <span className="font-angka shrink-0 border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
                           {idx + 1}·{String.fromCharCode(65 + idx)}
                         </span>
                         <span className="leading-snug">{opt.text}</span>

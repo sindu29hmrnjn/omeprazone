@@ -1,17 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Pixelify_Sans, Silkscreen } from "next/font/google";
+import { Silkscreen } from "next/font/google";
 import { GAME_TITLE } from "@/lib/config";
 import "./globals.css";
 
-// Font teks isi/HUD: Pixelify Sans (OFL) — satu berkas variabel, subset latin, dipreload.
-const pixelifySans = Pixelify_Sans({
-  subsets: ["latin"],
-  variable: "--font-pixel-ui",
-  display: "swap",
-  preload: true,
-});
-
-// Font judul pendek saja: Silkscreen (OFL) — tidak dipreload.
+// Teks isi, tombol, angka, dan tulisan kanvas memakai huruf bawaan sistem (--font-teks di
+// globals.css) supaya mudah dibaca. Huruf piksel hanya untuk judul besar:
+// Silkscreen (OFL) — tidak dipreload.
 const silkscreen = Silkscreen({
   subsets: ["latin"],
   weight: ["400"],
@@ -56,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${pixelifySans.variable} ${silkscreen.variable}`}
+      className={silkscreen.variable}
     >
       <body>{children}</body>
     </html>

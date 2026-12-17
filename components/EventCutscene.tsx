@@ -135,7 +135,7 @@ export function EventCutscene({
         ) : !isOnboarding ? (
           <div className="flex w-56 shrink-0 items-center gap-2">
             <span
-              className={`font-pixel-num shrink-0 text-xs font-bold ${urgent ? "text-[var(--px-red-hi)]" : "text-[var(--px-paper)]"}`}
+              className={`font-angka shrink-0 text-xs font-bold ${urgent ? "text-[var(--px-red-hi)]" : "text-[var(--px-paper)]"}`}
             >
               {formatTeks(dict.gameplay.eventModalTimer, {
                 seconds: modal.remainingSeconds,
@@ -201,7 +201,7 @@ export function EventCutscene({
                 onClick={() => onChoose(ch.id)}
                 className="min-h-11 w-full text-xs sm:text-sm"
               >
-                <span className="font-pixel-num shrink-0 border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+                <span className="font-angka shrink-0 border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
                   {idx + 1}
                 </span>
                 <span className="leading-snug">{ch.label}</span>

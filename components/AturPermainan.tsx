@@ -215,7 +215,7 @@ function KartuMateri({
       <span className="flex w-full items-start gap-2 py-0.5">
         <span
           aria-hidden="true"
-          className="font-pixel-num flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[var(--px-ink)] bg-[var(--px-slate)] text-base font-bold text-[var(--px-paper)]"
+          className="font-angka flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[var(--px-ink)] bg-[var(--px-slate)] text-base font-bold text-[var(--px-paper)]"
         >
           {materi.nomor}
         </span>

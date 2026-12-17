@@ -1,9 +1,9 @@
 /**
- * Font teks kanvas = font UI yang sama (Pixelify Sans dari next/font).
- * Nama keluarga dibaca sekali dari variabel CSS `--font-pixel-ui`, lalu `document.fonts.load()`
+ * Font teks kanvas = huruf biasa yang sama dengan teks isi (bawaan sistem, mudah dibaca).
+ * Nama keluarga dibaca sekali dari variabel CSS `--font-teks`, lalu `document.fonts.load()`
  * ditunggu sebelum teks kanvas digambar (tanpa getComputedStyle per frame).
  */
-let keluarga = "monospace";
+let keluarga = "sans-serif";
 let siap = false;
 let janji: Promise<void> | null = null;
 
@@ -19,9 +19,9 @@ export function siapkanFontKanvas(): Promise<void> {
   if (janji) return janji;
   if (typeof document === "undefined") return Promise.resolve();
   const varCss = getComputedStyle(document.documentElement)
-    .getPropertyValue("--font-pixel-ui")
+    .getPropertyValue("--font-teks")
     .trim();
-  const fam = varCss || getComputedStyle(document.body).fontFamily || "monospace";
+  const fam = varCss || getComputedStyle(document.body).fontFamily || "sans-serif";
   janji = (async () => {
     try {
       if (document.fonts?.load) {
@@ -33,7 +33,7 @@ export function siapkanFontKanvas(): Promise<void> {
     } catch {
       // gagal → tetap pakai fallback
     }
-    keluarga = `${fam}, monospace`;
+    keluarga = `${fam}, sans-serif`;
     siap = true;
   })();
   return janji;

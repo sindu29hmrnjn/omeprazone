@@ -294,7 +294,7 @@ export function PonselGame(props: PonselGameProps) {
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[0.9rem] border-2 border-[var(--px-ink)] bg-gradient-to-b from-[var(--px-latar-atas)] to-[var(--px-sterile)] text-[var(--px-ink)]">
           {/* Baris status */}
           <div className="flex shrink-0 items-center justify-between bg-[var(--px-ink)] px-3 py-1 text-[11px] font-bold text-[var(--px-paper)]">
-            <span className="font-pixel-num">{formatJam(hud.clockMinutes)}</span>
+            <span className="font-angka">{formatJam(hud.clockMinutes)}</span>
             <span>{cuaca}</span>
             <span className="flex items-end gap-1" aria-label={t.sinyal}>
               {[3, 5, 7, 9].map((h) => (

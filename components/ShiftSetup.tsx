@@ -213,12 +213,12 @@ export function ShiftSetup() {
                       : "bg-[var(--px-slate)] text-[var(--px-paper)]"
                 }`}
               >
-                <span className="font-pixel-num">{i + 1}</span>
+                <span className="font-angka">{i + 1}</span>
                 <span className="max-sm:hidden">{nama}</span>
               </li>
             ))}
           </ol>
-          <span className="font-pixel-num text-xs font-bold text-[var(--px-ink)]">08:00–17:00</span>
+          <span className="font-angka text-xs font-bold text-[var(--px-ink)]">08:00–17:00</span>
         </header>
 
         {langkah === 0 ? (
@@ -387,7 +387,7 @@ export function ShiftSetup() {
                       >
                         <span className="flex flex-col items-start leading-tight">
                           <span>{info.name}</span>
-                          <span className="font-pixel-num text-xs text-[var(--px-wood)]">
+                          <span className="font-angka text-xs text-[var(--px-wood)]">
                             ×{mult}
                           </span>
                         </span>
@@ -423,7 +423,7 @@ export function ShiftSetup() {
                       >
                         <span className="flex flex-col items-start leading-tight">
                           <span>{info.name}</span>
-                          <span className="font-pixel-num text-xs text-[var(--px-slate)]">
+                          <span className="font-angka text-xs text-[var(--px-slate)]">
                             ~{estMin}m
                           </span>
                         </span>
@@ -448,13 +448,13 @@ export function ShiftSetup() {
               </span>
               <span className="flex items-center justify-between gap-1">
                 <span className="text-[var(--px-sterile-shad)]">{ds.difficultyLabel}:</span>
-                <span className="font-pixel-num font-bold text-[var(--px-gold)]">
+                <span className="font-angka font-bold text-[var(--px-gold)]">
                   {dict.difficulties[tingkatShift].name} (×{activeMult})
                 </span>
               </span>
               <span className="flex items-center justify-between gap-1">
                 <span className="text-[var(--px-sterile-shad)]">{ds.ringkasanEstimasi}:</span>
-                <span className="font-pixel-num font-bold text-[var(--px-paper)]">
+                <span className="font-angka font-bold text-[var(--px-paper)]">
                   {modeKampanye && hariKini
                     ? formatTeks(k.hariDari, { n: hariKini })
                     : formatTeks(ds.estimatedRealTime, { minutes: activeEstMin })}
@@ -713,7 +713,7 @@ export function LayarBersiap({
           <ol className="space-y-1 text-sm text-[var(--px-ink)]">
             {tugas.map((t, i) => (
               <li key={t} className="flex items-start gap-2">
-                <span className="font-pixel-num shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] px-1 text-xs font-bold">
+                <span className="font-angka shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-mint)] px-1 text-xs font-bold">
                   {i + 1}
                 </span>
                 <span>{t}</span>
@@ -725,7 +725,7 @@ export function LayarBersiap({
           <PixelSegmentedBar value={progres} max={100} segments={20} fillHex="var(--px-mint)" hiHex="var(--px-mint-hi)" heightPx={12} />
           <div className="mt-1 flex justify-between text-xs font-bold text-[var(--px-paper)]">
             <span>{siap ? teks.bersiapSiap : teks.bersiapMemuat}</span>
-            <span className="font-pixel-num">{progres}%</span>
+            <span className="font-angka">{progres}%</span>
           </div>
         </div>
       </m.div>

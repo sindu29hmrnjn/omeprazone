@@ -150,27 +150,23 @@ textarea {
   }
 }
 
-.font-pixel-ui {
-  font-family: var(--font-pixel-ui), monospace;
-}
-
-/* Angka memakai font isi yang sama (lebih terbaca) dengan digit sejajar */
-.font-pixel-num {
-  font-family: var(--font-pixel-ui), monospace;
+/* Angka (jam, stat, skor): huruf biasa yang sama dengan teks isi, digit sejajar */
+.font-angka {
+  font-family: var(--font-teks);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
 }
 
-/* Huruf biasa (bukan piksel) untuk kotak tanda peringatan P: angka 2, 5, 8 tidak tertukar */
+/* Huruf biasa untuk kotak tanda peringatan P: angka 2, 5, 8 tidak tertukar */
 .font-huruf-biasa {
-  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--font-teks);
   font-variant-numeric: lining-nums;
   letter-spacing: 0;
 }
 
-/* Silkscreen hanya untuk judul pendek */
+/* Huruf piksel (Silkscreen) hanya untuk judul besar: logo menu, layar muat, Atur Permainan.
+   Semua teks lain memakai --font-teks supaya mudah dibaca. */
 .font-judul {
-  font-family: var(--font-pixel-judul), var(--font-pixel-ui), monospace;
+  font-family: var(--font-pixel-judul), var(--font-teks);
   letter-spacing: 0.04em;
 }
 
@@ -319,7 +315,7 @@ body {
     background-color: var(--px-white);
     box-shadow: inset 3px 3px 0 var(--px-sterile-shad);
     color: var(--px-ink);
-    font-family: var(--font-pixel-ui), monospace;
+    font-family: var(--font-teks);
     font-weight: 700;
     outline: none;
     box-sizing: border-box;
@@ -352,7 +348,7 @@ body {
       inset -3px -3px 0 var(--btn-shad),
       inset 3px 3px 0 var(--btn-hi),
       3px 3px 0 var(--px-ink);
-    font-family: var(--font-pixel-ui), monospace;
+    font-family: var(--font-teks);
     font-weight: 700;
     line-height: 1.2;
     color: var(--px-ink);

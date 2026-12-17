@@ -75,12 +75,12 @@ export function MainMenu() {
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="flex items-center gap-1 text-[var(--px-gold)]">
                 <PixelIcon name="trophy" size={16} />
-                <span className="font-pixel-num">{totalBestScore}</span>
+                <span className="font-angka">{totalBestScore}</span>
               </span>
               <span className="text-[var(--px-steel)]">·</span>
               <span className="flex items-center gap-1 text-[var(--px-gold-hi)]">
                 <PixelIcon name="medal" size={16} />
-                <span className="font-pixel-num">
+                <span className="font-angka">
                   {hitungLencanaAktif(unlockedBadges)}/
                   {dict.badges.previewList.length}
                 </span>
@@ -110,7 +110,7 @@ export function MainMenu() {
             className="text-xs"
           >
             <PixelIcon name="sound" size={20} />
-            <span className="font-pixel-num hidden sm:inline">
+            <span className="font-angka hidden sm:inline">
               {isMuted ? "OFF" : "ON"}
             </span>
           </PixelButton>
@@ -206,7 +206,7 @@ export function MainMenu() {
               <PixelIcon name="book" size={20} />
               <span>{dict.menu.howToPlay}</span>
             </span>
-            <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+            <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
               [H]
             </span>
           </PixelButton>
@@ -223,7 +223,7 @@ export function MainMenu() {
               <PixelIcon name="book" size={20} />
               <span>{dict.materi.bukuSaku.tombolMenu}</span>
             </span>
-            <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
+            <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-slate)] px-1 py-1 text-xs font-bold text-[var(--px-paper)]">
               [R]
             </span>
           </PixelButton>

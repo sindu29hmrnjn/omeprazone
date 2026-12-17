@@ -366,7 +366,7 @@ export function HpModal({
                                   <PixelIcon name="arrow-right" size={16} />
                                 ) : null}
                                 <span className="inline-flex items-center gap-1 border border-[var(--px-ink)] bg-white px-1 py-1 text-xs font-bold text-[var(--px-ink)]">
-                                  <span className="font-pixel-num bg-[var(--px-ink)] px-1 text-xs text-[var(--px-gold-hi)]">
+                                  <span className="font-angka bg-[var(--px-ink)] px-1 text-xs text-[var(--px-gold-hi)]">
                                     #{idx + 1}
                                   </span>
                                   <PixelIcon
@@ -374,7 +374,7 @@ export function HpModal({
                                     size={16}
                                   />
                                   <span>{namaBahan(b.id)}</span>
-                                  <span className="font-pixel-num border-l border-[var(--px-sterile-shad)] pl-1 text-[#4E3A6E]">
+                                  <span className="font-angka border-l border-[var(--px-sterile-shad)] pl-1 text-[#4E3A6E]">
                                     {b.target}
                                   </span>
                                 </span>

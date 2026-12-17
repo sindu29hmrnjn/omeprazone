@@ -116,7 +116,7 @@ export function LoadingScreen() {
             className="text-xs"
           >
             <PixelIcon name="sound" size={20} />
-            <span className="font-pixel-num hidden sm:inline">
+            <span className="font-angka hidden sm:inline">
               {isMuted ? "OFF" : "ON"}
             </span>
           </PixelButton>
@@ -159,7 +159,7 @@ export function LoadingScreen() {
               <span className="text-xs font-bold tracking-wider text-[var(--px-gold-hi)]">
                 {pembukaMenuControl.susiName} · {pembukaLoading.tipsLabel}
               </span>
-              <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-ink-dark)] px-1 py-1 text-xs font-bold text-[var(--px-mint-hi)]">
+              <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-ink-dark)] px-1 py-1 text-xs font-bold text-[var(--px-mint-hi)]">
                 {tipIndex + 1}/{pembukaLoading.tips.length}
               </span>
             </div>
@@ -194,7 +194,7 @@ export function LoadingScreen() {
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-bold text-[var(--px-mint-hi)]">
                 <span>{statusText}</span>
-                <span className="font-pixel-num text-[var(--px-gold)]">
+                <span className="font-angka text-[var(--px-gold)]">
                   {loadProgress}%
                 </span>
               </div>

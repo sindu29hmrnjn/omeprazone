@@ -418,7 +418,7 @@ export function LabRacikModal({
               {progresTahap ? (
                 <span
                   data-ui="progres-tahap"
-                  className="font-pixel-num shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]"
+                  className="font-angka shrink-0 border-2 border-[var(--px-ink)] bg-[var(--px-gold-hi)] px-2 py-1 text-xs font-bold text-[var(--px-ink)]"
                 >
                   {progresTahap}
                 </span>
@@ -484,7 +484,7 @@ export function LabRacikModal({
                     </span>
                     <span
                       data-ui="takaran-terkini"
-                      className="font-pixel-num text-base font-bold text-[var(--px-slate)]"
+                      className="font-angka text-base font-bold text-[var(--px-slate)]"
                     >
                       {formatTeks(t.takaranTerkini, {
                         nilai: nilaiSekarang,
@@ -612,7 +612,7 @@ export function LabRacikModal({
                       })}
                     </span>
                   </p>
-                  <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-paper)] px-2 py-1 text-xs font-bold">
+                  <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-paper)] px-2 py-1 text-xs font-bold">
                     {Math.round(state.homogen * 100)}% / 100%
                   </span>
                 </div>
@@ -867,13 +867,13 @@ function TahapAmbil({
                 }
                 size={16}
               />
-              <span className="font-pixel-num text-xs">{i + 1}.</span>
+              <span className="font-angka text-xs">{i + 1}.</span>
               <span className="min-w-0 flex-1 text-xs leading-tight [overflow-wrap:anywhere]">
                 {namaBahan(bahan)}
               </span>
               {dibutuhkan && !sudah ? (
                 <span
-                  className={`font-pixel-num shrink-0 border border-[var(--px-ink)] px-1 text-xs font-bold ${
+                  className={`font-angka shrink-0 border border-[var(--px-ink)] px-1 text-xs font-bold ${
                     giliranSekarang
                       ? "px-sorot bg-[var(--px-gold-hi)] text-[var(--px-ink)]"
                       : "bg-[var(--px-sterile)] text-[var(--px-ink)]"

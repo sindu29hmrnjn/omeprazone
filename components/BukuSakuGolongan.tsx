@@ -264,7 +264,7 @@ function HalamanSumber({ teks: t }: { teks: TeksBukuSaku }) {
       <ol className="flex flex-col gap-1.5">
         {DAFTAR_SUMBER.map((s) => (
           <li key={s.nomor} className="flex gap-2 text-sm leading-snug">
-            <span className="font-pixel-num shrink-0 font-bold">{s.nomor}.</span>
+            <span className="font-angka shrink-0 font-bold">{s.nomor}.</span>
             <span className="min-w-0">
               {s.kutipan}{" "}
               <a

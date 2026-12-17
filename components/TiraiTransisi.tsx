@@ -21,7 +21,7 @@ export function TiraiTransisi() {
       aria-live="polite"
       data-testid="tirai-transisi"
     >
-      <div className="px-panel-clinical px-tirai-kartu font-pixel-ui">
+      <div className="px-panel-clinical px-tirai-kartu">
         <p className="text-base font-bold">{judul}</p>
         <p className="mt-1 text-xs opacity-80">{pembukaTransisi.menyiapkanShift}</p>
       </div>

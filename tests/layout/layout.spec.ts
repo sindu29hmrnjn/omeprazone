@@ -227,6 +227,14 @@ test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) 
   expect(terbuka).toBe(true);
   const kind = await page.evaluate(() => (window as unknown as { __omz: { modal: () => { kind: string } } }).__omz.modal().kind);
   if (kind !== "none") laporkan(`modal-${kind}`, await periksa(page, `08-modal-${kind}`, isMobile));
+  // Rak obat (Medication Picking): 9 tombol obat dengan nama dan golongan obat lengkap
+  if (kind === "prescription") {
+    type OmzRak = { __omz: { modalAction: (a: unknown) => void; stasiun: (id: string) => boolean; modal: () => { kind: string } } };
+    await page.evaluate(() => (window as unknown as OmzRak).__omz.modalAction({ type: "accept_rx" }));
+    await page.evaluate(() => (window as unknown as OmzRak).__omz.stasiun("shelf"));
+    const kindRak = await page.evaluate(() => (window as unknown as OmzRak).__omz.modal().kind);
+    if (kindRak === "shelf") laporkan("modal-rak-obat", await periksa(page, "08b-modal-rak-obat", isMobile));
+  }
   await page.evaluate(() => (window as unknown as { __omz: { modalAction: (a: unknown) => void } }).__omz.modalAction({ type: "close_modal" }));
 
   await page.evaluate(() => (window as unknown as { __omz: { paksaEvent: (t?: boolean) => void } }).__omz.paksaEvent(false));

@@ -230,7 +230,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
                     key={r.keys}
                     className="px-inset flex items-center justify-between gap-2 px-2 py-1 text-xs"
                   >
-                    <span className="font-pixel-num border border-[var(--px-ink)] bg-[var(--px-sterile)] px-1 py-1 font-bold">
+                    <span className="font-angka border border-[var(--px-ink)] bg-[var(--px-sterile)] px-1 py-1 font-bold">
                       {r.keys}
                     </span>
                     <span className="font-bold text-[var(--px-ink-muted)]">
