@@ -348,6 +348,7 @@ export function GameHud({
             variant="primary"
             sfxCue={hud.paused ? "confirm" : "panel_open"}
             onClick={onTogglePause}
+            data-ui="tombol-jeda"
             aria-label={hud.paused ? dict.hud.resume : dict.hud.pause}
             title={hud.paused ? dict.hud.resume : dict.hud.pause}
             className="text-xs"
@@ -561,6 +562,7 @@ export function GameHud({
                     sfxCue="click"
                     align="left"
                     onClick={onChangeSetup}
+                    data-ui="tombol-ganti-materi-jeda"
                     className="w-full text-xs"
                   >
                     <PixelIcon name="gear" size={16} />

@@ -14,6 +14,7 @@ import {
   PONSEL_BALANCE,
   SHIFT_CLOCK_BALANCE,
 } from "@/lib/game/balance";
+import { TAMPILKAN_MODE_LAMA } from "@/lib/config";
 import { aturanHari, hariBerjalan, type NomorHari, totalBintang, totalSkor } from "@/lib/game/kampanye";
 import { playUiSfx } from "@/lib/game/audio";
 import { ambilTeks, formatTeks } from "@/lib/teks";
@@ -245,8 +246,8 @@ export function PonselGame(props: PonselGameProps) {
     "catatan",
     "resep",
     ...(hud.adaLabRacik ? (["bukuResep"] as const) : []),
-    "agenda",
-    "simpan",
+    // Agenda 7 Hari & Simpan hanya untuk mode kampanye, yang disembunyikan bersama mode lama
+    ...(TAMPILKAN_MODE_LAMA ? (["agenda", "simpan"] as const) : []),
     "peringkat",
     "panduan",
     "tutorial",

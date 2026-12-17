@@ -199,7 +199,7 @@ export const idDictionary = {
       "Otomatis dijeda saat berpindah tab atau menekan tombol Jeda (Esc / P).",
     returnToMenu: "Keluar ke Menu",
     restartShift: "Ulangi Shift",
-    changeRoleButton: "Ganti Pengaturan Shift",
+    changeRoleButton: "Ganti Materi",
     openHowToPlayButton: "Buku Cara Main (H)",
     openSettingsButton: "Pengaturan (Suara & Petunjuk)",
     interactKeyBadge: "[E]",
@@ -398,7 +398,7 @@ export const idDictionary = {
       "Skor berhasil tercatat di Papan Peringkat Lokal perangkat ini!",
     viewLeaderboardBtn: "Lihat Papan Peringkat",
     playAgainBtn: "Main Shift Lagi",
-    changeUnitBtn: "Ganti Kesulitan",
+    changeUnitBtn: "Ganti Materi",
     backToMenuBtn: "Menu Utama",
   },
   howToPlay: {
