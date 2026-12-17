@@ -18,7 +18,7 @@ export const VARIAN_EVENT_KAHOCA: Readonly<Record<string, VarianTeksEvent>> = {
       "Kahoca melongok ke loket sambil tersenyum lebar: \"Halo! Aku penasaran, giliranku kira-kira masih berapa lama ya? Seru juga lihat apotek seramai ini!\"",
     choices: {
       calm_empathy: {
-        label: "Sapa Kahoca dengan ramah & jelaskan estimasi dispensing",
+        label: "Sapa Kahoca dengan ramah & jelaskan perkiraan waktu tunggu obat",
         outcomeToast: "Kahoca mengangguk senang mendengar penjelasanmu.",
       },
       call_colleague: {
@@ -46,7 +46,7 @@ export const VARIAN_EVENT_KAHOCA: Readonly<Record<string, VarianTeksEvent>> = {
   incomplete_rx_signature: {
     title: "Kahoca Bertanya soal Resepnya",
     description:
-      "Kahoca menyodorkan lembar Prescription (Rx) sambil bertanya riang: \"Aku penasaran, kenapa kolom paraf dokter dan berat badannya masih kosong ya?\"",
+      "Kahoca menyodorkan lembar resep sambil bertanya riang: \"Aku penasaran, kenapa kolom paraf dokter dan berat badannya masih kosong ya?\"",
     choices: {
       intervene_doctor: {
         outcomeToast: "Dokter melengkapi data, Kahoca senang belajar hal baru darimu!",

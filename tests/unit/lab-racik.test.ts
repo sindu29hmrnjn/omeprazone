@@ -63,7 +63,7 @@ const kontekNetral: KonteksShiftResep = {
 };
 
 describe("recipes.ts (data resep)", () => {
-  it("minimal 8 resep, id unik, nama sediaan bahasa Inggris, bahan valid", () => {
+  it("minimal 8 resep, id unik, nama sediaan bahasa Indonesia, bahan valid", () => {
     expect(RESEP.length).toBeGreaterThanOrEqual(8);
     expect(new Set(RESEP_IDS).size).toBe(RESEP.length);
     for (const r of RESEP) {

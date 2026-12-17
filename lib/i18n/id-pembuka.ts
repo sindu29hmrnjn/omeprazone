@@ -19,12 +19,12 @@ export const pembukaLoading = {
   nextTipButton: "Tip Berikutnya",
   castStripLabel: "Tim Klinis & Pasien Hari Ini",
   stageReadyTag: "INSTALASI SIAP · 08:00",
-  tipsLabel: "Tips Farmasi Klinis",
+  tipsLabel: "Tips Farmasi",
   tips: [
-    "Waspadai obat LASA (Look-Alike Sound-Alike) seperti Amlodipine 5mg vs Amiloride 5mg atau Losec vs Lasix sebelum dispensing.",
-    "Terapkan prinsip FEFO (First Expired, First Out) pada drug storage: keluarkan batch terdekat yang masih valid, jangan pernah serahkan expired drug.",
-    "Sediaan Cold Chain seperti Insulin Glargine wajib disimpan pada suhu 2–8°C dan tidak boleh dikirim melalui paket reguler.",
-    "Saat counseling pasien pengguna Budesonide MDI (corticosteroid inhaler), ingatkan kumur air bersih setelah inhalasi untuk mencegah oral candidiasis.",
+    "Waspadai obat LASA, yaitu obat yang nama atau kemasannya mirip, seperti Amlodipine 5mg dan Amiloride 5mg atau Losec dan Lasix, sebelum menyerahkan obat.",
+    "Terapkan prinsip FEFO (yang kedaluwarsa duluan, keluar duluan) di gudang obat: keluarkan obat dengan tanggal kedaluwarsa terdekat yang masih berlaku, dan jangan pernah menyerahkan obat kedaluwarsa.",
+    "Obat yang harus disimpan dingin, seperti Insulin Glargine, wajib disimpan pada suhu 2–8°C dan tidak boleh dikirim lewat paket biasa.",
+    "Saat konseling pasien pengguna inhaler Budesonide (obat hirup kortikosteroid), ingatkan untuk berkumur dengan air bersih setelah menghirup obat agar tidak timbul sariawan jamur di mulut (kandidiasis oral).",
   ],
 } as const;
 
@@ -36,7 +36,7 @@ export const pembukaMenuControl = {
 } as const;
 
 export const pembukaRoleDefaultTasks = {
-  kasir: "Menunggu pasien Outpatient berikutnya tiba di loket...",
+  kasir: "Menunggu pasien rawat jalan berikutnya tiba di loket...",
 } as const;
 
 export function formatPembuka(

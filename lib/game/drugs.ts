@@ -33,14 +33,14 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "amlodipine_5",
     nameWithStrength: "Amlodipine 5mg Tablet",
-    therapeuticClass: "Calcium Channel Blocker",
+    therapeuticClass: "Obat Tekanan Darah (Penghambat Kanal Kalsium)",
     boxColorIndex: 0,
     boxBandHex: "#3A5BA0",
     lookAlikeTrapId: "amiloride_5",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD (once daily) rutin setiap pagi",
+      id: "1 tablet 1x sehari, rutin setiap pagi",
       en: "1 tablet OD (once daily) every morning",
     },
     question: {
@@ -48,12 +48,12 @@ export const DRUGS: readonly DrugEntry[] = [
       en: "Once blood pressure improves, how should Amlodipine 5mg be taken?",
     },
     correctAnswer: {
-      id: "Tetap diminum rutin setiap hari untuk menjaga kontrol blood pressure, waspadai ankle edema ringan",
+      id: "Tetap diminum rutin setiap hari untuk menjaga kontrol tekanan darah, waspadai bengkak ringan di pergelangan kaki",
       en: "Continue taking it daily to maintain blood pressure control and note any mild ankle swelling",
     },
     wrongAnswers: {
       id: [
-        "Diminum hanya saat tengkuk terasa tegang (PRN)",
+        "Diminum hanya saat tengkuk terasa tegang (hanya bila perlu)",
         "Harus dikunyah bersama susu panas sebelum tidur",
       ],
       en: [
@@ -65,28 +65,28 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "amiloride_5",
     nameWithStrength: "Amiloride 5mg Tablet",
-    therapeuticClass: "Potassium-Sparing Diuretic",
+    therapeuticClass: "Pelancar Kencing Hemat Kalium (Diuretik)",
     boxColorIndex: 0,
     boxBandHex: "#3A5BA0",
     lookAlikeTrapId: "amlodipine_5",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD pagi hari sesudah makan (hindari malam hari)",
+      id: "1 tablet 1x sehari pagi hari sesudah makan (hindari malam hari)",
       en: "1 tablet OD in the morning after food (avoid late evening)",
     },
     question: {
-      id: "Mengapa diuretic Amiloride 5mg disarankan diminum pada pagi hari?",
+      id: "Mengapa obat pelancar kencing (diuretik) Amiloride 5mg disarankan diminum pada pagi hari?",
       en: "Why is the diuretic Amiloride 5mg best taken in the morning?",
     },
     correctAnswer: {
-      id: "Agar efek peningkatan buang air kecil tidak mengganggu tidur malam, serta hindari suplemen high-potassium tanpa saran dokter",
+      id: "Agar efek peningkatan buang air kecil tidak mengganggu tidur malam, serta hindari suplemen tinggi kalium tanpa saran dokter",
       en: "So increased urination does not disrupt sleep, and avoid extra potassium supplements unless advised",
     },
     wrongAnswers: {
       id: [
         "Karena obat tidak bekerja sama sekali jika terkena cahaya lampu malam",
-        "Supaya pasien wajib minum suplemen potassium dosis tinggi bersamaan",
+        "Supaya pasien wajib minum suplemen kalium dosis tinggi bersamaan",
       ],
       en: [
         "Because the tablet becomes inactive under indoor lighting at night",
@@ -99,14 +99,14 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "metformin_500",
     nameWithStrength: "Metformin 500mg Tablet",
-    therapeuticClass: "Biguanide Antidiabetic",
+    therapeuticClass: "Obat Diabetes (Biguanid)",
     boxColorIndex: 1,
     boxBandHex: "#5BB393",
     lookAlikeTrapId: "metronidazole_500",
     requiresColdChain: false,
     unitDose24h: 2,
     dosageInstruction: {
-      id: "1 tablet BD (twice daily) bersama atau segera sesudah makan",
+      id: "1 tablet 2x sehari bersama atau segera sesudah makan",
       en: "1 tablet BD (twice daily) with or immediately after meals",
     },
     question: {
@@ -114,7 +114,7 @@ export const DRUGS: readonly DrugEntry[] = [
       en: "Why should Metformin 500mg be taken with or right after meals?",
     },
     correctAnswer: {
-      id: "Untuk meminimalkan GI discomfort seperti mual atau rasa tidak nyaman di perut",
+      id: "Untuk mengurangi gangguan pencernaan seperti mual atau rasa tidak nyaman di perut",
       en: "To minimize gastrointestinal side effects such as nausea or stomach upset",
     },
     wrongAnswers: {
@@ -131,22 +131,22 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "metronidazole_500",
     nameWithStrength: "Metronidazole 500mg Tablet",
-    therapeuticClass: "Nitroimidazole Antibiotic",
+    therapeuticClass: "Antibiotik (Nitroimidazol)",
     boxColorIndex: 1,
     boxBandHex: "#5BB393",
     lookAlikeTrapId: "metformin_500",
     requiresColdChain: false,
     unitDose24h: 3,
     dosageInstruction: {
-      id: "1 tablet TDS (three times daily) sesudah makan sampai habis",
+      id: "1 tablet 3x sehari sesudah makan sampai habis",
       en: "1 tablet TDS (three times daily) after meals until finished",
     },
     question: {
-      id: "Apa pantangan penting selama terapi antibiotic Metronidazole 500mg?",
+      id: "Apa pantangan penting selama pengobatan antibiotik Metronidazole 500mg?",
       en: "What important precaution applies during Metronidazole 500mg therapy?",
     },
     correctAnswer: {
-      id: "Habiskan seluruh course sesuai Rx dan hindari minuman beralkohol karena risiko disulfiram-like reaction (mual hebat/flushing)",
+      id: "Habiskan seluruh obat sesuai resep dan hindari minuman beralkohol karena bisa memicu reaksi mual hebat dan wajah memerah",
       en: "Finish the prescribed course and strictly avoid alcohol due to severe nausea/flushing reaction",
     },
     wrongAnswers: {
@@ -164,19 +164,19 @@ export const DRUGS: readonly DrugEntry[] = [
   // 5 & 6: Omeprazole 20mg <-> Esomeprazole 20mg
   {
     id: "omeprazole_20",
-    nameWithStrength: "Omeprazole 20mg Capsule",
-    therapeuticClass: "Proton Pump Inhibitor (PPI)",
+    nameWithStrength: "Omeprazole 20mg Kapsul",
+    therapeuticClass: "Obat Asam Lambung (Penghambat Pompa Proton)",
     boxColorIndex: 4,
     boxBandHex: "#B68952",
     lookAlikeTrapId: "esomeprazole_20",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 kapsul OD 30–60 menit sebelum sarapan pagi (AC)",
+      id: "1 kapsul 1x sehari, 30–60 menit sebelum sarapan pagi",
       en: "1 capsule OD 30–60 minutes before breakfast (AC)",
     },
     question: {
-      id: "Kapan waktu terbaik menelan Omeprazole 20mg delayed-release capsule?",
+      id: "Kapan waktu terbaik menelan kapsul Omeprazole 20mg (kapsul lepas lambat)?",
       en: "When is the optimal time to swallow Omeprazole 20mg delayed-release capsules?",
     },
     correctAnswer: {
@@ -197,22 +197,22 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "esomeprazole_20",
     nameWithStrength: "Esomeprazole 20mg Tablet",
-    therapeuticClass: "Proton Pump Inhibitor (PPI)",
+    therapeuticClass: "Obat Asam Lambung (Penghambat Pompa Proton)",
     boxColorIndex: 4,
     boxBandHex: "#B68952",
     lookAlikeTrapId: "omeprazole_20",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet enteric-coated OD sebelum makan, telan utuh",
+      id: "1 tablet salut enterik 1x sehari sebelum makan, telan utuh",
       en: "1 enteric-coated tablet OD before food, swallow whole",
     },
     question: {
-      id: "Mengapa tablet enteric-coated Esomeprazole 20mg tidak boleh digerus?",
+      id: "Mengapa tablet salut enterik (berlapis pelindung) Esomeprazole 20mg tidak boleh digerus?",
       en: "Why must enteric-coated Esomeprazole 20mg tablets not be crushed?",
     },
     correctAnswer: {
-      id: "Lapisan enteric melindungi zat aktif dari kerusakan oleh gastric acid di lambung",
+      id: "Lapisan salut enterik melindungi zat aktif dari kerusakan oleh asam lambung",
       en: "The enteric coating protects the active drug from degradation by stomach acid",
     },
     wrongAnswers: {
@@ -231,14 +231,14 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "losartan_50",
     nameWithStrength: "Losartan 50mg Tablet",
-    therapeuticClass: "Angiotensin II Receptor Blocker (ARB)",
+    therapeuticClass: "Obat Tekanan Darah (ARB)",
     boxColorIndex: 5,
     boxBandHex: "#325D79",
     lookAlikeTrapId: "valsartan_80",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD sebelum atau sesudah makan secara teratur",
+      id: "1 tablet 1x sehari sebelum atau sesudah makan secara teratur",
       en: "1 tablet OD with or without food regularly",
     },
     question: {
@@ -246,7 +246,7 @@ export const DRUGS: readonly DrugEntry[] = [
       en: "What must patients of childbearing potential report while taking Losartan 50mg (ARB)?",
     },
     correctAnswer: {
-      id: "Segera lapor dokter bila hamil atau merencanakan kehamilan karena golongan ARB dikontraindikasikan pada pregnancy",
+      id: "Segera lapor dokter bila hamil atau merencanakan kehamilan karena golongan ARB tidak boleh dipakai saat hamil",
       en: "Consult the doctor immediately if pregnant or planning pregnancy, as ARBs are contraindicated in pregnancy",
     },
     wrongAnswers: {
@@ -263,22 +263,22 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "valsartan_80",
     nameWithStrength: "Valsartan 80mg Tablet",
-    therapeuticClass: "Angiotensin II Receptor Blocker (ARB)",
+    therapeuticClass: "Obat Tekanan Darah (ARB)",
     boxColorIndex: 5,
     boxBandHex: "#325D79",
     lookAlikeTrapId: "losartan_50",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD setiap hari, bangkit perlahan dari posisi duduk/berbaring",
+      id: "1 tablet 1x sehari, bangkit perlahan dari posisi duduk/berbaring",
       en: "1 tablet OD daily; rise slowly from sitting or lying positions",
     },
     question: {
-      id: "Apa saran praktis untuk mencegah postural dizziness pada awal penggunaan Valsartan 80mg?",
+      id: "Apa saran praktis untuk mencegah pusing saat berdiri pada awal penggunaan Valsartan 80mg?",
       en: "What practical advice helps prevent dizziness when starting Valsartan 80mg?",
     },
     correctAnswer: {
-      id: "Bangun secara perlahan dari posisi tidur ke duduk lalu berdiri agar terhindar dari orthostatic hypotension",
+      id: "Bangun secara perlahan dari posisi tidur ke duduk lalu berdiri agar tidak pusing karena tekanan darah turun saat berdiri (hipotensi ortostatik)",
       en: "Stand up gradually from lying or sitting positions to prevent orthostatic dizziness",
     },
     wrongAnswers: {
@@ -297,22 +297,22 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "glipizide_5",
     nameWithStrength: "Glipizide 5mg Tablet",
-    therapeuticClass: "Sulfonylurea Antidiabetic",
+    therapeuticClass: "Obat Diabetes (Sulfonilurea)",
     boxColorIndex: 3,
     boxBandHex: "#E4B03E",
     lookAlikeTrapId: "gliclazide_80",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD ~30 menit sebelum sarapan; jangan melewatkan waktu makan",
+      id: "1 tablet 1x sehari, ~30 menit sebelum sarapan; jangan melewatkan waktu makan",
       en: "1 tablet OD ~30 minutes before breakfast; do not skip meals",
     },
     question: {
-      id: "Gejala efek samping apa yang perlu dikenali pasien pengguna sulfonylurea Glipizide 5mg bila terlambat makan?",
+      id: "Gejala efek samping apa yang perlu dikenali pasien pengguna obat diabetes golongan sulfonilurea Glipizide 5mg bila terlambat makan?",
       en: "Which side effect must a patient on Glipizide 5mg recognize if they skip or delay a meal?",
     },
     correctAnswer: {
-      id: "Gejala hypoglycemia (gemetar, keringat dingin, lemas) — jangan tunda makan setelah minum obat",
+      id: "Gejala gula darah rendah atau hipoglikemia (gemetar, keringat dingin, lemas) — jangan tunda makan setelah minum obat",
       en: "Signs of hypoglycemia (shakiness, cold sweat, weakness) — never skip meals after dosing",
     },
     wrongAnswers: {
@@ -329,14 +329,14 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "gliclazide_80",
     nameWithStrength: "Gliclazide 80mg Tablet",
-    therapeuticClass: "Sulfonylurea Antidiabetic",
+    therapeuticClass: "Obat Diabetes (Sulfonilurea)",
     boxColorIndex: 3,
     boxBandHex: "#E4B03E",
     lookAlikeTrapId: "glipizide_5",
     requiresColdChain: false,
     unitDose24h: 2,
     dosageInstruction: {
-      id: "1 tablet bersama sarapan (atau BD sesuai Rx); selalu makan tepat waktu",
+      id: "1 tablet bersama sarapan (atau 2x sehari sesuai resep); selalu makan tepat waktu",
       en: "1 tablet with breakfast (or BD per Rx); maintain regular meal times",
     },
     question: {
@@ -344,7 +344,7 @@ export const DRUGS: readonly DrugEntry[] = [
       en: "Why should patients taking Gliclazide 80mg carry a quick sugar source when traveling?",
     },
     correctAnswer: {
-      id: "Sebagai pertolongan pertama bila muncul gejala awal hypoglycemia di perjalanan",
+      id: "Sebagai pertolongan pertama bila muncul gejala awal gula darah rendah (hipoglikemia) di perjalanan",
       en: "As first-aid treatment if early symptoms of hypoglycemia occur while out",
     },
     wrongAnswers: {
@@ -363,27 +363,27 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "cetirizine_10",
     nameWithStrength: "Cetirizine 10mg Tablet",
-    therapeuticClass: "Second-Generation Antihistamine",
+    therapeuticClass: "Obat Alergi (Antihistamin)",
     boxColorIndex: 2,
     boxBandHex: "#C83E37",
     lookAlikeTrapId: "sertraline_50",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD untuk gejala allergic rhinitis atau urticaria",
+      id: "1 tablet 1x sehari untuk gejala pilek alergi (rinitis alergi) atau biduran (urtikaria)",
       en: "1 tablet OD for allergic rhinitis or urticaria symptoms",
     },
     question: {
-      id: "Apa peringatan kehati-hatian saat pertama kali mengonsumsi antihistamine Cetirizine 10mg?",
+      id: "Apa peringatan kehati-hatian saat pertama kali mengonsumsi obat alergi (antihistamin) Cetirizine 10mg?",
       en: "What precaution should be mentioned when starting Cetirizine 10mg?",
     },
     correctAnswer: {
-      id: "Pada sebagian orang tetap dapat memicu mild drowsiness, jadi hati-hati saat mengemudi atau mengoperasikan mesin",
+      id: "Pada sebagian orang tetap dapat memicu kantuk ringan, jadi hati-hati saat mengemudi atau mengoperasikan mesin",
       en: "It can still cause mild drowsiness in some people, so use caution when driving",
     },
     wrongAnswers: {
       id: [
-        "Merupakan antibiotic yang wajib dihabiskan selama 14 hari penuh",
+        "Merupakan antibiotik yang wajib dihabiskan selama 14 hari penuh",
         "Harus diteteskan langsung ke dalam kelopak mata",
       ],
       en: [
@@ -395,18 +395,18 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "sertraline_50",
     nameWithStrength: "Sertraline 50mg Tablet",
-    therapeuticClass: "SSRI Antidepressant",
+    therapeuticClass: "Obat Depresi (Antidepresan SSRI)",
     boxColorIndex: 2,
     boxBandHex: "#C83E37",
     lookAlikeTrapId: "cetirizine_10",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD rutin setiap hari; jangan dihentikan mendadak",
+      id: "1 tablet 1x sehari, rutin setiap hari; jangan dihentikan mendadak",
       en: "1 tablet OD daily; do not discontinue abruptly",
     },
     question: {
-      id: "Apa edukasi penting bagi pasien yang baru memulai terapi SSRI Sertraline 50mg?",
+      id: "Apa edukasi penting bagi pasien yang baru memulai pengobatan antidepresan SSRI Sertraline 50mg?",
       en: "What key counseling point applies when starting Sertraline 50mg?",
     },
     correctAnswer: {
@@ -429,22 +429,22 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "budesonide_mdi",
     nameWithStrength: "Budesonide MDI 200mcg Inhaler",
-    therapeuticClass: "Inhaled Corticosteroid (Controller)",
+    therapeuticClass: "Obat Hirup Pengontrol Asma (Kortikosteroid)",
     boxColorIndex: 3,
     boxBandHex: "#E4B03E",
     lookAlikeTrapId: "salbutamol_mdi",
     requiresColdChain: false,
     unitDose24h: 2,
     dosageInstruction: {
-      id: "Inhalasi BD secara rutin sebagai controller inhaler, lalu kumur mulut",
+      id: "Hirup 2x sehari secara rutin sebagai inhaler pengontrol, lalu kumur mulut",
       en: "Inhale BD regularly as a controller inhaler, then rinse mouth",
     },
     question: {
-      id: "Apa langkah wajib segera setelah menggunakan Budesonide MDI (inhaled corticosteroid)?",
+      id: "Apa langkah wajib segera setelah menggunakan Budesonide MDI (obat hirup kortikosteroid)?",
       en: "What essential step follows each use of Budesonide MDI (inhaled corticosteroid)?",
     },
     correctAnswer: {
-      id: "Berkumur dengan air bersih lalu buang airnya untuk mencegah oral candidiasis (jamur mulut) dan suara serak",
+      id: "Berkumur dengan air bersih lalu buang airnya untuk mencegah sariawan jamur di mulut (kandidiasis oral) dan suara serak",
       en: "Rinse and gargle with water and spit it out to prevent oral thrush and hoarseness",
     },
     wrongAnswers: {
@@ -461,28 +461,28 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "salbutamol_mdi",
     nameWithStrength: "Salbutamol MDI 100mcg Inhaler",
-    therapeuticClass: "Short-Acting Beta-2 Agonist (Reliever)",
+    therapeuticClass: "Obat Hirup Pereda Sesak (Kerja Cepat)",
     boxColorIndex: 0,
     boxBandHex: "#3A5BA0",
     lookAlikeTrapId: "budesonide_mdi",
     requiresColdChain: false,
     unitDose24h: 2,
     dosageInstruction: {
-      id: "Inhalasi PRN saat sesak/wheezing sebagai reliever inhaler",
+      id: "Hirup bila perlu saat sesak/napas berbunyi (mengi) sebagai inhaler pereda",
       en: "Inhale PRN for acute breathlessness or wheezing as a reliever",
     },
     question: {
-      id: "Apa fungsi utama Salbutamol MDI 100mcg pada pasien asthma?",
+      id: "Apa fungsi utama Salbutamol MDI 100mcg pada pasien asma?",
       en: "What is the primary role of Salbutamol MDI 100mcg in asthma care?",
     },
     correctAnswer: {
-      id: "Sebagai quick-relief bronchodilator saat serangan sesak; bila pemakaian makin sering, segera kontrol ke dokter",
+      id: "Sebagai obat pelega napas kerja cepat (bronkodilator) saat serangan sesak; bila pemakaian makin sering, segera kontrol ke dokter",
       en: "As a quick-relief bronchodilator for acute symptoms; seek medical review if needed increasingly often",
     },
     wrongAnswers: {
       id: [
         "Disemprotkan ke kulit dada dari luar pakaian",
-        "Tidak perlu mengocok tabung canister sebelum disemprot",
+        "Tidak perlu mengocok tabung inhaler sebelum disemprot",
       ],
       en: [
         "Spray onto the outside of the shirt over the chest",
@@ -495,22 +495,22 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "furosemide_40",
     nameWithStrength: "Furosemide 40mg Tablet",
-    therapeuticClass: "Loop Diuretic",
+    therapeuticClass: "Pelancar Kencing Kuat (Diuretik)",
     boxColorIndex: 5,
     boxBandHex: "#325D79",
     lookAlikeTrapId: "famotidine_40",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD pagi hari (atau pagi & siang awal bila BD)",
+      id: "1 tablet 1x sehari pagi hari (atau pagi & siang awal bila 2x sehari)",
       en: "1 tablet OD in the morning (or morning & early afternoon if BD)",
     },
     question: {
-      id: "Kapan waktu terbaik mengonsumsi loop diuretic Furosemide 40mg?",
+      id: "Kapan waktu terbaik mengonsumsi obat pelancar kencing Furosemide 40mg?",
       en: "When is the best time of day to take Furosemide 40mg?",
     },
     correctAnswer: {
-      id: "Pagi hari (dan paling lambat sore awal bila dosis kedua) agar efek diuresis tidak membuat terbangun sepanjang malam",
+      id: "Pagi hari (dan paling lambat sore awal bila dosis kedua) agar efek sering buang air kecil tidak membuat terbangun sepanjang malam",
       en: "In the morning (and no later than mid-afternoon for a second dose) to avoid nighttime urination",
     },
     wrongAnswers: {
@@ -527,18 +527,18 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "famotidine_40",
     nameWithStrength: "Famotidine 40mg Tablet",
-    therapeuticClass: "H2-Receptor Antagonist",
+    therapeuticClass: "Obat Asam Lambung (Penghambat H2)",
     boxColorIndex: 5,
     boxBandHex: "#325D79",
     lookAlikeTrapId: "furosemide_40",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD malam sebelum tidur atau sesuai Rx untuk keluhan acid reflux",
+      id: "1 tablet 1x sehari malam sebelum tidur atau sesuai resep untuk keluhan asam lambung naik",
       en: "1 tablet OD at bedtime or per Rx for acid reflux relief",
     },
     question: {
-      id: "Gaya hidup apa yang membantu efektivitas terapi Famotidine 40mg pada pasien GERD?",
+      id: "Gaya hidup apa yang membantu efektivitas terapi Famotidine 40mg pada pasien GERD (asam lambung naik)?",
       en: "Which lifestyle habit supports Famotidine 40mg therapy in GERD?",
     },
     correctAnswer: {
@@ -561,28 +561,28 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "bisoprolol_5",
     nameWithStrength: "Bisoprolol 5mg Tablet",
-    therapeuticClass: "Cardioselective Beta-Blocker",
+    therapeuticClass: "Obat Jantung (Beta-Bloker Kardioselektif)",
     boxColorIndex: 1,
     boxBandHex: "#5BB393",
     lookAlikeTrapId: "propranolol_40",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD pagi hari secara teratur; jangan dihentikan mendadak",
+      id: "1 tablet 1x sehari pagi hari secara teratur; jangan dihentikan mendadak",
       en: "1 tablet OD in the morning regularly; do not stop suddenly",
     },
     question: {
-      id: "Mengapa terapi beta-blocker Bisoprolol 5mg tidak boleh dihentikan secara tiba-tiba?",
+      id: "Mengapa pengobatan beta-bloker Bisoprolol 5mg tidak boleh dihentikan secara tiba-tiba?",
       en: "Why should beta-blocker Bisoprolol 5mg not be stopped abruptly?",
     },
     correctAnswer: {
-      id: "Penghentian mendadak berisiko memicu rebound tachycardia atau lonjakan tekanan darah; perubahan dosis harus bertahap oleh dokter",
+      id: "Penghentian mendadak berisiko memicu jantung berdebar kencang atau lonjakan tekanan darah; perubahan dosis harus bertahap oleh dokter",
       en: "Abrupt stopping can trigger rebound tachycardia or blood pressure spikes; changes require medical supervision",
     },
     wrongAnswers: {
       id: [
         "Boleh diminum selang-seling seminggu sekali sesuka hati",
-        "Karena tablet berubah menjadi antibiotic bila dihentikan",
+        "Karena tablet berubah menjadi antibiotik bila dihentikan",
       ],
       en: [
         "Patients should skip weeks freely whenever pulse feels calm",
@@ -593,27 +593,27 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "propranolol_40",
     nameWithStrength: "Propranolol 40mg Tablet",
-    therapeuticClass: "Non-Selective Beta-Blocker",
+    therapeuticClass: "Obat Tekanan Darah (Beta-Bloker Nonselektif)",
     boxColorIndex: 1,
     boxBandHex: "#5BB393",
     lookAlikeTrapId: "bisoprolol_5",
     requiresColdChain: false,
     unitDose24h: 2,
     dosageInstruction: {
-      id: "1 tablet BD sesuai Rx; hati-hati pada riwayat bronchospasm/asthma",
+      id: "1 tablet 2x sehari sesuai resep; hati-hati pada riwayat sesak napas/asma",
       en: "1 tablet BD per Rx; caution in history of asthma/bronchospasm",
     },
     question: {
-      id: "Riwayat penyakit apa yang menjadi perhatian khusus pada penggunaan non-selective beta-blocker Propranolol 40mg?",
+      id: "Riwayat penyakit apa yang menjadi perhatian khusus pada penggunaan beta-bloker nonselektif Propranolol 40mg?",
       en: "Which medical history requires special caution with non-selective beta-blocker Propranolol 40mg?",
     },
     correctAnswer: {
-      id: "Riwayat asthma atau bronchospasm karena blokade reseptor beta-2 dapat mempersempit saluran napas",
+      id: "Riwayat asma atau sesak napas karena obat ini dapat mempersempit saluran napas",
       en: "History of asthma or bronchospasm, since beta-2 blockade can trigger airway constriction",
     },
     wrongAnswers: {
       id: [
-        "Obat ini justru merupakan inhaler pereda serangan asthma akut",
+        "Obat ini justru merupakan inhaler pereda serangan asma akut",
         "Riwayat kulit kering ringan pada ujung jari",
       ],
       en: [
@@ -627,14 +627,14 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "simvastatin_20",
     nameWithStrength: "Simvastatin 20mg Tablet",
-    therapeuticClass: "HMG-CoA Reductase Inhibitor (Statin)",
+    therapeuticClass: "Obat Kolesterol (Statin)",
     boxColorIndex: 4,
     boxBandHex: "#B68952",
     lookAlikeTrapId: "atorvastatin_20",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet ON (once nightly / malam hari)",
+      id: "1 tablet 1x sehari pada malam hari",
       en: "1 tablet ON (once nightly in the evening)",
     },
     question: {
@@ -642,7 +642,7 @@ export const DRUGS: readonly DrugEntry[] = [
       en: "Why is Simvastatin 20mg taken in the evening, and what symptom warrants reporting?",
     },
     correctAnswer: {
-      id: "Sintesis kolesterol hati paling tinggi pada malam hari; segera lapor dokter bila muncul nyeri otot hebat yang tidak wajar (myopathy)",
+      id: "Sintesis kolesterol hati paling tinggi pada malam hari; segera lapor dokter bila muncul nyeri otot hebat yang tidak wajar (miopati)",
       en: "Hepatic cholesterol synthesis peaks at night; report unexplained severe muscle pain or weakness promptly",
     },
     wrongAnswers: {
@@ -659,14 +659,14 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "atorvastatin_20",
     nameWithStrength: "Atorvastatin 20mg Tablet",
-    therapeuticClass: "HMG-CoA Reductase Inhibitor (Statin)",
+    therapeuticClass: "Obat Kolesterol (Statin)",
     boxColorIndex: 4,
     boxBandHex: "#B68952",
     lookAlikeTrapId: "simvastatin_20",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "1 tablet OD setiap hari pada waktu konsisten, disertai pola makan sehat",
+      id: "1 tablet 1x sehari pada jam yang sama, disertai pola makan sehat",
       en: "1 tablet OD at a consistent time daily alongside heart-healthy diet",
     },
     question: {
@@ -674,7 +674,7 @@ export const DRUGS: readonly DrugEntry[] = [
       en: "Can Atorvastatin 20mg be taken at any consistent time of day?",
     },
     correctAnswer: {
-      id: "Ya, half-life Atorvastatin panjang sehingga bisa diminum kapan saja asal konsisten setiap hari dan tetap menjaga pola makan rendah lemak jenuh",
+      id: "Ya, Atorvastatin bertahan lama di dalam tubuh (waktu paruh panjang) sehingga bisa diminum kapan saja asal konsisten setiap hari dan tetap menjaga pola makan rendah lemak jenuh",
       en: "Yes, its longer half-life allows dosing at any consistent time daily alongside dietary lifestyle care",
     },
     wrongAnswers: {
@@ -692,23 +692,23 @@ export const DRUGS: readonly DrugEntry[] = [
   // 21 & 22: Ceftriaxone 1g Vial <-> Cefotaxime 1g Vial
   {
     id: "ceftriaxone_1g",
-    nameWithStrength: "Ceftriaxone 1g Injection Vial",
-    therapeuticClass: "Third-Generation Cephalosporin",
+    nameWithStrength: "Ceftriaxone 1g Vial Injeksi",
+    therapeuticClass: "Antibiotik Suntik (Sefalosporin)",
     boxColorIndex: 2,
     boxBandHex: "#C83E37",
     lookAlikeTrapId: "cefotaxime_1g",
     requiresColdChain: false,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "Rekonstitusi & pemberian parenteral oleh tenaga kesehatan; cek riwayat beta-lactam allergy",
+      id: "Dilarutkan & disuntikkan oleh tenaga kesehatan; cek riwayat alergi beta-laktam",
       en: "Reconstituted and administered parenterally by clinical staff; verify beta-lactam allergy status",
     },
     question: {
-      id: "Hal krusial apa yang wajib diverifikasi sebelum menyerahkan sediaan cephalosporin Ceftriaxone 1g?",
+      id: "Hal krusial apa yang wajib diverifikasi sebelum menyerahkan antibiotik sefalosporin Ceftriaxone 1g?",
       en: "What critical check is required before dispensing Ceftriaxone 1g?",
     },
     correctAnswer: {
-      id: "Pastikan tidak ada riwayat severe hypersensitivity/anaphylaxis terhadap golongan cephalosporin atau penicillin",
+      id: "Pastikan tidak ada riwayat alergi berat (anafilaksis) terhadap golongan sefalosporin atau penisilin",
       en: "Confirm there is no history of severe hypersensitivity to cephalosporins or penicillins",
     },
     wrongAnswers: {
@@ -724,23 +724,23 @@ export const DRUGS: readonly DrugEntry[] = [
   },
   {
     id: "cefotaxime_1g",
-    nameWithStrength: "Cefotaxime 1g Injection Vial",
-    therapeuticClass: "Third-Generation Cephalosporin",
+    nameWithStrength: "Cefotaxime 1g Vial Injeksi",
+    therapeuticClass: "Antibiotik Suntik (Sefalosporin)",
     boxColorIndex: 2,
     boxBandHex: "#C83E37",
     lookAlikeTrapId: "ceftriaxone_1g",
     requiresColdChain: false,
     unitDose24h: 3,
     dosageInstruction: {
-      id: "Sediaan injeksi sesuai frekuensi Rx; bedakan dengan LASA Ceftriaxone 1g",
+      id: "Obat suntik sesuai frekuensi di resep; bedakan dengan Ceftriaxone 1g yang namanya mirip (LASA)",
       en: "Inpatient parenteral antibiotic per scheduled frequency; distinguish carefully from Ceftriaxone 1g",
     },
     question: {
-      id: "Mengapa Cefotaxime 1g dan Ceftriaxone 1g tidak boleh dipertukarkan begitu saja saat dispensing?",
+      id: "Mengapa Cefotaxime 1g dan Ceftriaxone 1g tidak boleh dipertukarkan begitu saja saat menyiapkan obat?",
       en: "Why must Cefotaxime 1g and Ceftriaxone 1g never be substituted casually during dispensing?",
     },
     correctAnswer: {
-      id: "Keduanya pasangan LASA dengan profil half-life dan frekuensi pemberian berbeda sehingga harus tepat sesuai Rx dokter",
+      id: "Keduanya pasangan obat mirip (LASA) dengan lama kerja dan frekuensi pemberian berbeda sehingga harus tepat sesuai resep dokter",
       en: "They are distinct LASA cephalosporins with different half-lives and dosing schedules, requiring exact Rx adherence",
     },
     wrongAnswers: {
@@ -759,14 +759,14 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "insulin_glargine",
     nameWithStrength: "Insulin Glargine Pen 100IU/mL",
-    therapeuticClass: "Long-Acting Basal Insulin (Cold Chain)",
+    therapeuticClass: "Insulin Kerja Panjang (Simpan Dingin)",
     boxColorIndex: 5,
     boxBandHex: "#325D79",
     lookAlikeTrapId: "insulin_aspart",
     requiresColdChain: true,
     unitDose24h: 1,
     dosageInstruction: {
-      id: "Injeksi SC (subcutaneous) OD pada jam yang sama; pen belum dibuka simpan di kulkas 2–8°C",
+      id: "Suntik di bawah kulit 1x sehari pada jam yang sama; pen yang belum dibuka disimpan di kulkas 2–8°C",
       en: "Subcutaneous injection OD at the same time daily; store unopened pens at 2–8°C",
     },
     question: {
@@ -774,13 +774,13 @@ export const DRUGS: readonly DrugEntry[] = [
       en: "How should an unopened Insulin Glargine Pen be stored at home?",
     },
     correctAnswer: {
-      id: "Simpan di rak tengah kulkas suhu 2–8°C (Cold Chain) dan jangan pernah dibekukan di freezer; rotasi titik suntik SC",
+      id: "Simpan di rak tengah kulkas suhu 2–8°C dan jangan pernah dibekukan di freezer; pindah-pindah titik suntik di bawah kulit",
       en: "Store in the refrigerator at 2–8°C (never freeze in the freezer) and rotate subcutaneous injection sites",
     },
     wrongAnswers: {
       id: [
         "Bekukan di dalam freezer batu es sampai keras sebelum dipakai",
-        "Letakkan di dashboard mobil yang terkena sinar matahari langsung",
+        "Letakkan di dasbor mobil yang terkena sinar matahari langsung",
       ],
       en: [
         "Freeze solid inside the ice compartment before each use",
@@ -791,22 +791,22 @@ export const DRUGS: readonly DrugEntry[] = [
   {
     id: "insulin_aspart",
     nameWithStrength: "Insulin Aspart Pen 100IU/mL",
-    therapeuticClass: "Rapid-Acting Mealtime Insulin (Cold Chain)",
+    therapeuticClass: "Insulin Kerja Cepat saat Makan (Simpan Dingin)",
     boxColorIndex: 0,
     boxBandHex: "#3A5BA0",
     lookAlikeTrapId: "insulin_glargine",
     requiresColdChain: true,
     unitDose24h: 3,
     dosageInstruction: {
-      id: "Injeksi SC tepat sebelum makan (prandial); pen cadangan simpan 2–8°C",
+      id: "Suntik di bawah kulit tepat sebelum makan; pen cadangan disimpan di suhu 2–8°C",
       en: "Subcutaneous injection right before meals (prandial); store spare pens at 2–8°C",
     },
     question: {
-      id: "Kapan rapid-acting Insulin Aspart disuntikkan dibandingkan waktu makan?",
+      id: "Kapan Insulin Aspart (kerja cepat) disuntikkan dibandingkan waktu makan?",
       en: "When should rapid-acting Insulin Aspart be injected relative to meals?",
     },
     correctAnswer: {
-      id: "Sesaat sebelum makan (5–10 menit) ketika makanan sudah siap karena onset kerjanya sangat cepat",
+      id: "Sesaat sebelum makan (5–10 menit) ketika makanan sudah siap karena obat mulai bekerja sangat cepat",
       en: "Shortly before eating (5–10 minutes) once food is ready, due to its rapid onset of action",
     },
     wrongAnswers: {

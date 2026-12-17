@@ -175,7 +175,7 @@ function createInitialWalkers(): PatrolWalker[] {
       animTime: 0.1,
       waypoints: [
         { x: 8.4, y: 3.15, holdSec: 2.0, holdFacing: "up", badge: "LASA OK", badgeHex: "#31A2F2" },
-        { x: 9.5, y: 4.15, holdSec: 3.2, holdFacing: "down", badge: "Rx-101", badgeHex: "#5BB393" },
+        { x: 9.5, y: 4.15, holdSec: 3.2, holdFacing: "down", badge: "Resep 101", badgeHex: "#5BB393" },
         { x: 10.6, y: 3.15, holdSec: 1.8, holdFacing: "up", badge: "FEFO OK", badgeHex: "#5BB393" },
         { x: 9.5, y: 4.15, holdSec: 3.0, holdFacing: "down", badge: "COUNSEL", badgeHex: "#E4B03E" },
       ],
@@ -192,7 +192,7 @@ function createInitialWalkers(): PatrolWalker[] {
       holdTimer: 2.8,
       animTime: 0.8,
       waypoints: [
-        { x: 5.3, y: 4.15, holdSec: 3.1, holdFacing: "down", badge: "STAT Rx", badgeHex: "#E4B03E" },
+        { x: 5.3, y: 4.15, holdSec: 3.1, holdFacing: "down", badge: "Resep Cito", badgeHex: "#E4B03E" },
         { x: 6.7, y: 3.2, holdSec: 2.4, holdFacing: "up" },
       ],
     },

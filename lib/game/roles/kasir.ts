@@ -1070,7 +1070,7 @@ export class KasirRoleController implements RoleSessionController {
     return {
       code: pt.ticketCode,
       title: pt.drug.nameWithStrength,
-      subtitle: `${pt.patientName} · ${pt.drug.requiresColdChain ? "COLD CHAIN 2-8°C" : "DRUG SHELF"}`,
+      subtitle: `${pt.patientName} · ${pt.drug.requiresColdChain ? "KULKAS OBAT 2-8°C" : "RAK OBAT"}`,
       accentHex: pt.drug.boxBandHex,
     };
   }
@@ -1105,7 +1105,7 @@ export class KasirRoleController implements RoleSessionController {
       };
     }
     if (!this.carriedDrug) return null;
-    const shortLabel = this.carriedDrug.nameWithStrength.split(" ")[0] ?? "Rx";
+    const shortLabel = this.carriedDrug.nameWithStrength.split(" ")[0] ?? "Obat";
     return {
       label: shortLabel,
       colorHex: this.carriedDrug.boxBandHex,
@@ -1439,7 +1439,7 @@ export class KasirRoleController implements RoleSessionController {
 
     return {
       id: `kasir-pt-${ticketNum}`,
-      ticketCode: `Rx-${ticketNum}`,
+      ticketCode: `Resep ${ticketNum}`,
       patientName,
       spriteId,
       drug,

@@ -52,14 +52,14 @@ export const PEMBICARA_EVENT: Readonly<Record<string, PembicaraEvent>> = {
 export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   {
     id: "angry_patient",
-    badge: "QUEUE ALERT",
+    badge: "ANTREAN PANJANG",
     title: "Pasien Mengeluh Antrean Lama",
     description:
-      "Seorang pasien Outpatient mengetuk kaca loket karena waktu tunggu melebihi ekspektasi sementara antrean mulai padat.",
+      "Seorang pasien rawat jalan mengetuk kaca loket karena waktu tunggu melebihi ekspektasi sementara antrean mulai padat.",
     choices: [
       {
         id: "calm_empathy",
-        label: "Sapa sopan, jelaskan estimasi dispensing, & tenangkan pasien",
+        label: "Sapa sopan, jelaskan perkiraan waktu tunggu obat, & tenangkan pasien",
         outcomeToast: "Pasien lebih tenang melihat komunikasi yang empatik.",
         delta: {
           stamina: D.smallCost,
@@ -79,7 +79,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
       },
       {
         id: "ignore_focus",
-        label: "Tetap diam dan fokus menyelesaikan Rx di meja saja",
+        label: "Tetap diam dan fokus menyelesaikan resep di meja saja",
         outcomeToast: "Pasien makin menggerutu di ruang tunggu.",
         delta: {
           moral: D.mediumCost,
@@ -90,10 +90,10 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "stock_out_front",
-    badge: "BUFFER STOCK",
+    badge: "STOK CADANGAN",
     title: "Stok Amlodipine 5mg di Rak Depan Kosong",
     description:
-      "Kotak terakhir di Drug Shelf depan habis saat jam sibuk, padahal masih ada karton cadangan di sub-storage belakang.",
+      "Kotak terakhir di rak obat depan habis saat jam sibuk, padahal masih ada karton cadangan di gudang kecil belakang.",
     choices: [
       {
         id: "refill_back",
@@ -109,7 +109,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
       },
       {
         id: "call_prescriber",
-        label: "Telepon dokter penulis Rx untuk konfirmasi ketersediaan sediaan",
+        label: "Telepon dokter penulis resep untuk konfirmasi ketersediaan obat",
         outcomeToast: "Dokter mengapresiasi konfirmasi stok yang cepat.",
         delta: {
           stamina: D.smallCost,
@@ -129,15 +129,15 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "doctor_stat_order",
-    badge: "STAT ORDER",
-    title: "Dokter IGD Meminta Ceftriaxone 1g STAT!",
+    badge: "PESANAN MENDESAK",
+    title: "Dokter IGD Meminta Ceftriaxone 1g Segera!",
     description:
-      "Doc Towa membawa slip STAT Order dari IGD yang membutuhkan verifikasi alergi beta-lactam dan penyerahan segera.",
+      "Doc Towa membawa lembar pesanan mendesak dari IGD yang perlu dicek dulu riwayat alergi antibiotik golongan beta-laktam, lalu diserahkan segera.",
     choices: [
       {
         id: "prioritize_stat",
-        label: "Verifikasi beta-lactam allergy & siapkan STAT Order sekarang",
-        outcomeToast: "STAT Order IGD terkirim cepat dan aman!",
+        label: "Cek riwayat alergi beta-laktam & siapkan pesanan mendesak sekarang",
+        outcomeToast: "Pesanan mendesak IGD terkirim cepat dan aman!",
         delta: {
           tenaga: D.smallCost,
           stamina: D.mediumCost,
@@ -148,8 +148,8 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
       },
       {
         id: "delegate_check",
-        label: "Siapkan vial sambil minta rekan double-check dosis",
-        outcomeToast: "Double-check selesai, obat dikirim ke IGD.",
+        label: "Siapkan vial sambil minta rekan mengecek ulang dosis",
+        outcomeToast: "Cek ulang selesai, obat dikirim ke IGD.",
         delta: {
           stamina: D.smallCost,
           moral: D.smallGain,
@@ -159,7 +159,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
       {
         id: "postpone_stat",
         label: "Tumpuk di baki reguler bersama resep rawat jalan",
-        outcomeToast: "IGD menelepon ulang karena STAT Order terlambat!",
+        outcomeToast: "IGD menelepon ulang karena pesanan mendesak terlambat!",
         delta: {
           moral: D.largeCost,
           kacau: D.chaosSpikeMedium,
@@ -177,7 +177,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
     choices: [
       {
         id: "answer_accurately",
-        label: "Angkat & jelaskan panduan Cold Chain serta masa simpan in-use",
+        label: "Angkat & jelaskan cara simpan dingin serta batas pakai setelah dibuka",
         outcomeToast: "Pasien mencatat cara menyimpan insulinnya dengan jelas.",
         delta: {
           stamina: D.smallCost,
@@ -207,10 +207,10 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "slow_his_computer",
-    badge: "E-PRESCRIBING",
-    title: "Komputer Sistem E-Prescribing Melambat",
+    badge: "RESEP ELEKTRONIK",
+    title: "Komputer Resep Elektronik Melambat",
     description:
-      "Layar Hospital Information System membeku saat mencetak etiket dosis pasien.",
+      "Layar sistem informasi rumah sakit membeku saat mencetak etiket dosis pasien.",
     choices: [
       {
         id: "manual_double_verify",
@@ -236,15 +236,15 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "lasa_shelf_mixup",
-    badge: "LASA SAFETY",
+    badge: "AWAS OBAT MIRIP",
     title: "Kotak Obat LASA Tertukar Posisi di Rak",
     description:
-      "Kamu melihat kotak Cetirizine 10mg terselip tepat di barisan Sertraline 50mg tanpa pembatas Tall Man Lettering.",
+      "Kamu melihat kotak Cetirizine 10mg terselip tepat di barisan Sertraline 50mg tanpa pembatas dan tanpa penanda huruf kapital pembeda nama (Tall Man Lettering).",
     choices: [
       {
         id: "reorganize_lasa",
         label: "Pisahkan segera & pasang stiker peringatan LASA",
-        outcomeToast: "Risiko medication error berhasil dicegah!",
+        outcomeToast: "Risiko salah obat berhasil dicegah!",
         delta: {
           stamina: D.mediumCost,
           moral: D.mediumGain,
@@ -264,14 +264,14 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "colleague_needs_help",
-    badge: "TEAMWORK",
-    title: "Rekan Meminta Independent Double-Check",
+    badge: "KERJA SAMA",
+    title: "Rekan Minta Dicek Ulang",
     description:
       "Doc Towa di loket sebelah meminta verifikasi cepat perhitungan dosis untuk pasien lansia dengan gangguan fungsi ginjal.",
     choices: [
       {
         id: "assist_check",
-        label: "Bantu lakukan double-check Rx dan dosis bersama",
+        label: "Bantu cek ulang resep dan dosis bersama",
         outcomeToast: "Potensi overdosis tertangkap sebelum obat dikemas!",
         delta: {
           tenaga: D.smallCost,
@@ -293,10 +293,10 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "micro_break_offer",
-    badge: "STAFF WELLNESS",
+    badge: "KESEHATAN STAF",
     title: "Kesempatan Minum Air & Peregangan Singkat",
     description:
-      "Ada jeda beberapa detik di sela pergantian nomor antrean dan Doc Towa menawarkan teh hangat di Pantri.",
+      "Ada jeda beberapa detik di sela pergantian nomor antrean dan Doc Towa menawarkan teh hangat di ruang istirahat.",
     choices: [
       {
         id: "take_tea",
@@ -321,15 +321,15 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "cold_chain_alarm",
-    badge: "COLD CHAIN 2-8°C",
+    badge: "KULKAS OBAT 2-8°C",
     title: "Alarm Suhu Kulkas Vaksin & Insulin Berbunyi",
     description:
-      "Indikator digital kulkas Cold Chain naik ke 8,4°C karena pintu kurang rapat seusai pengambilan stok.",
+      "Indikator digital kulkas obat naik ke 8,4°C karena pintu kurang rapat seusai pengambilan stok.",
     choices: [
       {
         id: "seal_and_log",
-        label: "Rapatkan pintu, cek grafik temperature logger, & catat tindakan",
-        outcomeToast: "Suhu kembali stabil di 4,2°C — sediaan Cold Chain aman!",
+        label: "Rapatkan pintu, cek catatan suhu kulkas, & catat tindakan",
+        outcomeToast: "Suhu kembali stabil di 4,2°C — obat dingin aman!",
         delta: {
           stamina: D.smallCost,
           moral: D.mediumGain,
@@ -338,7 +338,7 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
       },
       {
         id: "mute_alarm_only",
-        label: "Matikan bunyi buzzer saja tanpa memeriksa pintu kulkas",
+        label: "Matikan bunyi alarm saja tanpa memeriksa pintu kulkas",
         outcomeToast: "Suhu kulkas masih berfluktuasi dan memicu kekhawatiran!",
         delta: {
           moral: D.mediumCost,
@@ -349,14 +349,14 @@ export const RANDOM_EVENTS: readonly RandomGameEvent[] = [
   },
   {
     id: "incomplete_rx_signature",
-    badge: "RX SCREENING",
+    badge: "CEK RESEP",
     title: "Resep Tanpa Paraf Dokter & Berat Badan Anak",
     description:
-      "Sebuah lembar Prescription (Rx) masuk tanpa paraf dokter penulis dan kolom berat badan kosong.",
+      "Sebuah lembar resep masuk tanpa paraf dokter penulis dan kolom berat badan kosong.",
     choices: [
       {
         id: "intervene_doctor",
-        label: "Lakukan clinical intervention ke poli untuk melengkapi Rx",
+        label: "Hubungi poli untuk melengkapi resep",
         outcomeToast: "Dokter melengkapi data & berterima kasih atas ketelitianmu!",
         delta: {
           stamina: D.smallCost,
@@ -398,8 +398,8 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
       },
       {
         id: "keliling_kenalan",
-        label: "Minta diantar melihat ruang Lab Racik dan Pantri",
-        outcomeToast: "Kamu tahu letak meja racik dan Pantri. Suasana kerja lebih tenang.",
+        label: "Minta diantar melihat ruang Lab Racik dan ruang istirahat",
+        outcomeToast: "Kamu tahu letak meja racik dan ruang istirahat. Suasana kerja lebih tenang.",
         delta: { tenaga: D.smallCost, moral: D.smallGain, kacau: D.chaosReliefSmall },
       },
       {
@@ -550,7 +550,7 @@ export const EVENT_KAMPANYE: readonly RandomGameEvent[] = [
     badge: "HARI 7",
     title: "Kejadian Luar Biasa Diare",
     description:
-      "Puluhan siswa sekolah dekat rumah sakit dirawat karena diare. Doc Towa meneruskan permintaan dokter IGD: siapkan oralit dan zinc dalam jumlah besar secepatnya.",
+      "Puluhan siswa sekolah dekat rumah sakit dirawat karena diare. Doc Towa meneruskan permintaan dokter IGD: siapkan oralit dan tablet zinc dalam jumlah besar secepatnya.",
     choices: [
       {
         id: "siapkan_paket",

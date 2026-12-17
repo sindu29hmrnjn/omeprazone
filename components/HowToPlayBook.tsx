@@ -194,7 +194,7 @@ export function HowToPlayBook({ onClose, onStartTutorial }: HowToPlayBookProps) 
                   ],
                 },
                 {
-                  title: "Pantri & Telepon",
+                  title: "Ruang Istirahat & Telepon",
                   steps: [
                     { icon: "coffee" as const, label: "Kopi +5m" },
                     { icon: "meal" as const, label: "Makan +15m" },
