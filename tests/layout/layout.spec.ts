@@ -182,7 +182,7 @@ test("layar memuat game bila /main dibuka langsung", async ({ page, isMobile }) 
   laporkan("memuat-game", await periksa(page, "01b-memuat-game", isMobile));
 });
 
-test("pilih peran, papan peringkat, pengaturan, buku cara main", async ({ page, isMobile }) => {
+test("papan peringkat, pengaturan, buku cara main, atur permainan, materi, buku saku", async ({ page, isMobile }) => {
   await bukaMenu(page);
   await page.getByRole("button", { name: /Papan Peringkat/i }).first().click();
   laporkan("papan-peringkat", await periksa(page, "03-papan-peringkat", isMobile));
@@ -193,22 +193,33 @@ test("pilih peran, papan peringkat, pengaturan, buku cara main", async ({ page, 
   await page.getByRole("button", { name: /Cara Main/i }).first().click();
   laporkan("buku-cara-main", await periksa(page, "05-buku-cara-main", isMobile));
   await page.keyboard.press("Escape");
+  await page.locator('[data-ui="tombol-buku-saku-menu"]').click();
+  laporkan("buku-saku-menu", await periksa(page, "05b-buku-saku", isMobile));
+  await page.locator('nav [data-golongan="narkotika"]').click();
+  laporkan("buku-saku-narkotika", await periksa(page, "05c-buku-saku-narkotika", isMobile));
+  await page.locator('nav [data-golongan="tanda_p"]').click();
+  laporkan("buku-saku-tanda-p", await periksa(page, "05d-buku-saku-tanda-p", isMobile));
+  await page.locator('nav [data-golongan="sumber"]').click();
+  laporkan("buku-saku-sumber", await periksa(page, "05e-buku-saku-sumber", isMobile));
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /MULAI MAIN/i }).click();
-  await page.locator('[data-ui="centang-buat-akun"]').check();
-  laporkan("isi-nama", await periksa(page, "06-isi-nama", isMobile));
-  await page.locator('[data-ui="centang-buat-akun"]').uncheck();
-  await page.locator('[data-ui="input-nama-pemain"]').fill("Tester");
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  laporkan("pilih-karakter", await periksa(page, "06a-pilih-karakter", isMobile));
-  await page.locator('[data-karakter="sensei"]').click();
-  await page.locator('[data-ui="tombol-lanjut-setup"]').click();
-  laporkan("pilih-kesulitan", await periksa(page, "06c-pilih-kesulitan", isMobile));
+  await page.locator('[data-ui="pilih-materi"] [data-materi="3"]').click();
+  laporkan("atur-permainan", await periksa(page, "06-atur-permainan", isMobile));
+  await page.locator('[data-ui="tombol-baca-materi"]').click();
+  laporkan("materi-3", await periksa(page, "06a-materi-3", isMobile));
+  await page.locator('[data-ui="tombol-ganti-materi"]').click();
+  await page.locator('[data-ui="pilih-materi"] [data-materi="6"]').click();
+  await page.locator('[data-ui="tombol-baca-materi"]').click();
+  laporkan("materi-6", await periksa(page, "06b-materi-6", isMobile));
 });
 
 test("HUD, modal pertanyaan, event, telepon, rekap", async ({ page, isMobile }) => {
   await bukaMenu(page);
   await mulaiShift(page);
   laporkan("hud", await periksa(page, "07-hud", isMobile));
+  await page.locator('[data-ui="tombol-buku-saku"]').click();
+  laporkan("buku-saku-dijeda", await periksa(page, "07b-buku-saku-dijeda", isMobile));
+  await page.locator('[data-ui="tombol-tutup-buku-saku"]').click();
 
   // Modal resep/pertanyaan: buka loket (pasien datang dulu)
   await page.evaluate(() => (window as unknown as { __omz: { advance: (s: number) => void } }).__omz.advance(6));
@@ -285,10 +296,10 @@ test("Lab Racik, buku resep saku & perpustakaan", async ({ page, isMobile }) => 
     .toBe("prescription");
   laporkan("resep-racikan", await periksa(page, "14-resep-racikan", isMobile));
   await page.evaluate(() => (window as unknown as O).__omz.modalAction({ type: "accept_rx" }));
-  laporkan("hud-lab", await periksa(page, "15-hud-tombol-buku-saku", isMobile));
+  laporkan("hud-lab", await periksa(page, "15-hud-pesanan-racikan", isMobile));
   await page.evaluate(() => (window as unknown as O).__omz.stasiun("labRacik"));
   laporkan("lab-racik", await periksa(page, "16-lab-racik", isMobile));
-  await page.locator('[data-ui="tombol-buku-saku-lab"]').click();
+  await page.locator('[data-ui="tombol-buku-resep-lab"]').click();
   laporkan("lab-racik-saku", await periksa(page, "17-lab-racik-saku", isMobile));
   await page.locator('[data-ui="tombol-tinggalkan-racik"]').click();
   await page.evaluate(() => (window as unknown as O).__omz.stasiun("perpustakaan"));
